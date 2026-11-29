@@ -42,6 +42,14 @@ const signIn = async (email) => (await call(null, "POST", "/auth/login", { email
   const bean = (await call(owner, "GET", "/farm/inputs")).body.find((i) => i.productId === bare.body.id);
   check("an item made on the Products page with no options can still be stocked as an input", beans.status === 201 && bean?.onHand === 4 && bean?.cost === 300, { beans, bean });
 
+  const open = (await call(owner, "GET", "/farm/crops/seasons")).body.find((s) => s.status !== "CLOSED");
+  const today = new Date().toISOString().slice(0, 10);
+  const tooMuch = await call(owner, "POST", `/farm/crops/seasons/${open.id}/activities`, { date: today, kind: "PLANTING", inputVariantId: bean.variantId, quantity: 10 });
+  check("planting 10 bean seed with only 4 in store is refused", tooMuch.status === 400 && /Only 4/.test(tooMuch.body?.message), tooMuch);
+  const fits = await call(owner, "POST", `/farm/crops/seasons/${open.id}/activities`, { date: today, kind: "PLANTING", inputVariantId: bean.variantId, quantity: 4 });
+  const after = (await call(owner, "GET", "/farm/inputs")).body.find((i) => i.productId === bare.body.id);
+  check("...planting the 4 in store is fine and leaves 0, never below", fits.status === 201 && after?.onHand === 0, { fits: fits.status, after });
+
   await call(owner, "POST", "/accounting/post-now");
   const bs = (await call(owner, "GET", "/accounting/reports/balance-sheet")).body;
   check("the delivery is owed to the supplier in the books (Goods received, not yet billed)", bs.liabilities.some((a) => a.code === "2005" && a.amount >= 7000), bs.liabilities);
