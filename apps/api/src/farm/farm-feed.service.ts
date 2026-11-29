@@ -6,6 +6,7 @@ import { TenantScopedPrismaService, TenantTx } from '../common/prisma/tenant-sco
 import { getTenantStore } from '../common/tenant/tenant-context';
 import { InventoryTransactionsService } from '../inventory/inventory-transactions.service';
 import { FarmContext } from './farm-access';
+import { assertInStock } from './farm-stock';
 import { FarmLivestockService } from './farm-livestock.service';
 import { POULTRY, addDays, asDate, dayOf, todayKey } from './farm-livestock.util';
 import { LOW_FEED_DAYS, batchCost, batchNo, daysLeft, feedCostPer, scaleRation } from './farm-feed.util';
@@ -166,7 +167,10 @@ export class FarmFeedService {
       for (const [k, i] of items.entries()) await tx.farmFeedBatchItem.update({ where: { id: i.id }, data: { unitCost: costed.lines[k].unitCost ?? 0, cost: costed.lines[k].cost } });
 
       const branchId = await this.stockBranch(tx);
-      for (const i of items) await this.move(tx, branchId, i.variantId, -num(i.quantity), b.id);
+      for (const i of items) {
+        await assertInStock(tx, branchId, i.variantId, num(i.quantity));
+        await this.move(tx, branchId, i.variantId, -num(i.quantity), b.id);
+      }
       const out = v.get(b.outputVariantId)!;
       const held = await tx.inventoryItem.aggregate({ where: { variantId: out.id }, _sum: { quantity: true } });
       const cost = averageCost({ onHand: num(held._sum.quantity), oldCost: out.cost === null ? null : num(out.cost), receivedQty: num(b.kgProduced), unitCost: costed.costPerKg });
@@ -263,6 +267,7 @@ export class FarmFeedService {
         const row = await tx.farmFeeding.create({
           data: { organizationId, animalId: e.animalId ?? null, groupId: e.groupId ?? null, date: asDate(dto.date), variantId: e.variantId, kg: e.kg, cost: c, stockBranchId: branchId, createdBy: orgUserId },
         });
+        await assertInStock(tx, branchId, e.variantId, e.kg);
         await this.move(tx, branchId, e.variantId, -e.kg, row.id);
         kg += e.kg;
         cost += c;

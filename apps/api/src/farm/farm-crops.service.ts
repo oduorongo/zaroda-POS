@@ -5,6 +5,7 @@ import { TenantScopedPrismaService, TenantTx } from '../common/prisma/tenant-sco
 import { getTenantStore } from '../common/tenant/tenant-context';
 import { InventoryTransactionsService } from '../inventory/inventory-transactions.service';
 import { FarmContext } from './farm-access';
+import { assertInStock } from './farm-stock';
 import { FarmLivestockService } from './farm-livestock.service';
 import { asDate, dayOf, todayKey } from './farm-livestock.util';
 import { blockedUntil, kgPerUnitFor, safeHarvestFrom, seasonFigures } from './farm-crops.util';
@@ -195,6 +196,7 @@ export class FarmCropsService {
         if (!v) throw new BadRequestException('That stock item was not found');
         if (dto.inputCost === undefined && v.cost !== null) inputCost = Math.round(num(v.cost) * dto.quantity! * 100) / 100;
         branchId = await this.stockBranch(tx, s.unitId);
+        await assertInStock(tx, branchId, dto.inputVariantId, dto.quantity!);
       }
       const safe = dto.kind === 'SPRAYING' ? safeHarvestFrom(dto.date, dto.preHarvestDays) : null;
       const a = await tx.farmCropActivity.create({

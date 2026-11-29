@@ -6,6 +6,7 @@ import { TenantScopedPrismaService, TenantTx } from '../common/prisma/tenant-sco
 import { getTenantStore } from '../common/tenant/tenant-context';
 import { InventoryTransactionsService } from '../inventory/inventory-transactions.service';
 import { FarmContext, hasFarmRole } from './farm-access';
+import { assertInStock } from './farm-stock';
 import { addDays, asDate, dayOf, todayKey } from './farm-livestock.util';
 import { LedgerEntry, aging, overLimit, statement, tillShortfall } from './farm-sales.util';
 import { BuyerDto, BuyerPaymentDto, DeliveryDto, ProductTagsDto } from './dto/sales.dto';
@@ -138,6 +139,7 @@ export class FarmSalesService {
           slipNo: dto.slipNo?.trim() || null, stockBranchId: branchId, overLimit: past, createdBy: orgUserId,
         },
       });
+      await assertInStock(tx, branchId, v.id, dto.quantity);
       await this.inventory.recordInTx(tx, { branchId, variantId: v.id, type: InventoryTxnType.CREDIT_SALE, quantityDelta: -dto.quantity, referenceId: d.id });
       await this.audit.logInTx(tx, { action: past ? 'farm.delivery_over_limit_approved' : 'farm.delivery_recorded', entityType: 'FarmDelivery', entityId: d.id, after: { ...d, owedBefore: owed } });
       return { ...d, quantity: dto.quantity, unitPrice, amount, owed: r2(owed + amount) };
