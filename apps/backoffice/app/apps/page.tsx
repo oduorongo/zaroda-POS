@@ -31,6 +31,25 @@ const APPS = [
   },
 ];
 
+const STOREFRONT = (process.env.NEXT_PUBLIC_STOREFRONT_URL ?? "https://shop.zarodashop.com").replace(/\/+$/, "");
+/** Not for businesses: the marketplace where anyone shops, and the riders who deliver its orders. */
+const PUBLIC_APPS = [
+  {
+    name: "Marketplace",
+    for: "For shoppers",
+    what: "Shop from local businesses near you, pay by M-Pesa, and collect or have it delivered.",
+    href: `${STOREFRONT}/`,
+    open: "Start shopping",
+  },
+  {
+    name: "Riders",
+    for: "For riders",
+    what: "Boda, tuk tuk or vehicle: quote for deliveries from shops near you and get paid cash on delivery.",
+    href: `${STOREFRONT}/rider`,
+    open: "Rider sign-in",
+  },
+];
+
 /** Where the installed ZARODA app opens: every ZARODA app, and the one sign-in for all of them. Served on every address. */
 export default function AppsPage() {
   return (
@@ -67,6 +86,20 @@ export default function AppsPage() {
               </p>
               <p className="mt-1 text-sm text-secondary-500">{a.what}</p>
               <p className="mt-3 text-sm font-semibold" style={{ color: BRAND.orange }}>Open {a.name} →</p>
+            </a>
+          ))}
+        </div>
+        <h2 className="mt-8 text-lg font-bold text-white">Shopping and delivering</h2>
+        <p className="mt-1 text-sm text-white/80">No business needed: shop on the ZARODA Marketplace, or deliver its orders as a rider.</p>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          {PUBLIC_APPS.map((a) => (
+            <a key={a.name} href={a.href} className="block rounded-xl border border-border bg-surface p-5 text-foreground no-underline shadow-lg hover:border-[#d4af37]">
+              <p className="text-xs font-semibold uppercase tracking-wide text-secondary-500">{a.for}</p>
+              <p className="mt-1 text-lg font-extrabold">
+                ZARODA <span style={{ color: BRAND.gold }}>{a.name}</span>
+              </p>
+              <p className="mt-1 text-sm text-secondary-500">{a.what}</p>
+              <p className="mt-3 text-sm font-semibold" style={{ color: BRAND.orange }}>{a.open} →</p>
             </a>
           ))}
         </div>
