@@ -14,8 +14,15 @@ const FEATURES: [string, string][] = [
 export default function ShambaWelcome() {
   return (
     <ShambaPublicFrame>
-      <section style={{ background: SHAMBA_BRAND.navy }}>
-        <div className="mx-auto max-w-6xl px-4 py-14 text-white">
+      <section className="relative overflow-hidden" style={{ background: SHAMBA_BRAND.navy }}>
+        <img
+          src="/shamba-hero.jpg"
+          alt="A farmer using Zaroda Shamba on a tablet beside dairy cows, poultry and vegetables"
+          className="absolute inset-y-0 right-0 hidden h-full w-auto max-w-[58%] object-cover object-center md:block"
+          style={{ maskImage: "linear-gradient(90deg, transparent 0%, #000 22%)", WebkitMaskImage: "linear-gradient(90deg, transparent 0%, #000 22%)" }}
+        />
+        <div className="relative mx-auto max-w-6xl px-4 py-14 text-white md:py-24">
+          <div className="md:max-w-[50%]">
           <p className="text-sm font-semibold uppercase tracking-wide" style={{ color: SHAMBA_BRAND.gold }}>
             Zaroda Shamba
           </p>
@@ -29,6 +36,8 @@ export default function ShambaWelcome() {
               See prices
             </Link>
           </div>
+          </div>
+          <img src="/shamba-hero.jpg" alt="" className="mt-8 w-full rounded-xl md:hidden" />
         </div>
       </section>
       <section className="mx-auto grid max-w-6xl gap-4 px-4 py-10 sm:grid-cols-2 lg:grid-cols-3">
