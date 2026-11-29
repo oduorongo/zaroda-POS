@@ -5424,6 +5424,8 @@ model EtimsSetting {
   /// Whether this business sends its sales to KRA. Off until the owner turns it on; only sales made after that moment are ever sent.
   sendSales      Boolean          @default(false)
   salesStartAt   DateTime?
+  /// Send only the online shop's sales, without stock reports: for a business whose shop runs on another till system that already reports its own sales and stock.
+  onlineSalesOnly Boolean         @default(false)
   /// "Last request" stamps KRA wants back so it only sends what is new: notices, and imported items.
   noticesSyncedAt String?
   importsSyncedAt String?

@@ -69,6 +69,12 @@ export class EtimsController {
     return this.settings.update(dto);
   }
 
+  @Roles(...READERS)
+  @Get('online-sales')
+  onlineSales(@Query('month') month: string) {
+    return this.settings.onlineSales(month ?? '');
+  }
+
   @Roles(...WRITERS)
   @Post('devices/:branchId/connect')
   @HttpCode(200)

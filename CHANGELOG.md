@@ -1,5 +1,12 @@
 # Changelog
 
+## eTIMS for shops that only sell online with Zaroda (2026-11-29)
+
+- Online sales carry their VAT: a taxed item’s VAT is taken out of what the shopper paid (KES 290 = 250 + 80 VAT), so KRA and the books see it instead of zero.
+- Settings > eTIMS: “Send only my online shop’s sales” for a business whose shop uses another till system. Only online orders go to KRA, with no stock reports (no stock movement numbers used), and no stock changes are reported; switching it back off reports stock changes from that moment.
+- Settings > eTIMS shows how many online sales of the last 30 days KRA has not been sent, and downloads a month’s online sales as CSV (item, price before VAT, VAT, total, sent to KRA; VAT worked out for older sales). Owners and managers also see the reminder on Online Orders.
+- DB step BEFORE merge: prisma migrate deploy (20270125100000_etims_online_sales_only). No new table, so no apply-rls.
+
 ## Shamba plan limits, yearly by default, install the app (2026-11-27)
 
 - Shamba plan limits: Kienyeji 5 livestock, 200 birds, 2 acres, 2 users; Mkulima 20, 1,000, 5, 5; Farmer 100, 3,000, 10, 8; Commercial 300, 6,000, 20, 20 (Estate unlimited). A farm already over a new limit keeps what it has; the farm home shows "Over your plan" and adding more asks for an upgrade.

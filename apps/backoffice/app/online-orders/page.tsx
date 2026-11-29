@@ -86,6 +86,15 @@ export default function OnlineOrdersPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [unsentToKra, setUnsentToKra] = useState(0);
+
+  useEffect(() => {
+    const s = getSession();
+    if (s?.role !== "OWNER" && s?.role !== "MANAGER") return;
+    apiGet<{ unsentOnlineSales: number }>("/etims/settings")
+      .then((o) => setUnsentToKra(o.unsentOnlineSales))
+      .catch(() => undefined);
+  }, []);
 
   const load = useCallback(async () => {
     try {
@@ -170,6 +179,12 @@ Enter the M-Pesa confirmation code, e.g. SJK1ABC2DE:`);
       <Nav session={session} />
       <PageHeader />
       <main className="mx-auto max-w-4xl space-y-4 p-6">
+        {unsentToKra > 0 && (
+          <p className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-500">
+            {unsentToKra} online {unsentToKra === 1 ? "sale" : "sales"} in the last 30 days {unsentToKra === 1 ? "has" : "have"} not been sent to KRA eTIMS.{" "}
+            <Link href="/settings/etims" className="font-semibold underline">Send them, or download them for your own system</Link>
+          </p>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-xl font-bold">Online Orders</h1>
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">

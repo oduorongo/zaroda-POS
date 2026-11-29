@@ -34,6 +34,7 @@ import {
 } from './etims-purchase.util';
 import { itemName, mapTaxType } from './etims-items.util';
 import { classifyResult, explainResult } from './etims.util';
+import { onlineSaleClientId } from '../online-orders/online-order-sale';
 
 const PAGE_SIZE = 50;
 /** How many new sales or refunds are picked up, and how many documents are sent, in one pass. */
@@ -158,10 +159,15 @@ export class EtimsDocumentsService {
       const branchIds = devices.map((d) => d.branchId);
       if (branchIds.length === 0) return 0;
       let queued = 0;
+      // online sales only: the shop's own till system reports its sales and stock, so these go without any stock reports
+      const onlineOnly = setting.onlineSalesOnly;
+      const noStock = onlineOnly ? { stockDone: true, masterDone: true } : {};
+      const onlinePrefix = `${onlineSaleClientId('')}%`;
 
       const sales = await tx.$queryRaw<{ id: string; branchId: string }[]>`
         SELECT s.id, s."branchId" FROM sales s
         WHERE s.status = 'COMPLETED' AND s."branchId" = ANY(${branchIds}::text[]) AND s."createdAt" >= ${startText}::timestamp
+          AND (${!onlineOnly} OR s."clientId" LIKE ${onlinePrefix})
           AND NOT EXISTS (SELECT 1 FROM etims_documents d WHERE d."organizationId" = s."organizationId" AND d."sourceKey" = 'SALE:' || s.id)
         ORDER BY s."createdAt" ASC LIMIT ${ENQUEUE_BATCH}`;
       if (sales.length) {
@@ -172,6 +178,7 @@ export class EtimsDocumentsService {
             kind: 'SALE' as const,
             saleId: s.id,
             sourceKey: `SALE:${s.id}`,
+            ...noStock,
           })),
           skipDuplicates: true,
         });
@@ -196,12 +203,14 @@ export class EtimsDocumentsService {
             saleId: x.saleId,
             refundId: x.id,
             sourceKey: `CREDIT:${x.id}`,
+            ...noStock,
           })),
           skipDuplicates: true,
         });
         queued += r.count;
       }
 
+      if (onlineOnly) return queued;
       queued += await this.enqueueMoves(
         tx,
         organizationId,
@@ -629,7 +638,8 @@ export class EtimsDocumentsService {
     // numbers are made once and kept for every retry: an invoice number (a purchase has its own run), and a stock movement number
     const purchase = doc.kind === 'PURCHASE';
     const needInvc = doc.kind !== 'STOCK_MOVE' && doc.invcNo === null;
-    const needSar = !purchase && doc.sarNo === null;
+    const needSar =
+      !purchase && doc.sarNo === null && !(doc.stockDone && doc.masterDone);
     let invcNo = doc.invcNo;
     let sarNo = doc.sarNo;
     if (needInvc || needSar) {
