@@ -20,6 +20,9 @@ function setup(
     setting?: Record<string, unknown> | null;
     answer?: Record<string, unknown>;
     taken?: boolean;
+    onlineShop?: boolean;
+    onlineSales?: unknown[];
+    sentSaleIds?: string[];
   } = {},
 ) {
   const device = {
@@ -65,6 +68,10 @@ function setup(
         .fn()
         .mockImplementation(async (a: any) => ((saved.device = a.data), {})),
     },
+    onlineStore: { findFirst: jest.fn().mockResolvedValue(opts.onlineShop ? { addonActive: true } : null) },
+    $queryRaw: jest.fn().mockResolvedValue([{ n: 3 }]),
+    sale: { findMany: jest.fn().mockResolvedValue(opts.onlineSales ?? []) },
+    etimsDocument: { findMany: jest.fn().mockResolvedValue(opts.sentSaleIds?.map((saleId: string) => ({ saleId })) ?? []) },
   };
   const tenantPrisma = {
     run: jest.fn((fn: (t: unknown) => unknown) => fn(tx)),
@@ -320,5 +327,58 @@ describe('the overview', () => {
       status: 'ACTIVE',
     });
     expect(o.productionAvailable).toBe(false);
+  });
+  it('counts unsent online sales only when the business has an online shop', async () => {
+    const shop = setup({ onlineShop: true });
+    expect(await inTenant(() => shop.service.overview())).toMatchObject({ onlineShop: true, unsentOnlineSales: 3 });
+    const none = setup();
+    expect(await inTenant(() => none.service.overview())).toMatchObject({ onlineShop: false, unsentOnlineSales: 0 });
+    expect(none.tx.$queryRaw).not.toHaveBeenCalled();
+  });
+});
+
+describe('sending online sales only', () => {
+  it('saves the switch', async () => {
+    const { service, saved } = setup({ setting: { enabled: true, tin: 'A123456789Z', sendSales: true } });
+    await inTenant(() => service.update({ onlineSalesOnly: true }));
+    expect(saved.setting.update).toEqual({ onlineSalesOnly: true });
+  });
+  it('reports stock changes only from the moment it is switched back off', async () => {
+    const { service, saved } = setup({ setting: { enabled: true, tin: 'A123456789Z', sendSales: true, onlineSalesOnly: true } });
+    await inTenant(() => service.update({ onlineSalesOnly: false }));
+    expect(saved.setting.update.onlineSalesOnly).toBe(false);
+    expect(saved.setting.update.stockScannedAt).toBeInstanceOf(Date);
+  });
+});
+
+describe("a month's online sales", () => {
+  const line = (over: Record<string, unknown> = {}) => ({
+    quantity: 2,
+    unitPrice: 290,
+    taxAmount: 0,
+    variant: { sku: 'MLK-1', name: '1 litre', product: { name: 'Milk', taxClass: { rate: 0.16, isExempt: false } } },
+    ...over,
+  });
+  const sale = (id: string, lines: unknown[]) => ({ id, createdAt: new Date('2026-11-10T09:00:00Z'), payments: [{ providerReference: 'UJB1' }], lineItems: lines });
+
+  it('refuses a month that is not YYYY-MM', async () => {
+    await expect(inTenant(() => setup().service.onlineSales('Nov'))).rejects.toThrow(/YYYY-MM/);
+  });
+  it('takes the VAT out of an older sale saved without it, and keeps a sale that has it', async () => {
+    const s = setup({
+      onlineSales: [sale('s1', [line()]), sale('s2', [line({ unitPrice: 250, taxAmount: 80 })])],
+      sentSaleIds: ['s2'],
+    });
+    const rows = await inTenant(() => s.service.onlineSales('2026-11'));
+    expect(rows).toHaveLength(2);
+    for (const r of rows) expect(r).toMatchObject({ item: 'Milk - 1 litre', unitPriceBeforeTax: 250, vat: 80, total: 580, mpesaReceipt: 'UJB1' });
+    expect(rows.map((r) => r.sentToKra)).toEqual([false, true]);
+  });
+  it('reads the month in Kenya time', async () => {
+    const s = setup();
+    await inTenant(() => s.service.onlineSales('2026-12'));
+    const where = s.tx.sale.findMany.mock.calls[0][0].where;
+    expect(where.createdAt.gte.toISOString()).toBe('2026-11-30T21:00:00.000Z');
+    expect(where.createdAt.lt.toISOString()).toBe('2026-12-31T21:00:00.000Z');
   });
 });

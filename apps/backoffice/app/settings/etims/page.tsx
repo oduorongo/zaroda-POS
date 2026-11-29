@@ -24,6 +24,9 @@ interface Overview {
   taxpayerName: string | null;
   sendSales: boolean;
   salesStartAt: string | null;
+  onlineSalesOnly: boolean;
+  onlineShop: boolean;
+  unsentOnlineSales: number;
   productionAvailable: boolean;
   branches: { branchId: string; branchName: string; device: Device | null }[];
 }
@@ -39,7 +42,40 @@ const ghost = "rounded-md border border-border px-3 py-2 text-sm hover:bg-second
 const explain = (e: unknown, fallback: string) => (e instanceof ApiError ? e.message : fallback);
 
 /** Connecting the business to KRA's eTIMS: the switch, the PIN, one device per branch, and KRA's code lists. */
-const KRA_WARNING = "KRA requires businesses to issue eTIMS invoices for their sales. While this is off, your sales are not reported to KRA, which may lead to penalties. Your customers who are businesses may also refuse receipts that are not from eTIMS.";
+interface OnlineSaleRow {
+  date: string;
+  saleId: string;
+  mpesaReceipt: string | null;
+  item: string;
+  sku: string;
+  quantity: number;
+  unitPriceBeforeTax: number;
+  vat: number;
+  total: number;
+  sentToKra: boolean;
+}
+
+const lastMonth = () => {
+  const d = new Date();
+  d.setDate(0);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+};
+
+function downloadCsv(month: string, rows: OnlineSaleRow[]) {
+  const cell = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const lines = [
+    ["Date", "Sale", "M-Pesa receipt", "Item", "SKU", "Quantity", "Price before VAT", "VAT", "Total", "Sent to KRA"],
+    ...rows.map((r) => [new Date(r.date).toLocaleString(), r.saleId.slice(0, 8), r.mpesaReceipt, r.item, r.sku, r.quantity, r.unitPriceBeforeTax.toFixed(2), r.vat.toFixed(2), r.total.toFixed(2), r.sentToKra ? "Yes" : "No"]),
+  ];
+  const url = URL.createObjectURL(new Blob([lines.map((l) => l.map(cell).join(",")).join("\r\n")], { type: "text/csv" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `online-sales-${month}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+const KRA_WARNING ="KRA requires businesses to issue eTIMS invoices for their sales. While this is off, your sales are not reported to KRA, which may lead to penalties. Your customers who are businesses may also refuse receipts that are not from eTIMS.";
 
 export default function EtimsSettingsPage() {
   const router = useRouter();
@@ -51,6 +87,7 @@ export default function EtimsSettingsPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [month, setMonth] = useState(lastMonth);
 
   const load = useCallback(async () => {
     try {
@@ -211,9 +248,41 @@ export default function EtimsSettingsPage() {
               </label>
               {!data.sendSales && <p className="rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-xs text-amber-500">{KRA_WARNING}</p>}
               {data.sendSales && data.salesStartAt && <p className="text-xs text-secondary-500">Sending started on {new Date(data.salesStartAt).toLocaleString()}.</p>}
+              {data.onlineShop && (
+                <label className="flex items-start gap-2 text-sm">
+                  <input type="checkbox" className="mt-1" disabled={!canWrite || busy !== null || !data.enabled} checked={data.onlineSalesOnly} onChange={(e) => void run("online-only", () => apiPut("/etims/settings", { onlineSalesOnly: e.target.checked }), e.target.checked ? "Only your online shop's sales will be sent to KRA, without stock reports." : "All your sales and stock changes will be sent to KRA from now on.")} />
+                  <span>
+                    Send only my online shop&apos;s sales
+                    <span className="block text-xs text-secondary-500">Tick this if your shop uses another till system that already sends its sales and stock to KRA. Zaroda then sends only the orders paid in your online shop, and no stock reports, so KRA does not get your stock twice.</span>
+                  </span>
+                </label>
+              )}
               {(!data.enabled || !anyActive) && <p className="text-xs text-secondary-500">Turn eTIMS on and connect a branch first.</p>}
               <Link href="/settings/etims/documents" className={`${ghost} inline-block`}>See what has been sent</Link>
             </section>
+
+            {data.onlineShop && (
+              <section className="space-y-3 rounded-xl border border-border bg-surface p-4">
+                <h2 className="font-semibold">Online shop sales</h2>
+                {data.unsentOnlineSales > 0 ? (
+                  <p className="rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-sm text-amber-500">
+                    {data.unsentOnlineSales} online {data.unsentOnlineSales === 1 ? "sale" : "sales"} in the last 30 days {data.unsentOnlineSales === 1 ? "has" : "have"} not been sent to KRA.{" "}
+                    {data.sendSales ? "Sales made before sending was switched on are never sent: record them on your own till system or the KRA eTIMS portal." : "Switch on sending above, or record them on your own till system or the KRA eTIMS portal."}
+                  </p>
+                ) : (
+                  <p className="text-sm text-secondary-500">Every online sale of the last 30 days has been sent to KRA.</p>
+                )}
+                <p className="text-sm text-secondary-500">Download a month&apos;s online sales, item by item, with the VAT inside each price, to enter them on your own system.</p>
+                <div className="flex flex-wrap items-end gap-2">
+                  <label className="text-xs text-secondary-500">Month<input type="month" className={field} value={month} onChange={(e) => setMonth(e.target.value)} /></label>
+                  <button className={ghost} disabled={busy !== null || !month} onClick={() => void run("csv", async () => {
+                    const rows = await apiGet<OnlineSaleRow[]>(`/etims/online-sales?month=${month}`);
+                    if (rows.length === 0) return setNotice("There were no online sales that month.");
+                    downloadCsv(month, rows);
+                  }, "")}>{busy === "csv" ? "Preparing..." : "Download (CSV)"}</button>
+                </div>
+              </section>
+            )}
 
             <section className="space-y-3 rounded-xl border border-border bg-surface p-4">
               <h2 className="font-semibold">KRA&apos;s lists</h2>

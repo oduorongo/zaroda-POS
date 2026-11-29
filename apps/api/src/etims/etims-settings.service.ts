@@ -19,6 +19,7 @@ import {
 import { getTenantStore } from '../common/tenant/tenant-context';
 import { ConnectDeviceDto, UpdateEtimsSettingsDto } from './dto/etims.dto';
 import { EtimsClient } from './etims.client';
+import { onlineSaleClientId, splitTaxInPrice } from '../online-orders/online-order-sale';
 import {
   classifyResult,
   explainResult,
@@ -99,11 +100,25 @@ export class EtimsSettingsService {
         tx.etimsDevice.findMany(),
       ]);
       const byBranch = new Map(devices.map((d) => [d.branchId, d]));
+      const store = await tx.onlineStore.findFirst({ select: { addonActive: true } });
+      // online sales of the last 30 days that KRA has not been sent: the notice for shops whose till is another system
+      const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
+      const unsentOnlineSales = store?.addonActive
+        ? (
+            await tx.$queryRaw<{ n: number }[]>`
+              SELECT count(*)::int AS n FROM sales s
+              WHERE s.status = 'COMPLETED' AND s."clientId" LIKE ${`${onlineSaleClientId('')}%`} AND s."createdAt" >= ${since}::timestamp
+                AND NOT EXISTS (SELECT 1 FROM etims_documents d WHERE d."organizationId" = s."organizationId" AND d."sourceKey" = 'SALE:' || s.id)`
+          )[0].n
+        : 0;
       return {
         enabled: setting?.enabled ?? false,
         environment: setting?.environment ?? 'SANDBOX',
         sendSales: setting?.sendSales ?? false,
         salesStartAt: setting?.salesStartAt ?? null,
+        onlineSalesOnly: setting?.onlineSalesOnly ?? false,
+        onlineShop: store?.addonActive ?? false,
+        unsentOnlineSales,
         tin: setting?.tin ?? null,
         taxpayerName: setting?.taxpayerName ?? null,
         // live KRA opens per business once the platform admin approves it (after KRA certification)
@@ -161,6 +176,9 @@ export class EtimsSettingsService {
         // switching sending on starts the clock: only sales made from now on are ever sent
         ...(dto.sendSales !== undefined ? { sendSales: dto.sendSales } : {}),
         ...(dto.sendSales === true && !before?.sendSales ? { salesStartAt: new Date(), stockScannedAt: null } : {}),
+        ...(dto.onlineSalesOnly !== undefined ? { onlineSalesOnly: dto.onlineSalesOnly } : {}),
+        // back to sending everything: stock changes are reported from now on, not those made while only online sales were sent
+        ...(dto.onlineSalesOnly === false && before?.onlineSalesOnly ? { stockScannedAt: new Date() } : {}),
         ...(tin !== undefined ? { tin } : {}),
         ...(switching ? { environment: dto.environment } : {}),
       };
@@ -173,11 +191,78 @@ export class EtimsSettingsService {
         action: 'etims.settings_updated',
         entityType: 'EtimsSetting',
         entityId: organizationId,
-        before: { enabled: before?.enabled ?? false, tin: before?.tin ?? null, environment: before?.environment ?? 'SANDBOX' },
+        before: {
+          enabled: before?.enabled ?? false,
+          tin: before?.tin ?? null,
+          environment: before?.environment ?? 'SANDBOX',
+          sendSales: before?.sendSales ?? false,
+          onlineSalesOnly: before?.onlineSalesOnly ?? false,
+        },
         after: data,
       });
     });
     return this.overview();
+  }
+
+  /**
+   * A month's online shop sales, line by line, with the VAT inside each price, for a business that records them on its own till
+   * system or KRA's portal. The month runs in Kenya time. Older online sales were saved without their VAT, so it is worked out here.
+   */
+  async onlineSales(month: string) {
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))
+      throw new BadRequestException('Give the month as YYYY-MM, like 2026-11.');
+    const [y, m] = month.split('-').map(Number);
+    const from = new Date(`${month}-01T00:00:00+03:00`);
+    const to = new Date(`${m === 12 ? y + 1 : y}-${String((m % 12) + 1).padStart(2, '0')}-01T00:00:00+03:00`);
+    return this.tenantPrisma.run(async (tx) => {
+      const sales = await tx.sale.findMany({
+        where: { status: 'COMPLETED', clientId: { startsWith: onlineSaleClientId('') }, createdAt: { gte: from, lt: to } },
+        orderBy: { createdAt: 'asc' },
+        select: {
+          id: true,
+          createdAt: true,
+          payments: { select: { providerReference: true } },
+          lineItems: {
+            select: {
+              quantity: true,
+              unitPrice: true,
+              taxAmount: true,
+              variant: { select: { sku: true, name: true, product: { select: { name: true, taxClass: { select: { rate: true, isExempt: true } } } } } },
+            },
+          },
+        },
+      });
+      const sent = new Set(
+        (
+          await tx.etimsDocument.findMany({
+            where: { kind: 'SALE', status: 'SENT', saleId: { in: sales.map((s) => s.id) } },
+            select: { saleId: true },
+          })
+        ).map((d) => d.saleId),
+      );
+      return sales.flatMap((s) =>
+        s.lineItems.map((l) => {
+          const qty = Number(l.quantity);
+          let unitPrice = Number(l.unitPrice);
+          let tax = Number(l.taxAmount);
+          const tc = l.variant.product.taxClass;
+          if (tax === 0 && tc && !tc.isExempt && qty > 0)
+            ({ unitPrice, taxAmount: tax } = splitTaxInPrice(unitPrice, qty, Number(tc.rate)));
+          return {
+            date: s.createdAt,
+            saleId: s.id,
+            mpesaReceipt: s.payments[0]?.providerReference ?? null,
+            item: l.variant.name ? `${l.variant.product.name} - ${l.variant.name}` : l.variant.product.name,
+            sku: l.variant.sku,
+            quantity: qty,
+            unitPriceBeforeTax: unitPrice,
+            vat: tax,
+            total: Math.round((unitPrice * qty + tax) * 100) / 100,
+            sentToKra: sent.has(s.id),
+          };
+        }),
+      );
+    });
   }
 
   /**

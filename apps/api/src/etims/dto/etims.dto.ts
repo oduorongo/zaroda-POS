@@ -26,6 +26,11 @@ export class UpdateEtimsSettingsDto {
   @IsBoolean()
   sendSales?: boolean;
 
+  /** Send only online shop sales, with no stock reports (the shop itself uses another till system). */
+  @IsOptional()
+  @IsBoolean()
+  onlineSalesOnly?: boolean;
+
   @IsOptional()
   @IsEnum(EtimsEnvironment)
   environment?: EtimsEnvironment;
