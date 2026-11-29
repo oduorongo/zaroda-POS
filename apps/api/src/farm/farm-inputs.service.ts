@@ -89,6 +89,7 @@ export class FarmInputsService {
         : before
           ? await tx.farmInput.delete({ where: { id: before.id } }).then(() => null)
           : null;
+      if (after) await this.stockOption(tx, productId);
       await this.audit.logInTx(tx, { action: 'farm.input_marked', entityType: 'FarmInput', entityId: before?.id ?? after?.id ?? productId, before, after });
       return { productId, kind: after?.kind ?? null };
     });
@@ -99,8 +100,7 @@ export class FarmInputsService {
     return this.tenantPrisma.run(async (tx) => {
       const input = await tx.farmInput.findFirst({ where: { productId } });
       if (!input) throw new NotFoundException('That item is not a farm input');
-      const variant = await tx.productVariant.findFirst({ where: { productId }, orderBy: { createdAt: 'asc' } });
-      if (!variant) throw new NotFoundException('That input has no stock option');
+      const variant = await this.stockOption(tx, productId, dto.unitCost);
       const branchId = await this.stockBranch(tx);
       return this.receipts.receiveInTx(tx, {
         branchId,
@@ -110,6 +110,12 @@ export class FarmInputsService {
         lines: [{ variantId: variant.id, quantity: dto.quantity, unitCost: dto.unitCost ?? (variant.cost == null ? undefined : n(variant.cost)) }],
       } as Parameters<GoodsReceiptsService['receiveInTx']>[1]);
     });
+  }
+
+  /** The input's stock option; an item added on the Products page without one gets it here, so it can be stocked. */
+  private async stockOption(tx: TenantTx, productId: string, cost?: number) {
+    const found = await tx.productVariant.findFirst({ where: { productId }, orderBy: { createdAt: 'asc' } });
+    return found ?? tx.productVariant.create({ data: { productId, sku: `IN-${randomBytes(3).toString('hex').toUpperCase()}`, price: 0, cost: cost ?? null } });
   }
 
   /** Where the farm keeps its stock: the branch set for produce, else its first branch. */

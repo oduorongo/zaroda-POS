@@ -36,6 +36,12 @@ const signIn = async (email) => (await call(null, "POST", "/auth/login", { email
   const back = await call(owner, "PUT", "/farm/inputs/mark", { productId: made.body.productId, kind: "SEED" });
   check("...and moved to inputs again", back.status === 200 && back.body.kind === "SEED", back);
 
+  const bare = await call(owner, "POST", "/products", { name: `Bean seed ${Date.now() % 100000}` });
+  await call(owner, "PUT", "/farm/inputs/mark", { productId: bare.body.id, kind: "SEED" });
+  const beans = await call(owner, "POST", `/farm/inputs/${bare.body.id}/receive`, { quantity: 4, unitCost: 300 });
+  const bean = (await call(owner, "GET", "/farm/inputs")).body.find((i) => i.productId === bare.body.id);
+  check("an item made on the Products page with no options can still be stocked as an input", beans.status === 201 && bean?.onHand === 4 && bean?.cost === 300, { beans, bean });
+
   await call(owner, "POST", "/accounting/post-now");
   const bs = (await call(owner, "GET", "/accounting/reports/balance-sheet")).body;
   check("the delivery is owed to the supplier in the books (Goods received, not yet billed)", bs.liabilities.some((a) => a.code === "2005" && a.amount >= 7000), bs.liabilities);
