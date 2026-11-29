@@ -34,7 +34,14 @@ const APPS = [
 /** Where the installed ZARODA app opens: every ZARODA app, and the one sign-in for all of them. Served on every address. */
 export default function AppsPage() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div
+      className="min-h-screen bg-cover bg-fixed bg-center text-foreground"
+      style={{
+        // the photo of every ZARODA business sits behind the page; navy over it keeps the words and cards readable
+        backgroundImage: `linear-gradient(180deg, ${BRAND.navy}e0 0%, ${BRAND.navy}c7 45%, ${BRAND.navy}eb 100%), url(/apps-hero.jpg)`,
+        backgroundColor: BRAND.navy,
+      }}
+    >
       <header className="border-b-[3px] text-white" style={{ background: BRAND.navy, borderColor: BRAND.gold }}>
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -43,8 +50,8 @@ export default function AppsPage() {
         </div>
       </header>
       <main className="mx-auto max-w-4xl px-4 py-8">
-        <h1 className="text-2xl font-bold">ZARODA apps</h1>
-        <p className="mt-1 text-sm text-secondary-500">One sign-in for every ZARODA business. Pick an app to see what it does, or sign in to yours.</p>
+        <h1 className="text-2xl font-bold text-white">ZARODA apps</h1>
+        <p className="mt-1 text-sm text-white/80">One sign-in for every ZARODA business. Pick an app to see what it does, or sign in to yours.</p>
         <a
           href={posUrl("/login")}
           className="mt-5 block rounded-xl p-4 text-center text-lg font-semibold text-white no-underline"
@@ -54,7 +61,7 @@ export default function AppsPage() {
         </a>
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           {APPS.map((a) => (
-            <a key={a.name} href={a.href} className="block rounded-xl border border-border bg-surface p-5 text-foreground no-underline shadow-sm hover:border-[#d4af37]">
+            <a key={a.name} href={a.href} className="block rounded-xl border border-border bg-surface p-5 text-foreground no-underline shadow-lg hover:border-[#d4af37]">
               <p className="text-lg font-extrabold">
                 ZARODA <span style={{ color: BRAND.gold }}>{a.name}</span>
               </p>
@@ -63,7 +70,7 @@ export default function AppsPage() {
             </a>
           ))}
         </div>
-        <p className="mt-6 text-center text-sm text-secondary-500">
+        <p className="mt-6 text-center text-sm text-white/80">
           Cashiers: open the till at{" "}
           <a href={process.env.NEXT_PUBLIC_TERMINAL_URL ?? "https://pos.zarodashop.com"} className="underline">
             {host(process.env.NEXT_PUBLIC_TERMINAL_URL ?? "https://pos.zarodashop.com")}
