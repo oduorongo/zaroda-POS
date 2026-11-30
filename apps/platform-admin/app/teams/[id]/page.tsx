@@ -36,6 +36,55 @@ interface Team {
   tenantCount: number;
   riderCount: number;
   agents: Agent[];
+  businesses: Business[];
+  schools: School[];
+}
+
+interface Business {
+  id: string;
+  name: string;
+  industryType: string;
+  signedUpAt: string;
+  agentId: string | null;
+}
+
+interface School {
+  id: string;
+  name: string;
+  signedUpAt: string;
+  active: boolean;
+  agentId: string;
+}
+
+const day = (d: string) => new Date(d).toLocaleDateString("en-KE");
+const typeName = (t: string) => t.charAt(0) + t.slice(1).toLowerCase().replace(/_/g, " ");
+
+/** The shops and schools one person brought in, folded away so a long list does not swamp the page. */
+function BroughtIn({ businesses, schools }: { businesses: Business[]; schools: School[] }) {
+  if (!businesses.length && !schools.length) return <p className="mt-2 text-sm text-secondary-500">No shops or schools yet.</p>;
+  return (
+    <details className="mt-2 text-sm">
+      <summary className="cursor-pointer font-medium">
+        {businesses.length} shop{businesses.length === 1 ? "" : "s"} · {schools.length} school{schools.length === 1 ? "" : "s"}
+      </summary>
+      <ul className="mt-2 divide-y divide-border rounded-md border border-border">
+        {businesses.map((b) => (
+          <li key={b.id} className="flex flex-wrap justify-between gap-2 px-3 py-2">
+            <span>{b.name}</span>
+            <span className="text-secondary-500">{typeName(b.industryType)} · joined {day(b.signedUpAt)}</span>
+          </li>
+        ))}
+        {schools.map((s) => (
+          <li key={s.id} className="flex flex-wrap justify-between gap-2 px-3 py-2">
+            <span>{s.name}</span>
+            <span className="text-secondary-500">
+              School{s.active ? "" : " (suspended)"} · joined {day(s.signedUpAt)}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
 }
 
 type Sent = { email: boolean; sms: boolean };
@@ -232,6 +281,7 @@ export default function TeamDetailPage() {
   const leader = team?.agents.find((a) => a.role === "LEADER" && a.status === "ACTIVE") ?? null;
   const members = team?.agents.filter((a) => a.role === "MEMBER") ?? [];
   const pastLeaders = team?.agents.filter((a) => a.role === "LEADER" && a.status !== "ACTIVE") ?? [];
+  const orphans = team?.businesses.filter((b) => !team.agents.some((a) => a.id === b.agentId)) ?? [];
 
   const person = (a: Agent) => (
     <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface p-3">
@@ -270,6 +320,7 @@ export default function TeamDetailPage() {
             </Button>
           </div>
         )}
+        <BroughtIn businesses={team?.businesses.filter((b) => b.agentId === a.id) ?? []} schools={team?.schools.filter((x) => x.agentId === a.id) ?? []} />
       </div>
       <div className="flex gap-2">
         <Button variant="secondary" size="sm" onClick={() => { setPayoutFor(a.id); setPayoutGateway(a.payoutGateway ?? ""); setPayoutAccount(a.payoutAccount ?? ""); }}>
@@ -353,7 +404,7 @@ export default function TeamDetailPage() {
               <div>
                 <h1 className="text-xl font-bold">{team.name}</h1>
                 <p className="text-sm text-secondary-500">
-                  {team.tenantCount} shop{team.tenantCount === 1 ? "" : "s"} · {team.riderCount} rider{team.riderCount === 1 ? "" : "s"} brought in
+                  {team.tenantCount} shop{team.tenantCount === 1 ? "" : "s"} · {team.schools.length} school{team.schools.length === 1 ? "" : "s"} · {team.riderCount} rider{team.riderCount === 1 ? "" : "s"} brought in
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -444,6 +495,14 @@ export default function TeamDetailPage() {
               {adding === "MEMBER" && addForm}
               <ul className="space-y-2">{members.map(person)}</ul>
             </section>
+
+            {orphans.length > 0 && (
+              <section className="space-y-2">
+                <h2 className="font-semibold">Shops with no member</h2>
+                <p className="text-sm text-secondary-500">The team brought these in, but no member is recorded as signing them up.</p>
+                <BroughtIn businesses={orphans} schools={[]} />
+              </section>
+            )}
 
             <TrainingAccounts
               handoverKey={`training-passwords:${id}`}
