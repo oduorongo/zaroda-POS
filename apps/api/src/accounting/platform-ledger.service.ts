@@ -365,8 +365,27 @@ export class PlatformLedgerService {
       const sinceDay = dayOf(s.startDate)!;
       return { since: new Date(new Date(`${sinceDay}T00:00:00.000Z`).getTime() - NAIROBI_OFFSET_MS), sinceDay, lock: dayOf(s.lockDate) } satisfies Ctx;
     });
-    const orgs = await this.prisma.organization.findMany({ select: { id: true, name: true } });
-    const scopes: { organizationId: string | null; name: string }[] = [...orgs.map((o) => ({ organizationId: o.id, name: o.name })), { organizationId: null, name: 'ZARODA' }];
+    const orgs = await this.prisma.organization.findMany({ select: { id: true, name: true, isDemo: true } });
+    const real = orgs.filter((o) => !o.isDemo);
+    const scopes: { organizationId: string | null; name: string }[] = [...real.map((o) => ({ organizationId: o.id, name: o.name })), { organizationId: null, name: 'ZARODA' }];
+    // Practice (demo) businesses and deleted test businesses earn ZARODA nothing: undo anything already posted for them.
+    const realIds = new Set(real.map((o) => o.id));
+    const stale = (
+      await this.platform((tx) =>
+        tx.$queryRaw<{ sourceType: string; sourceId: string; organizationId: string }[]>`
+          SELECT p."sourceType", p."sourceId", e."organizationId" FROM platform_ledger_postings p
+          JOIN platform_journal_entries e ON e.id = p."entryId" WHERE e."organizationId" IS NOT NULL`,
+      )
+    ).filter((s) => !realIds.has(s.organizationId));
+    for (const s of stale) {
+      try {
+        const r = await this.apply(s.sourceType, s.sourceId, s.organizationId, null, c);
+        if (r !== 'same') result[r]++;
+      } catch (e) {
+        result.failed++;
+        lastError = `${s.sourceType} ${s.sourceId.slice(0, 8)}: ${(e as Error).message}`;
+      }
+    }
     for (const scope of scopes) {
       const read = <T>(fn: (tx: Tx) => Promise<T>) => (scope.organizationId ? this.asBusiness(scope.organizationId, fn) : this.platform(fn));
       for (const source of this.sources.filter((s) => s.perBusiness === !!scope.organizationId)) {
