@@ -129,11 +129,25 @@ ${link ? `<p><a href="${link}" style="display:inline-block;background:#0f1f45;co
       },
     });
     if (!team) throw new NotFoundException('Team not found');
+    const [businesses, schools] = await Promise.all([
+      this.prisma.organization.findMany({
+        where: { salesTeamId: id },
+        orderBy: { createdAt: 'desc' },
+        select: { id: true, name: true, industryType: true, createdAt: true, salesAgentId: true },
+      }),
+      this.prisma.salesSchool.findMany({
+        where: { teamId: id },
+        orderBy: { signedUpAt: 'desc' },
+        select: { id: true, name: true, signedUpAt: true, active: true, agentId: true },
+      }),
+    ]);
     return {
       ...toTeamView(team),
       agents: team.agents.map(toAgentView),
       tenantCount: team._count.organizations,
       riderCount: team._count.riders,
+      businesses: businesses.map((b) => ({ id: b.id, name: b.name, industryType: b.industryType, signedUpAt: b.createdAt, agentId: b.salesAgentId })),
+      schools,
     };
   }
 
