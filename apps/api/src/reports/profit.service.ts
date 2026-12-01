@@ -3,6 +3,7 @@ import { PayrollRunStatus, SaleStatus, SupplierInvoiceStatus, WriteOffStatus } f
 import { TenantScopedPrismaService } from '../common/prisma/tenant-scoped-prisma.service';
 import { EXPENSE_CATEGORIES } from '../expenses/expense-categories';
 import { ProfitQueryDto } from './dto/profit-query.dto';
+import { saleIncomeSplit } from '../accounting/ledger-posting.util';
 import { bucketKey, dayStart, defaultGroupBy, GroupBy, listBuckets, nairobiDayOf, rangeProblem, addDays } from './profit.util';
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -22,9 +23,13 @@ interface Totals {
   payroll: number;
   /** Debts from schools written off as unrecoverable (less any put back when the school paid after all). */
   badDebts: number;
+  /** Installation and other service fees inside the sales, before VAT and after discounts (counted on the day of the sale). */
+  serviceIncome: number;
+  /** Expenses recorded as installation and service costs (already inside `expenses`). */
+  serviceCosts: number;
 }
 
-const empty = (): Totals => ({ saleCount: 0, sales: 0, tax: 0, refunds: 0, costOfGoods: 0, waste: 0, expenses: 0, payroll: 0, badDebts: 0 });
+const empty = (): Totals => ({ saleCount: 0, sales: 0, tax: 0, refunds: 0, costOfGoods: 0, waste: 0, expenses: 0, payroll: 0, badDebts: 0, serviceIncome: 0, serviceCosts: 0 });
 
 /** Derived money lines for a set of totals. */
 function finish(t: Totals) {
@@ -44,6 +49,10 @@ function finish(t: Totals) {
     payroll: round2(t.payroll),
     badDebts: round2(t.badDebts),
     netProfit: round2(netProfit),
+    goodsSales: round2(netSales - t.serviceIncome),
+    serviceIncome: round2(t.serviceIncome),
+    serviceCosts: round2(t.serviceCosts),
+    serviceProfit: round2(t.serviceIncome - t.serviceCosts),
   };
 }
 
@@ -80,7 +89,9 @@ export class ProfitService {
             lineItems: {
               select: {
                 quantity: true,
+                unitPrice: true,
                 taxAmount: true,
+                isService: true,
                 variant: { select: { cost: true } },
                 // Recipe dishes carry no cost of their own: it is what was actually used, priced at today's cost.
                 ingredients: { select: { quantity: true, ingredientVariant: { select: { cost: true } } } },
@@ -142,6 +153,7 @@ export class ProfitService {
       let saleCost = 0;
       for (const line of sale.lineItems) {
         saleTax += Number(line.taxAmount);
+        if (line.isService) continue; // a service has no stock cost
         const isRecipe = line.ingredients.length > 0;
         const known = isRecipe ? line.ingredients.every((i) => i.ingredientVariant.cost !== null) : line.variant.cost !== null;
         if (!known) {
@@ -153,11 +165,22 @@ export class ProfitService {
           ? line.ingredients.reduce((sum, i) => sum + Number(i.quantity) * Number(i.ingredientVariant.cost), 0)
           : Number(line.variant.cost) * Number(line.quantity);
       }
+      const split = sale.lineItems.some((l) => l.isService)
+        ? saleIncomeSplit(
+            Math.round(Number(sale.total) * 100),
+            sale.lineItems.map((l) => ({
+              netCents: Math.round(Number(l.quantity) * Number(l.unitPrice) * 100),
+              taxCents: Math.round(Number(l.taxAmount) * 100),
+              kind: l.isService ? ('service' as const) : undefined,
+            })),
+          )
+        : null;
       add(nairobiDayOf(sale.createdAt), (t) => {
         t.saleCount += 1;
         t.sales += Number(sale.total);
         t.tax += saleTax;
         t.costOfGoods += saleCost;
+        if (split) t.serviceIncome += split.service / 100;
       });
     }
     for (const invoice of data.schoolInvoices) {
@@ -184,7 +207,10 @@ export class ProfitService {
     for (const w of data.wastes) if (w.totalCost !== null) add(nairobiDayOf(w.createdAt), (t) => (t.waste += Number(w.totalCost)));
     const byCategory = new Map<string, number>();
     for (const e of data.expenses) {
-      add(e.spentOn.toISOString().slice(0, 10), (t) => (t.expenses += Number(e.amount)));
+      add(e.spentOn.toISOString().slice(0, 10), (t) => {
+        t.expenses += Number(e.amount);
+        if (e.category === 'INSTALLATION') t.serviceCosts += Number(e.amount);
+      });
       byCategory.set(e.category, (byCategory.get(e.category) ?? 0) + Number(e.amount));
     }
     for (const run of data.payrollRuns) {

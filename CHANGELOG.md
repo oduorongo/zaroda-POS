@@ -1,5 +1,13 @@
 # Changelog
 
+## Services and installations kept apart from goods (2026-12-01)
+
+- Products: tick "This is a service" (installation, fitting, labour). Services never count as stock, go to eTIMS as a service (item type 3) and post to a new "Installation and service income" account (4020) instead of Sales.
+- Till: a service line can be ticked "Fit later". Its fee is held as "Installations paid, not yet done" (2230) until it is marked done on the new Installations screen (back office, supervisors and up); then it becomes service income. Cancelling moves it to income too; pay the customer back with a refund on the sale. Voiding the sale cancels it.
+- New expense category "Installation and service costs" (5050). The Profit screen shows goods and services side by side, each with its own costs; services no longer count as "no cost entered".
+- Tills set up before this need Set up again for the "Fit later" tick to show.
+- DB step BEFORE merge: `prisma migrate deploy` (20270127100000_service_items), then apply-rls (new installations table).
+
 ## Team app on its own address; visitor counts with Cloudflare (2026-12-01)
 
 - Team app: when TEAM_DOMAIN is set (e.g. team.zarodasolutions.app), /team pages on other addresses redirect there, so the Team app is a separate, installable app instead of part of the installed ZARODA app.

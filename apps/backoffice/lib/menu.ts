@@ -32,6 +32,7 @@ const POS: Def[] = [
   { group: "Your business", href: "/bookings", label: "Bookings", icon: Scissors, roles: SUP, types: ["SALON"] },
   { group: "Your business", href: "/manufacturing", label: "Production", icon: Factory, roles: SUP, types: ["MANUFACTURING"] },
   { group: "Your business", href: "/service-jobs", label: "Job Orders", icon: Wrench, roles: SUP, types: ["SERVICE"] },
+  { group: "Your business", href: "/installations", label: "Installations", icon: ClipboardCheck, roles: SUP, hideFor: ["RESTAURANT", "HOTEL", "PHARMACY"] },
   { group: "Your business", href: "/school-orders", label: "School orders", icon: ClipboardList, types: ["SCHOOL_SUPPLIER", "UNIFORM_MAKER"] },
   { group: "Your business", href: "/schools", label: "Schools", icon: GraduationCap, types: ["SCHOOL_SUPPLIER", "UNIFORM_MAKER"] },
   { group: "Your business", href: "/school-prices", label: "School price list", icon: Tags, types: ["SCHOOL_SUPPLIER", "UNIFORM_MAKER"] },

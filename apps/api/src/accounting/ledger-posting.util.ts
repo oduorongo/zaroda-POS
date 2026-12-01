@@ -102,6 +102,32 @@ export function saleTaxCents(totalCents: number, lines: { netCents: number; taxC
   return gross > 0 ? Math.min(totalCents, Math.round((lineTax * totalCents) / gross)) : 0;
 }
 
+/** A sale line in cents; `kind` marks a service line, done now or to be fitted later (absent: goods). */
+export type SaleLineCents = { netCents: number; taxCents: number; kind?: 'service' | 'later' };
+
+/**
+ * The sale's income before VAT (after any discount), split between goods, services done at the sale and services still to be done,
+ * in proportion to each line's price. Goods take the rounding, so the three always add up to the total less the VAT.
+ */
+export function saleIncomeSplit(totalCents: number, lines: SaleLineCents[]) {
+  const income = totalCents - saleTaxCents(totalCents, lines);
+  const all = lines.reduce((t, l) => t + l.netCents, 0);
+  const part = (kind: 'service' | 'later') => (all > 0 ? Math.round((income * lines.filter((l) => l.kind === kind).reduce((t, l) => t + l.netCents, 0)) / all) : 0);
+  const service = part('service');
+  const later = part('later');
+  return { goods: income - service - later, service, later };
+}
+
+/** Installation work sold earlier is done (or called off): what was held for it becomes service income. */
+export function installationDraft(i: { date: string; branchId?: string | null; reference: string; amountCents: number; cancelled: boolean }): Draft {
+  return {
+    date: i.date,
+    branchId: i.branchId,
+    memo: `${i.cancelled ? 'Installation cancelled' : 'Installation done'} (sale ${i.reference})`,
+    lines: tidy([dr('SERVICE_UNEARNED', i.amountCents), cr('SERVICE_INCOME', i.amountCents)]),
+  };
+}
+
 /**
  * A completed sale: the money (or debt) by how it was paid, against sales and the VAT in it, and the cost of what was sold out of stock.
  * Discounts come off the tax-inclusive total, so the VAT is scaled down with them. A hotel stay's settlement sale was already paid
@@ -113,7 +139,7 @@ export function saleDraft(s: {
   reference: string;
   totalCents: number;
   /** Each line before the sale's discount: its price before tax and its tax. */
-  lines: { netCents: number; taxCents: number }[];
+  lines: SaleLineCents[];
   payments: { method: string; amountCents: number }[];
   costCents: number;
   settlement?: boolean;
@@ -123,7 +149,8 @@ export function saleDraft(s: {
   const lines: DraftLine[] = s.payments.map((p) => dr(s.settlement ? 'GUEST_AR' : saleMethodAccount(p.method), p.amountCents));
   // payments always equal the total; if they ever do not, the difference is kept visible as money still owed
   if (paid !== s.totalCents) lines.push(paid < s.totalCents ? dr('AR', s.totalCents - paid) : cr('AR', paid - s.totalCents));
-  lines.push(cr('SALES', s.totalCents - tax), cr('VAT_OUTPUT', tax));
+  const { goods, service, later } = saleIncomeSplit(s.totalCents, s.lines);
+  lines.push(cr('SALES', goods), cr('SERVICE_INCOME', service), cr('SERVICE_UNEARNED', later), cr('VAT_OUTPUT', tax));
   if (s.costCents > 0) lines.push(dr('COGS', s.costCents), cr('INVENTORY', s.costCents));
   return { date: s.date, branchId: s.branchId, memo: `Sale ${s.reference}`, lines: tidy(lines) };
 }

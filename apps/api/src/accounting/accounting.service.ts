@@ -32,6 +32,7 @@ const cents = (v: unknown) => Math.round(Number(v ?? 0) * 100);
 export const SOURCE_LABELS: Record<string, string> = {
   SALE: 'Sale',
   REFUND: 'Refund',
+  INSTALLATION: 'Installation done',
   EXPENSE: 'Expense',
   BILL: "Supplier's bill",
   BILL_CREDIT: "Supplier's credit",

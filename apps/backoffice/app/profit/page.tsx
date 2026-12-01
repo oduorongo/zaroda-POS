@@ -21,6 +21,10 @@ interface Money {
   payroll: number;
   badDebts: number;
   netProfit: number;
+  goodsSales: number;
+  serviceIncome: number;
+  serviceCosts: number;
+  serviceProfit: number;
 }
 interface Profit {
   from: string;
@@ -237,6 +241,20 @@ export default function ProfitPage() {
                 <Row label={profit ? "Profit" : "Loss"} value={kes(t.netProfit)} strong />
               </dl>
             </div>
+
+            {(t.serviceIncome !== 0 || t.serviceCosts !== 0) && (
+              <div className="rounded-lg border border-border bg-surface p-4 text-sm">
+                <h2 className="mb-2 font-semibold">Goods and services</h2>
+                <dl className="space-y-1">
+                  <Row label="Goods: net sales" value={kes(t.goodsSales)} />
+                  <Row label="less cost of the goods sold" value={kes(-t.costOfGoods)} />
+                  <Row label="Profit on goods" value={kes(t.goodsSales - t.costOfGoods)} strong />
+                  <Row label="Installation and services: income" value={kes(t.serviceIncome)} hint="Fees for fitting and other services, before VAT" />
+                  <Row label="less installation and service costs" value={kes(-t.serviceCosts)} hint="Expenses recorded as installation and service costs (fundi pay, transport, small parts)" />
+                  <Row label="Profit on services" value={kes(t.serviceProfit)} strong />
+                </dl>
+              </div>
+            )}
 
             <div className="overflow-x-auto rounded-lg border border-border bg-surface">
               <table className="w-full min-w-[34rem] text-sm">

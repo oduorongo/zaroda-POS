@@ -34,6 +34,7 @@ interface VariantResponse {
 interface ProductResponse {
   id: string;
   name: string;
+  isService?: boolean;
   taxClass: TaxClassResponse | null;
   variants: VariantResponse[];
 }
@@ -151,6 +152,7 @@ export default function SetupPage() {
           price: Number(variant.price),
           taxRate: product.taxClass && !product.taxClass.isExempt ? Number(product.taxClass.rate) : 0,
           quantityMode: variant.quantityMode,
+          isService: !!product.isService,
         })),
       );
       await db.variants.clear();

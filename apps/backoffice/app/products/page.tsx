@@ -43,7 +43,10 @@ interface Product {
   variants: Variant[];
   onlineVisible: boolean;
   isActive: boolean;
+  isService: boolean;
 }
+
+const SERVICE_HINT = "A service (installation, fitting, labour) is never counted as stock and its income is kept apart from goods in your books.";
 
 interface Branch {
   id: string;
@@ -69,6 +72,7 @@ export default function ProductsPage() {
   const [newName, setNewName] = useState("");
   const [newCategoryId, setNewCategoryId] = useState("");
   const [newTaxClassId, setNewTaxClassId] = useState("");
+  const [newIsService, setNewIsService] = useState(false);
   const [createBusy, setCreateBusy] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
 
@@ -99,6 +103,7 @@ export default function ProductsPage() {
   const [prodName, setProdName] = useState("");
   const [prodCategoryId, setProdCategoryId] = useState("");
   const [prodTaxClassId, setProdTaxClassId] = useState("");
+  const [prodIsService, setProdIsService] = useState(false);
   const [prodBusy, setProdBusy] = useState(false);
   const [prodError, setProdError] = useState<string | null>(null);
   const [importOpen, setImportOpen] = useState(false);
@@ -170,6 +175,7 @@ export default function ProductsPage() {
     setProdName(p.name);
     setProdCategoryId(p.category?.id ?? "");
     setProdTaxClassId(p.taxClass?.id ?? "");
+    setProdIsService(p.isService);
     setProdError(null);
   }
 
@@ -179,7 +185,7 @@ export default function ProductsPage() {
     setProdError(null);
     try {
       // an empty box means "none": the server takes null to clear a category or tax class
-      await apiPatch(`/products/${id}`, { name: prodName.trim(), categoryId: prodCategoryId || null, taxClassId: prodTaxClassId || null });
+      await apiPatch(`/products/${id}`, { name: prodName.trim(), categoryId: prodCategoryId || null, taxClassId: prodTaxClassId || null, isService: prodIsService });
       setEditingProductId(null);
       setNotice("Product updated.");
       await load();
@@ -231,10 +237,12 @@ export default function ProductsPage() {
         name: newName.trim(),
         categoryId: newCategoryId || undefined,
         taxClassId: newTaxClassId || undefined,
+        isService: newIsService,
       });
       setNewName("");
       setNewCategoryId("");
       setNewTaxClassId("");
+      setNewIsService(false);
       await load();
     } catch (err) {
       setCreateError(err instanceof ApiError ? err.message : "Could not create product.");
@@ -391,6 +399,10 @@ export default function ProductsPage() {
                 </option>
               ))}
             </select>
+            <label className="flex items-center gap-2 text-sm" title={SERVICE_HINT}>
+              <input type="checkbox" checked={newIsService} onChange={(e) => setNewIsService(e.target.checked)} />
+              This is a service (e.g. installation)
+            </label>
             <button
               onClick={() => void createProduct()}
               disabled={createBusy || !newName.trim()}
@@ -436,6 +448,7 @@ export default function ProductsPage() {
                   <p className="font-semibold">
                     {product.name}
                     {!product.isActive && <span className="ml-2 rounded bg-secondary-500/20 px-1.5 py-0.5 text-xs font-normal text-secondary-500">Archived</span>}
+                    {product.isService && <span className="ml-2 rounded bg-primary-500/15 px-1.5 py-0.5 text-xs font-normal text-primary-600" title={SERVICE_HINT}>Service</span>}
                   </p>
                   <p className="text-xs text-secondary-500">
                     {product.category?.name ?? "No category"} · {product.taxClass?.name ?? "No tax class"}
@@ -505,6 +518,10 @@ export default function ProductsPage() {
                         </option>
                       ))}
                     </select>
+                  </label>
+                  <label className="flex items-center gap-2 self-end pb-2 text-sm" title={SERVICE_HINT}>
+                    <input type="checkbox" checked={prodIsService} onChange={(e) => setProdIsService(e.target.checked)} />
+                    Service (no stock)
                   </label>
                   <button onClick={() => void saveProduct(product.id)} disabled={prodBusy || !prodName.trim()} className="rounded-md bg-primary-600 px-3 py-2 text-sm font-semibold text-white hover:bg-primary-500 disabled:opacity-40">
                     {prodBusy ? "Saving..." : "Save"}

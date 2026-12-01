@@ -518,6 +518,13 @@ CREATE POLICY tenant_isolation ON service_jobs
   USING ("organizationId" = current_setting('app.current_tenant', true))
   WITH CHECK ("organizationId" = current_setting('app.current_tenant', true));
 
+ALTER TABLE installations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE installations FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON installations;
+CREATE POLICY tenant_isolation ON installations
+  USING ("organizationId" = current_setting('app.current_tenant', true))
+  WITH CHECK ("organizationId" = current_setting('app.current_tenant', true));
+
 -- ── Scoped via jobId -> service_jobs."organizationId" ──────────────────────
 
 ALTER TABLE service_job_sales ENABLE ROW LEVEL SECURITY;
