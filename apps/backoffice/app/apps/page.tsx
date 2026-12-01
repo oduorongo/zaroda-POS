@@ -51,7 +51,7 @@ const PUBLIC_APPS = [
   },
 ];
 
-const SHARE_TEXT = "ZARODA apps: one sign-in for Shop, Build, Shamba and Rentals.";
+const SHARE_TEXT = "ZARODA BIZZ: one sign-in for Shop, Build, Shamba and Rentals.";
 // Always the main address when there is one, so a link shared from Build or Shamba still opens every app.
 const shareLink = () => (/^https?:/.test(posUrl("/apps")) ? posUrl("/apps") : `${window.location.origin}/apps`);
 
@@ -66,7 +66,7 @@ function ShareButton() {
     const url = shareLink();
     if (navigator.share) {
       try {
-        await navigator.share({ title: "ZARODA apps", text: SHARE_TEXT, url });
+        await navigator.share({ title: "ZARODA BIZZ", text: SHARE_TEXT, url });
       } catch {}
       return;
     }
@@ -85,7 +85,7 @@ function ShareButton() {
   );
 }
 
-/** Where the installed ZARODA app opens: every ZARODA app, and the one sign-in for all of them. Served on every address. */
+/** Where the installed ZARODA BIZZ app opens: every ZARODA app, and the one sign-in for all of them. Served on every address. */
 export default function AppsPage() {
   return (
     <div
@@ -101,7 +101,7 @@ export default function AppsPage() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/zaroda-logo-white.png" alt="Zaroda" className="h-10 w-auto" />
           <p className="min-w-0 flex-1 text-center text-xs font-semibold leading-tight sm:text-lg" style={{ color: BRAND.gold }}>
-            Biashara yako, mkononi mwako<span className="hidden font-normal text-white/80 sm:inline"> · Your whole business in one app</span>
+            Empowering businesses with technology<span className="hidden font-normal text-white/80 sm:inline"> · Your whole business in one app</span>
           </p>
           <div className="flex items-center gap-2">
             <ShareButton />
@@ -110,7 +110,7 @@ export default function AppsPage() {
         </div>
       </header>
       <main className="mx-auto max-w-4xl px-4 py-8">
-        <h1 className="text-2xl font-bold text-white">ZARODA apps</h1>
+        <h1 className="text-2xl font-bold text-white">ZARODA BIZZ</h1>
         <p className="mt-1 text-sm text-white/80">One sign-in for every ZARODA business. Pick an app to see what it does, or sign in to yours.</p>
         <a
           href={posUrl("/login")}

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: "Owner/manager admin console",
   // Installable on phones and computers (components/install-prompt.tsx); the team pages set their own.
   manifest: "/app.webmanifest",
-  appleWebApp: { capable: true, title: "ZARODA", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "ZARODA BIZZ", statusBarStyle: "black-translucent" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
