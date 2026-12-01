@@ -20,6 +20,8 @@ const INDUSTRIES = [
   ["SCHOOL_SUPPLIER", "School supplier"],
   ["UNIFORM_MAKER", "School uniforms"],
   ["HOTEL", "Hotel / lodge"],
+  ["MANUFACTURING", "Production (bakery, juice, tree nursery)"],
+  ["SERVICE", "Service business (garage, repairs)"],
 ] as const;
 
 /** Rental landlords have no tills, so no monthly device price. */

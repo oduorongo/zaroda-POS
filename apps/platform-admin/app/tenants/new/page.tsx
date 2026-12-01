@@ -25,7 +25,7 @@ interface Plan {
   maxBranches: number;
 }
 
-const INDUSTRY_TYPES = ["RETAIL", "RESTAURANT", "SALON", "RENTAL", "SCHOOL_SUPPLIER", "UNIFORM_MAKER", "HOTEL"];
+const INDUSTRY_TYPES = ["RETAIL", "RESTAURANT", "SALON", "RENTAL", "SCHOOL_SUPPLIER", "UNIFORM_MAKER", "HOTEL", "MANUFACTURING", "SERVICE"];
 
 /**
  * Admin-driven onboarding wizard - creates the tenant, owner account,

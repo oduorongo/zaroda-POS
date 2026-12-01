@@ -43,6 +43,8 @@ const TYPES = [
   ["HOTEL", "Hotel / lodge"],
   ["SCHOOL_SUPPLIER", "School supplier"],
   ["UNIFORM_MAKER", "School uniforms"],
+  ["MANUFACTURING", "Production"],
+  ["SERVICE", "Service business"],
   ["RENTAL", "Rentals / landlord"],
   ["CONSTRUCTION", "Construction"],
 ] as const;
