@@ -5,7 +5,7 @@ import { TrainingTypePipe } from './training-type.pipe';
 
 describe('training accounts', () => {
   it('covers each offered business type once (pharmacy hidden)', () => {
-    expect(TRAINING_TYPES).toEqual(['RETAIL', 'RESTAURANT','SALON', 'HOTEL', 'SCHOOL_SUPPLIER', 'UNIFORM_MAKER', 'RENTAL', 'CONSTRUCTION']);
+    expect(TRAINING_TYPES).toEqual(['RETAIL', 'RESTAURANT','SALON', 'HOTEL', 'SCHOOL_SUPPLIER', 'UNIFORM_MAKER', 'RENTAL', 'CONSTRUCTION', 'FARM']);
   });
 
   it('the uniform kit names only products it has, and a set is never stocked or sold at random', () => {
@@ -49,12 +49,15 @@ describe('training accounts', () => {
       delete process.env.RENTALS_DOMAIN;
       expect(signInUrl('CONSTRUCTION')).toBe('https://build.example.test/login');
       expect(signInUrl('RENTAL')).toBe('https://app.example.test/login');
+      process.env.SHAMBA_DOMAIN = 'shamba.example.test';
+      expect(signInUrl('FARM')).toBe('https://shamba.example.test/login');
       expect(signInUrl('RETAIL')).toBe('https://app.example.test/login');
     });
 
     it('is empty when no address is configured', () => {
       delete process.env.BACKOFFICE_BASE_URL;
       delete process.env.CONSTRUCTION_DOMAIN;
+      delete process.env.SHAMBA_DOMAIN;
       delete process.env.RENTALS_DOMAIN;
       expect(signInUrl('RETAIL')).toBeNull();
     });

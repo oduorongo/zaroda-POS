@@ -225,8 +225,21 @@ export const CONSTRUCTION_KIT = {
   ],
 };
 
-// Pharmacy is hidden until its compliance questions are settled; its kit is kept for later.
-export const TRAINING_TYPES = [...TRAINING_KITS.map((k) => k.industryType).filter((t) => t !== 'PHARMACY'), RENTAL_KIT.industryType, CONSTRUCTION_KIT.industryType];
+export const FARM_KIT = {
+  industryType: 'FARM',
+  label: 'Farm (Shamba)',
+  businessName: 'Mavuno Dairy & Poultry Farm',
+  ownerName: 'Lilian Adhiambo',
+  branchName: 'Main farm',
+  county: 'Migori',
+};
 
-export const kitLabel = (industryType: string) =>
-  TRAINING_KITS.find((k) => k.industryType === industryType)?.label ?? (industryType === 'RENTAL' ? RENTAL_KIT.label : industryType === 'CONSTRUCTION' ? CONSTRUCTION_KIT.label : industryType);
+// Pharmacy is hidden until its compliance questions are settled; its kit is kept for later.
+export const TRAINING_TYPES = [...TRAINING_KITS.map((k) => k.industryType).filter((t) => t !== 'PHARMACY'), RENTAL_KIT.industryType, CONSTRUCTION_KIT.industryType, FARM_KIT.industryType];
+
+const OTHER_KITS = [RENTAL_KIT, CONSTRUCTION_KIT, FARM_KIT];
+
+/** Business name, owner and branch for a type without a shop kit (rentals, construction, farm). */
+export const otherKit = (industryType: string) => OTHER_KITS.find((k) => k.industryType === industryType);
+
+export const kitLabel = (industryType: string) => TRAINING_KITS.find((k) => k.industryType === industryType)?.label ?? otherKit(industryType)?.label ?? industryType;

@@ -7,7 +7,7 @@ import { limitedTo } from "../lib/menu";
 
 // Pages for people who are not signed in (or have their own sign-in): never held back, and rendered on the server as before.
 const PUBLIC = [
-  "/login", "/register", "/auth", "/team", "/book", "/guide",
+  "/apps", "/login", "/register", "/auth", "/team", "/book", "/guide",
   "/construction/welcome", "/construction/login", "/construction/signup", "/construction/pricing", "/construction/portal", "/construction/guide",
   "/rentals/welcome", "/rentals/login", "/rentals/signup", "/rentals/pricing", "/rentals/guide",
   "/shamba/welcome", "/shamba/login", "/shamba/signup", "/shamba/pricing", "/shamba/guide",

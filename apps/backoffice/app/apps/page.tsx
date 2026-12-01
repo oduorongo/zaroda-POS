@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { ThemeToggle } from "@zaroda/ui";
 import { posUrl } from "../../lib/product";
 
@@ -50,6 +51,40 @@ const PUBLIC_APPS = [
   },
 ];
 
+const SHARE_TEXT = "ZARODA apps: one sign-in for Shop, Build, Shamba and Rentals.";
+// Always the main address when there is one, so a link shared from Build or Shamba still opens every app.
+const shareLink = () => (/^https?:/.test(posUrl("/apps")) ? posUrl("/apps") : `${window.location.origin}/apps`);
+
+const whatsApp = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  e.currentTarget.href = `https://wa.me/?text=${encodeURIComponent(`${SHARE_TEXT} ${shareLink()}`)}`;
+};
+
+/** The phone's own share sheet (WhatsApp, SMS...) where there is one; otherwise the link is copied. */
+function ShareButton() {
+  const [copied, setCopied] = useState(false);
+  const share = async () => {
+    const url = shareLink();
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "ZARODA apps", text: SHARE_TEXT, url });
+      } catch {}
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      window.prompt("Copy this link", url);
+    }
+  };
+  return (
+    <button type="button" onClick={share} className="rounded-lg border border-white/40 px-3 py-1.5 text-sm font-semibold text-white hover:bg-white/10">
+      {copied ? "Link copied" : "Share"}
+    </button>
+  );
+}
+
 /** Where the installed ZARODA app opens: every ZARODA app, and the one sign-in for all of them. Served on every address. */
 export default function AppsPage() {
   return (
@@ -65,7 +100,10 @@ export default function AppsPage() {
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/zaroda-logo-white.png" alt="Zaroda" className="h-10 w-auto" />
-          <ThemeToggle className="text-white hover:bg-white/10 hover:text-white" />
+          <div className="flex items-center gap-2">
+            <ShareButton />
+            <ThemeToggle className="text-white hover:bg-white/10 hover:text-white" />
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-4xl px-4 py-8">
@@ -109,6 +147,12 @@ export default function AppsPage() {
             {host(process.env.NEXT_PUBLIC_TERMINAL_URL ?? "https://pos.zarodashop.com")}
           </a>
           .
+        </p>
+        <p className="mt-3 text-center text-sm text-white/80">
+          Know a business that needs these?{" "}
+          <a href={`https://wa.me/?text=${encodeURIComponent(`${SHARE_TEXT} ${posUrl("/apps")}`)}`} onClick={whatsApp} target="_blank" rel="noreferrer" className="font-semibold underline">
+            Share on WhatsApp
+          </a>
         </p>
       </main>
     </div>
