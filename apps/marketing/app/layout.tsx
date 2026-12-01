@@ -1,3 +1,4 @@
+import { WebAnalytics } from "@zaroda/ui";
 import type { Metadata } from "next";
 import "./globals.css";
 import Nav from "../components/nav";
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Nav />
         {children}
         <Footer />
+        <WebAnalytics tokens={process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN} />
       </body>
     </html>
   );

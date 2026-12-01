@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BottomRibbon } from "@zaroda/ui";
+import { BottomRibbon, WebAnalytics } from "@zaroda/ui";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Header from "../components/header";
@@ -47,6 +47,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             </ShopOnly>
           </BottomRibbon>
         </StoreProvider>
+        <WebAnalytics tokens={process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN} />
       </body>
     </html>
   );

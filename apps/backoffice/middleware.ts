@@ -71,6 +71,11 @@ export function middleware(req: NextRequest) {
   if (teamDomain && host === teamDomain && (pathname === "/" || pathname === "/login")) {
     return NextResponse.rewrite(new URL(pathname === "/" ? "/team" : "/team/login", req.url));
   }
+  // Team pages on any other address move to the team app's own address: there it is a separate app that can be installed,
+  // instead of a corner of the installed ZARODA app (whose window has no install option).
+  if (teamDomain && host !== teamDomain && !isLocal && (pathname === "/team" || pathname.startsWith("/team/"))) {
+    return NextResponse.redirect(`https://${teamDomain}${pathname}${search}`);
+  }
 
   let res: NextResponse;
   // A product's advert pages on the main address move to that product's address (once it has one); its working screens stay here.
