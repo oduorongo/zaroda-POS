@@ -1,5 +1,11 @@
 # Changelog
 
+## Yearly payers earn the team bonus at once; Team app install from inside the ZARODA app (2026-12-01)
+
+- Team bonus: a yearly (or instalment) plan payment in Build, Shamba or Rentals now earns the sign-up bonus on that first payment, as shop plans already did. Monthly payers still earn it on the second payment. Screens now say so.
+- Team app: when the team pages are open inside the installed ZARODA app (no browser menu there), the install button explains it and offers "Open in Chrome"; instructions now cover Android, computer and iPhone Chrome. team.webmanifest start_url is /team?app=team so the Team app knows it is itself.
+- No DB step.
+
 ## Self sign-ups go to a chosen team member (2026-12-01)
 
 - Platform admin > Marketing teams > Self sign-ups: businesses (Shop, Build, Shamba, Rentals) and schools that sign up with no team member are credited to one chosen person (set to ODWUOR ONGO, TEAM ONGO). Schools with an unknown marketer go there too. "Give them" hands existing unassigned real businesses over, credited from their sign-up date.

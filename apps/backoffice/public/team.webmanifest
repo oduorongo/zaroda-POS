@@ -3,7 +3,7 @@
   "name": "ZARODA Team",
   "short_name": "ZARODA Team",
   "description": "Sales team app: sign up businesses, practise on training accounts and track your earnings.",
-  "start_url": "/team",
+  "start_url": "/team?app=team",
   "scope": "/team",
   "display": "standalone",
   "orientation": "portrait",

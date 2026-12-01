@@ -498,7 +498,7 @@ export default function TeamDetailPage() {
                   <input type="number" min={0} max={100} step="0.01" className="mt-1 w-full rounded-md border border-border bg-background p-2" value={leaderPct} onChange={(e) => setLeaderPct(e.target.value)} />
                 </label>
                 <label className="text-sm">
-                  Bonus per shop (KES, when it pays its second monthly subscription)
+                  Bonus per business (KES, on its first yearly payment, or its second monthly one)
                   <input type="number" min={0} step="1" className="mt-1 w-full rounded-md border border-border bg-background p-2" value={bonus} onChange={(e) => setBonus(e.target.value)} />
                 </label>
                 <label className="text-sm">

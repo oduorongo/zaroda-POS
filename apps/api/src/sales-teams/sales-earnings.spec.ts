@@ -346,6 +346,16 @@ describe('SalesEarningsService.accrue - bonus', () => {
     expect(created).toEqual([expect.objectContaining({ kind: 'ONBOARDING_BONUS', sourceId: 'p1', amountKes: 500 })]);
   });
 
+  it('pays the bonus on a yearly Shamba plan payment straight away, but not on a monthly one', async () => {
+    const farmPay = (id: string, months: number) => ({ id, amount: 25000, purpose: 'PLAN', months, paidAt: new Date('2026-10-05T08:00:00Z') });
+    const yearly = setup({ farmPayments: [farmPay('farm-year', 12)], team: { subscriptionShareRate: 0, leaderOverrideRate: 0 } });
+    await yearly.service.accrue(true);
+    expect(yearly.created).toEqual([expect.objectContaining({ kind: 'ONBOARDING_BONUS', sourceId: 'farm-year', amountKes: 500 })]);
+    const monthly = setup({ farmPayments: [farmPay('farm-month', 1)], team: { subscriptionShareRate: 0, leaderOverrideRate: 0 } });
+    await monthly.service.accrue(true);
+    expect(monthly.created).toHaveLength(0);
+  });
+
   it('pays no bonus after only one payment', async () => {
     const { service, created } = setup({ payments: [payment('p1', '2026-10-05T08:00:00Z')], team: { subscriptionShareRate: 0, leaderOverrideRate: 0 } });
     await service.accrue(true);
