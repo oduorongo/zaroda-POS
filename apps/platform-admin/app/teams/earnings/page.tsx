@@ -243,7 +243,7 @@ export default function TeamEarningsAdminPage() {
           </div>
         )}
         <p className="text-sm text-secondary-500">
-          People earn only when Zaroda has the money, with the same team rates in every app (POS, online shop, construction, rentals): the subscription rate on each plan payment, the commission rate on each paid fee invoice (online shop fees, construction payout fees, rent collection fees), and a bonus on the business&apos;s second plan payment. Adverts and SMS bundles do not count. Earnings are{" "}
+          People earn only when Zaroda has the money, with the same team rates in every app (POS, online shop, construction, rentals): the subscription rate on each plan payment, the commission rate on each paid fee invoice (online shop fees, construction payout fees, rent collection fees), and a bonus once per business: on its first plan payment when that pays for a year (or an instalment of one), otherwise on its second monthly payment. Adverts and SMS bundles do not count. Earnings are{" "}
           <b>pending</b> until {settings?.holdDays ?? 30} days after the month ends, then <b>payable</b>. Payable balances of at least {kes(settings?.payoutMinKes ?? 500)} are paid on the{" "}
           {settings?.payoutDay ?? 5}th of each month; smaller balances carry over.
         </p>

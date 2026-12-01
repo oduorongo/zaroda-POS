@@ -130,7 +130,7 @@ function HomeBody({ me, reload }: { me: TeamMe; reload: () => Promise<void> }) {
           </li>
           <li>You earn on a shop for {me.team.earningMonths} months after it signs up.</li>
           <li>The team leader also earns {pct(me.team.leaderOverrideRate)} of the commission and subscriptions from all the team&apos;s shops, paid by Zaroda on top (never deducted from members).</li>
-          <li>A bonus of KES {me.team.onboardingBonusKes.toLocaleString("en-KE")} for each shop, once it pays its second monthly subscription.</li>
+          <li>A bonus of KES {me.team.onboardingBonusKes.toLocaleString("en-KE")} for each shop, when it pays for a year (or a yearly instalment) - or, if it pays monthly, on its second monthly payment.</li>
           <li>Member and leader together never earn more than {pct(me.team.payoutCapRate)} of Zaroda&apos;s revenue from one shop in one month.</li>
         </ul>
         <p className="text-xs text-secondary-500">Only money Zaroda has actually received counts. See the Earnings page for what you have earned and been paid.</p>

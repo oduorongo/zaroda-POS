@@ -34,7 +34,9 @@ interface Source {
   long?: boolean;
 }
 
+// A plan payment covering about a quarter or more (a year, or an instalment of one) earns the bonus on its own.
 const LONG_PAYMENT_MS = 90 * 86_400_000;
+const LONG_MONTHS = 3;
 
 const MEMBER_KIND = { COMMISSION: SalesEarningKind.COMMISSION_SHARE, SUBSCRIPTION: SalesEarningKind.SUBSCRIPTION_SHARE } as const;
 const SHARE_KINDS: SalesEarningKind[] = [SalesEarningKind.COMMISSION_SHARE, SalesEarningKind.SUBSCRIPTION_SHARE, SalesEarningKind.LEADER_OVERRIDE];
@@ -181,23 +183,23 @@ export class SalesEarningsService {
       tx.commissionInvoice.findMany({ where: { status: 'PAID', paidAt: { not: null } }, select: { id: true, commissionTotal: true, paidAt: true } }),
       tx.conSubscriptionPayment.findMany({
         where: { organizationId: orgId, status: 'PAID', paidAt: { not: null }, amount: { gt: 0 }, purpose: { in: ['PLAN', 'EXTRA_PROJECTS', 'FEES'] } },
-        select: { id: true, amount: true, paidAt: true, purpose: true },
+        select: { id: true, amount: true, paidAt: true, purpose: true, months: true },
       }),
       tx.rentalPlatformInvoice.findMany({
         where: { organizationId: orgId, status: 'PAID', paidAt: { not: null }, amountDue: { gt: 0 } },
-        select: { id: true, kind: true, amountDue: true, paidAt: true },
+        select: { id: true, kind: true, amountDue: true, paidAt: true, periodStart: true, periodEnd: true },
       }),
       tx.farmSubscriptionPayment.findMany({
         where: { organizationId: orgId, status: 'PAID', paidAt: { not: null }, amount: { gt: 0 }, purpose: { in: ['PLAN', 'FEES'] } },
-        select: { id: true, amount: true, paidAt: true, purpose: true },
+        select: { id: true, amount: true, paidAt: true, purpose: true, months: true },
       }),
     ]);
     return [
       ...invoices.map((i): Source => ({ type: 'COMMISSION', app: 'ONLINE_SHOP', id: i.id, base: num(i.commissionTotal), earnedAt: i.paidAt as Date })),
       ...payments.map((p): Source => ({ type: 'SUBSCRIPTION', app: 'POS', id: p.id, base: p.amount, earnedAt: p.paidAt, long: p.long })),
-      ...(conPayments ?? []).map((p): Source => ({ type: p.purpose === 'FEES' ? 'COMMISSION' : 'SUBSCRIPTION', app: 'CONSTRUCTION', id: p.id, base: num(p.amount), earnedAt: p.paidAt as Date })),
-      ...(rentalInvoices ?? []).map((i): Source => ({ type: i.kind === 'SUBSCRIPTION' ? 'SUBSCRIPTION' : 'COMMISSION', app: 'RENTALS', id: i.id, base: i.amountDue, earnedAt: i.paidAt as Date })),
-      ...(farmPayments ?? []).map((p): Source => ({ type: p.purpose === 'FEES' ? 'COMMISSION' : 'SUBSCRIPTION', app: 'SHAMBA', id: p.id, base: num(p.amount), earnedAt: p.paidAt as Date })),
+      ...(conPayments ?? []).map((p): Source => ({ type: p.purpose === 'FEES' ? 'COMMISSION' : 'SUBSCRIPTION', app: 'CONSTRUCTION', id: p.id, base: num(p.amount), earnedAt: p.paidAt as Date, long: p.months >= LONG_MONTHS })),
+      ...(rentalInvoices ?? []).map((i): Source => ({ type: i.kind === 'SUBSCRIPTION' ? 'SUBSCRIPTION' : 'COMMISSION', app: 'RENTALS', id: i.id, base: i.amountDue, earnedAt: i.paidAt as Date, long: i.kind === 'SUBSCRIPTION' && !!i.periodStart && !!i.periodEnd && i.periodEnd.getTime() - i.periodStart.getTime() >= LONG_PAYMENT_MS })),
+      ...(farmPayments ?? []).map((p): Source => ({ type: p.purpose === 'FEES' ? 'COMMISSION' : 'SUBSCRIPTION', app: 'SHAMBA', id: p.id, base: num(p.amount), earnedAt: p.paidAt as Date, long: p.months >= LONG_MONTHS })),
     ];
   }
 
