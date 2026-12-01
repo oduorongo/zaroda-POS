@@ -2,10 +2,13 @@ import { getDeviceConfig } from "./db";
 
 export class ApiError extends Error {
   status: number;
-  constructor(message: string, status: number) {
+  /** The server's whole reply, for the few callers that need more than the message (e.g. the businesses to choose from at sign-in). */
+  body: unknown;
+  constructor(message: string, status: number, body?: unknown) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.body = body;
   }
 }
 
@@ -53,7 +56,7 @@ export async function apiFetch<T>(
       typeof json === "object" && json && "message" in json && typeof (json as { message: unknown }).message === "string"
         ? (json as { message: string }).message
         : `Request failed (${response.status})`;
-    throw new ApiError(message, response.status);
+    throw new ApiError(message, response.status, json);
   }
   return json as T;
 }

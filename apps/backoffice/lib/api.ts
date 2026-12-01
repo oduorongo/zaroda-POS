@@ -42,14 +42,29 @@ export const apiUploadFile = <T>(path: string, file: File) =>
   apiFetch<T>(path, { method: "POST", headers: { "Content-Type": file.type }, body: file });
 export const apiDelete = <T>(path: string) => apiFetch<T>(path, { method: "DELETE" });
 
+export interface BusinessChoice {
+  id: string;
+  name: string;
+}
+
+/** The account belongs to more than one business: the person picks which one to sign in to. */
+export class ChooseBusinessError extends Error {
+  constructor(public readonly businesses: BusinessChoice[]) {
+    super("Choose a business");
+    this.name = "ChooseBusinessError";
+  }
+}
+
 /** Login doesn't have a session yet - takes the API base URL directly instead of reading it from getSession(). */
-export async function login(apiBaseUrl: string, email: string, password: string): Promise<{ accessToken: string }> {
+export async function login(apiBaseUrl: string, email: string, password: string, organizationId?: string): Promise<{ accessToken: string }> {
   const response = await fetch(`${apiBaseUrl.replace(/\/+$/, "")}/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email, password, ...(organizationId ? { organizationId } : {}) }),
   });
   const json: unknown = await response.json().catch(() => ({}));
+  const choices = (json as { organizations?: BusinessChoice[] }).organizations;
+  if (response.status === 409 && Array.isArray(choices) && choices.length > 0) throw new ChooseBusinessError(choices);
   if (!response.ok) {
     const message =
       typeof json === "object" && json && "message" in json && typeof (json as { message: unknown }).message === "string"

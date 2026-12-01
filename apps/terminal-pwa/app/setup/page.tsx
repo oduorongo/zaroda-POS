@@ -78,13 +78,19 @@ export default function SetupPage() {
   const [terminalId, setTerminalId] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [businesses, setBusinesses] = useState<{ id: string; name: string }[] | null>(null);
 
-  async function handleLogin(event: React.FormEvent) {
+  function handleLogin(event: React.FormEvent) {
     event.preventDefault();
+    void signIn();
+  }
+
+  async function signIn(organizationId?: string) {
     setError(null);
     setBusy(true);
     try {
-      const { accessToken: token } = await apiPost<LoginResponse>("/auth/login", { email, password }, undefined, apiBaseUrl);
+      const { accessToken: token } = await apiPost<LoginResponse>("/auth/login", { email, password, ...(organizationId ? { organizationId } : {}) }, undefined, apiBaseUrl);
+      setBusinesses(null);
       const [branchList, terminalList] = await Promise.all([
         apiGet<BranchResponse[]>("/branches", token, apiBaseUrl),
         apiGet<TerminalResponse[]>("/terminals", token, apiBaseUrl),
@@ -99,6 +105,12 @@ export default function SetupPage() {
       setBranchId(branchList[0].id);
       setStep(2);
     } catch (err) {
+      // an account in more than one business picks which one this till is for
+      const choices = err instanceof ApiError && err.status === 409 ? (err.body as { organizations?: { id: string; name: string }[] } | undefined)?.organizations : undefined;
+      if (choices?.length) {
+        setBusinesses(choices);
+        return;
+      }
       setError(err instanceof ApiError ? err.message : "Login failed - check the API URL and try again");
     } finally {
       setBusy(false);
@@ -191,7 +203,28 @@ export default function SetupPage() {
           their PIN to start selling.
         </p>
 
-        {step === 1 && (
+        {step === 1 && businesses && (
+          <div className="mt-6 space-y-3">
+            <p className="text-sm font-medium text-secondary-600">This account works in more than one business. Which one is this till for?</p>
+            {businesses.map((b) => (
+              <button
+                key={b.id}
+                type="button"
+                disabled={busy}
+                onClick={() => void signIn(b.id)}
+                className="w-full rounded-md border border-secondary-500 bg-background p-3 text-left font-semibold hover:border-primary-500 disabled:opacity-50"
+              >
+                {b.name}
+              </button>
+            ))}
+            {error && <p className="rounded-md bg-red-950 p-2.5 text-sm text-red-300">{error}</p>}
+            <button type="button" onClick={() => setBusinesses(null)} className="w-full text-center text-sm text-secondary-500 hover:underline">
+              ← Use a different email
+            </button>
+          </div>
+        )}
+
+        {step === 1 && !businesses && (
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
             <div>
               <label className="block text-sm font-medium text-secondary-600">Owner / manager email</label>
