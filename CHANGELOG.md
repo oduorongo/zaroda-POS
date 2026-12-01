@@ -1,5 +1,12 @@
 # Changelog
 
+## Shamba practice farm for sales teams, shareable apps page (2026-12-01)
+
+- Every sales team now gets a ninth practice business: "Mavuno Dairy & Poultry Farm" (ZARODA Shamba) with the demo farm's cows, goats, flocks, two weeks of milk and eggs, crops, feed, workers, buyers and valuation. Commercial plan to 2099, no phone numbers and no SMS credits, never counted in farm billing. Existing teams press the button that creates missing practice accounts.
+- The demo farm's sample data now lives in apps/api/src/farm/farm-sample-data.ts, used by both seed:farm and the practice farms.
+- /apps (ZARODA apps) is shareable: a Share button (phone share sheet, or copies the link), "Share on WhatsApp", and a picture, title and description when the link is pasted into WhatsApp, Facebook or X. It opens for anyone, signed in or not.
+- No DB step.
+
 ## eTIMS for shops that only sell online with Zaroda (2026-11-29)
 
 - Online sales carry their VAT: a taxed item’s VAT is taken out of what the shopper paid (KES 290 = 250 + 80 VAT), so KRA and the books see it instead of zero.

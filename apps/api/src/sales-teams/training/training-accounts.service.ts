@@ -6,7 +6,9 @@ import { PrismaService } from '../../common/prisma/prisma.service';
 import { generateTempPassword } from '../../common/crypto/temp-password';
 import { ConSetupService } from '../../construction/common/con-setup.service';
 import { FREE_PLAN_UNTIL, needsDeviceSubscription } from '../../platform-admin/subscriptions.util';
-import { CONSTRUCTION_KIT, Kit, kitLabel, RENTAL_KIT, TRAINING_KITS, TRAINING_TYPES, UNIFORM_RECIPES, UNIFORM_SETS } from './training-kits';
+import { FarmSetupService } from '../../farm/farm-setup.service';
+import { seedFarmLayout, seedFarmSample } from '../../farm/farm-sample-data';
+import { CONSTRUCTION_KIT, Kit, kitLabel, FARM_KIT, otherKit, RENTAL_KIT, TRAINING_KITS, TRAINING_TYPES, UNIFORM_RECIPES, UNIFORM_SETS } from './training-kits';
 
 type Tx = Prisma.TransactionClient;
 const DAY = 86_400_000;
@@ -20,9 +22,9 @@ const startOfDay = (offsetDays: number) => {
   return new Date(d.getTime() + offsetDays * DAY);
 };
 const siteOf = (v: string | undefined) => (v ?? '').trim().replace(/^https?:\/\//, '').replace(/\/+$/, '');
-/** Where a training owner signs in: construction and rentals on their own sites once set, everything else in the back office. */
+/** Where a training owner signs in: construction, rentals and farms on their own sites once set, everything else in the back office. */
 export const signInUrl = (industryType: string) => {
-  const own = industryType === 'CONSTRUCTION' ? siteOf(process.env.CONSTRUCTION_DOMAIN) : industryType === 'RENTAL' ? siteOf(process.env.RENTALS_DOMAIN) : '';
+  const own = siteOf({ CONSTRUCTION: process.env.CONSTRUCTION_DOMAIN, RENTAL: process.env.RENTALS_DOMAIN, FARM: process.env.SHAMBA_DOMAIN }[industryType]);
   const site = own || siteOf(process.env.BACKOFFICE_BASE_URL);
   return site ? `https://${site}/login` : null;
 };
@@ -55,9 +57,11 @@ export interface TrainingAccountView {
 @Injectable()
 export class TrainingAccountsService {
   private readonly conSetup: ConSetupService;
+  private readonly farmSetup: FarmSetupService;
 
   constructor(private readonly prisma: PrismaService) {
     this.conSetup = new ConSetupService(prisma);
+    this.farmSetup = new FarmSetupService(prisma);
   }
 
   async list(teamId: string): Promise<TrainingAccountView[]> {
@@ -122,7 +126,7 @@ export class TrainingAccountsService {
 
   private async createOne(team: { id: string; name: string }, industryType: string): Promise<string> {
     const kit = TRAINING_KITS.find((k) => k.industryType === industryType);
-    const base = kit ?? (industryType === 'RENTAL' ? RENTAL_KIT : CONSTRUCTION_KIT);
+    const base = kit ?? otherKit(industryType);
     const password = generateTempPassword();
     const passwordHash = await bcrypt.hash(password, 10);
     const ownerEmail = trainingEmail(team.id, industryType);
@@ -150,6 +154,7 @@ export class TrainingAccountsService {
       if (industryType === 'SALON') await tx.salonResource.createMany({ data: ['Chair 1 - Esther', 'Chair 2 - Wanjiku', 'Nail station'].map((name) => ({ organizationId, branchId: branch.id, name })) });
       if (industryType === 'RENTAL') await this.seedRental(tx, organizationId);
       if (industryType === 'CONSTRUCTION') await this.seedConstruction(tx, organizationId, owner.id);
+      if (industryType === 'FARM') await this.seedFarm(tx, organizationId, branch.id);
     }, TX);
     return password;
   }
@@ -326,6 +331,15 @@ export class TrainingAccountsService {
         }
       }
     }
+  }
+
+  /** The demo farm's layout and sample data on the Commercial plan (so trainees can add more), with no phone numbers anywhere. */
+  private async seedFarm(tx: Tx, organizationId: string, branchId: string) {
+    await this.farmSetup.ensure(tx, organizationId);
+    await tx.farmSubscription.update({ where: { organizationId }, data: { planCode: 'FARM_COMMERCIAL', status: 'ACTIVE', currentPeriodEnd: FREE_PLAN_UNTIL, smsCredits: 0 } });
+    await tx.farmSettings.update({ where: { organizationId }, data: { county: FARM_KIT.county } });
+    await seedFarmLayout(tx, organizationId, branchId);
+    await seedFarmSample(tx, organizationId, { phones: false });
   }
 
   private async seedConstruction(tx: Tx, organizationId: string, ownerId: string) {
