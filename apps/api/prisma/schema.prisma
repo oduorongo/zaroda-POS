@@ -3450,6 +3450,8 @@ model SalesSchool {
   assignedAt DateTime @default(now())
   // False while the school is suspended in Zaroda School: what it pays then earns nothing.
   active     Boolean  @default(true)
+  // Set when the platform admin moves the school to another member: the new member earns only from then.
+  transferredAt DateTime?
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
@@ -3547,6 +3549,8 @@ model SalesPayoutSettings {
   withholdingTaxRate Decimal  @default(0) @db.Decimal(5, 4)
   // The month ("2026-10") the automatic payout run last covered, so it runs once a month.
   lastRunMonth       String?
+  // The team member every self sign-up (business or school with no team member) is credited to; null = nobody.
+  selfSignupAgentId  String?
   updatedAt          DateTime @updatedAt
 
   @@map("sales_payout_settings")

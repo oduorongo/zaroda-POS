@@ -1,5 +1,12 @@
 # Changelog
 
+## Self sign-ups go to a chosen team member (2026-12-01)
+
+- Platform admin > Marketing teams > Self sign-ups: businesses (Shop, Build, Shamba, Rentals) and schools that sign up with no team member are credited to one chosen person (set to ODWUOR ONGO, TEAM ONGO). Schools with an unknown marketer go there too. "Give them" hands existing unassigned real businesses over, credited from their sign-up date.
+- Move: any business or school can be moved to another member from the team page ("Move"), and businesses also from the business page. The new member earns only on payments from then on.
+- Zaroda School (feat/send-all-schools): the sales sync now sends every school, empty marketer = self sign-up.
+- DB step BEFORE merge: prisma migrate deploy (20270126100000_self_signups_to_team). No new table, so no apply-rls. Merge the POS first, then the School branch.
+
 ## Trial end for every business, team app install, apps page ribbon (2026-12-01)
 
 - Platform admin > a business: new Trial box sets the last day of the trial (date, +7/+14/+30 days, End today) for shops (till plan), Build and Shamba alike. Only while on a trial; up to a year ahead; audit-logged.

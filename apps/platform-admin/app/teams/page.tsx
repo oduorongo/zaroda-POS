@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { apiGet, apiPost, ApiError } from "../../lib/api";
 import { getSession, type Session } from "../../lib/auth";
 import { Nav } from "../../components/nav";
+import { SelfSignupsCard } from "../../components/self-signups-card";
 import { Badge, Button, EmptyState, LoadingState } from "@zaroda/ui";
 
 interface TeamRow {
@@ -116,6 +117,7 @@ export default function TeamsPage() {
             <Button onClick={() => setShowNew((v) => !v)}>{showNew ? "Cancel" : "New team"}</Button>
           </div>
         </div>
+        <SelfSignupsCard />
 
         {showNew && (
           <form onSubmit={createTeam} className="space-y-3 rounded-lg border border-border bg-surface p-4">

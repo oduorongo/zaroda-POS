@@ -3,10 +3,13 @@ import { phoneKey, SchoolSalesService, SchoolSalesSyncController } from './schoo
 
 const AGENT = { id: '11111111-2222-3333-4444-555555555555', teamId: 'team-1' };
 
-function setup(existingSchools: string[] = []) {
+const SELF = { id: '99999999-2222-3333-4444-555555555555', teamId: 'team-ongo', status: 'ACTIVE' };
+
+function setup(existingSchools: string[] = [], selfSignupAgentId: string | null = null) {
   const prisma: any = {
+    salesPayoutSettings: { findUnique: jest.fn().mockResolvedValue({ selfSignupAgentId }) },
     salesAgent: {
-      findUnique: jest.fn(({ where }) => Promise.resolve(where.id === AGENT.id || where.email === 'jane@zaroda.test' ? AGENT : null)),
+      findUnique: jest.fn(({ where }) => Promise.resolve(where.id === AGENT.id || where.email === 'jane@zaroda.test' ? AGENT : where.id === SELF.id ? SELF : null)),
       findMany: jest.fn().mockResolvedValue([{ ...AGENT, phone: '+254 712 345 678' }]),
     },
     salesSchool: {
@@ -38,6 +41,13 @@ describe('SchoolSalesService', () => {
     });
     expect(result).toEqual({ schoolsAdded: 3, unmatched: ['new-d'], paymentsAdded: 0, receiptsAdded: 0 });
     expect(prisma.salesSchool.create.mock.calls[0][0].data).toMatchObject({ id: 'new-a', name: 'new-a School', agentId: AGENT.id, teamId: 'team-1' });
+  });
+
+  it('gives schools with no or an unknown team member to the self sign-up person', async () => {
+    const { service, prisma } = setup([], SELF.id);
+    const result = await service.sync({ schools: [school('new-x', ''), school('new-y', 'nobody'), school('new-z', AGENT.id)] });
+    expect(result).toEqual({ schoolsAdded: 3, unmatched: ['new-y'], paymentsAdded: 0, receiptsAdded: 0 });
+    expect(prisma.salesSchool.create.mock.calls.map((c: any) => c[0].data.agentId)).toEqual([SELF.id, SELF.id, AGENT.id]);
   });
 
   it('never moves a school already credited, and stores payments only for known schools, prefixed', async () => {
