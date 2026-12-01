@@ -6,62 +6,186 @@ interface InstallPrompt extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
+type Win = Window & { __teamInstall?: InstallPrompt | null };
 
-/** Registers the Team app's service worker and offers "Install the Team app" (Android/desktop) or the iPhone steps. */
-export function TeamInstall({ compact = false }: { compact?: boolean }) {
+const DISMISSED_KEY = "zaroda-team-install-dismissed";
+const DISMISS_DAYS = 7;
+
+/**
+ * Captures the browser's install offer as soon as the page starts (it often fires before React is ready, and is lost if only a
+ * component listens for it) and registers the Team app's service worker. Rendered by app/team/layout.tsx.
+ */
+export const TEAM_INSTALL_CAPTURE = `
+window.__teamInstall = null;
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__teamInstall = e; window.dispatchEvent(new Event('team-install-ready')); });
+window.addEventListener('appinstalled', function () { window.__teamInstall = null; });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/team-sw.js', { scope: '/team' }).catch(function () {});
+`;
+
+function useTeamInstall() {
   const [prompt, setPrompt] = useState<InstallPrompt | null>(null);
   const [installed, setInstalled] = useState(true);
   const [ios, setIos] = useState(false);
-  const [showIos, setShowIos] = useState(false);
 
   useEffect(() => {
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/team-sw.js", { scope: "/team" }).catch(() => {});
+    const w = window as Win;
     const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
     setInstalled(standalone);
     setIos(/iphone|ipad|ipod/i.test(navigator.userAgent));
-    const onPrompt = (e: Event) => {
-      e.preventDefault();
-      setPrompt(e as InstallPrompt);
-    };
+    setPrompt(w.__teamInstall ?? null);
+    const onReady = () => setPrompt(w.__teamInstall ?? null);
     const onInstalled = () => setInstalled(true);
-    window.addEventListener("beforeinstallprompt", onPrompt);
+    window.addEventListener("team-install-ready", onReady);
     window.addEventListener("appinstalled", onInstalled);
     return () => {
-      window.removeEventListener("beforeinstallprompt", onPrompt);
+      window.removeEventListener("team-install-ready", onReady);
       window.removeEventListener("appinstalled", onInstalled);
     };
   }, []);
 
-  if (installed || (!prompt && !ios)) return null;
-
-  async function install() {
-    if (prompt) {
-      await prompt.prompt();
-      const { outcome } = await prompt.userChoice;
-      if (outcome === "accepted") setInstalled(true);
-      setPrompt(null);
-    } else {
-      setShowIos((v) => !v);
-    }
+  /** Opens the browser's own install box; false when the browser has not offered one (then show the steps). */
+  async function install(): Promise<boolean> {
+    if (!prompt) return false;
+    await prompt.prompt();
+    const { outcome } = await prompt.userChoice.catch(() => ({ outcome: "dismissed" as const }));
+    (window as Win).__teamInstall = null;
+    setPrompt(null);
+    if (outcome === "accepted") setInstalled(true);
+    return true;
   }
+
+  return { prompt, installed, ios, install };
+}
+
+function Steps({ ios }: { ios: boolean }) {
+  return ios ? (
+    <p className="text-sm text-secondary-600">
+      On iPhone: open this page in <b>Safari</b>, tap <b>Share</b> (the square with an arrow), then <b>Add to Home Screen</b>, then <b>Add</b>.
+    </p>
+  ) : (
+    <p className="text-sm text-secondary-600">
+      In Chrome: tap the menu <b>⋮</b> at the top right, then <b>Install app</b> (or <b>Add to Home screen</b>), then <b>Install</b>.
+    </p>
+  );
+}
+
+/** "Get the ZARODA Team app": installs straight away where the browser allows it, otherwise shows the steps. There until installed. */
+export function TeamInstall({ compact = false }: { compact?: boolean }) {
+  const { installed, ios, install } = useTeamInstall();
+  const [steps, setSteps] = useState(false);
+  if (installed) return null;
 
   return (
     <div className={compact ? "space-y-2" : "space-y-2 rounded-lg border border-border bg-surface p-4"}>
       <div className="flex flex-wrap items-center gap-3">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/team-icon-192.png" alt="" className="h-10 w-10 rounded-lg" />
         <div className="min-w-0 flex-1 text-sm">
           <p className="font-semibold">Get the ZARODA Team app</p>
           <p className="text-secondary-500">Its own icon on your phone, opens straight to your team.</p>
         </div>
-        <button type="button" onClick={() => void install()} className="rounded-md px-4 py-2 text-sm font-semibold text-white" style={{ background: "#f5820a" }}>
+        <button
+          type="button"
+          onClick={async () => {
+            if (!(await install())) setSteps((v) => !v);
+          }}
+          className="rounded-md px-4 py-2 text-sm font-semibold text-white"
+          style={{ background: "#f5820a" }}
+        >
           Install
         </button>
       </div>
-      {showIos && (
-        <p className="text-sm text-secondary-600">
-          On iPhone: tap the <b>Share</b> button (square with an arrow) at the bottom of Safari, then <b>Add to Home Screen</b>, then <b>Add</b>.
-        </p>
+      {steps && <Steps ios={ios} />}
+    </div>
+  );
+}
+
+/** The pop-up offer at the bottom of every team page, like the main app's. "Not now" hides it for a week. */
+export function TeamInstallBar() {
+  const { prompt, installed, ios, install } = useTeamInstall();
+  const [hidden, setHidden] = useState(true);
+  const [steps, setSteps] = useState(false);
+
+  useEffect(() => {
+    try {
+      const at = Number(window.localStorage.getItem(DISMISSED_KEY) || 0);
+      setHidden(Date.now() - at < DISMISS_DAYS * 86_400_000);
+    } catch {
+      setHidden(false);
+    }
+  }, []);
+
+  if (installed || hidden || (!prompt && !ios)) return null;
+  const dismiss = () => {
+    try {
+      window.localStorage.setItem(DISMISSED_KEY, String(Date.now()));
+    } catch {
+      /* private window */
+    }
+    setHidden(true);
+  };
+
+  return (
+    <div className="fixed inset-x-3 bottom-14 z-[60] mx-auto max-w-md rounded-xl border-2 bg-surface px-4 py-3 text-sm shadow-lg print:hidden" style={{ borderColor: "#d4af37" }}>
+      <div className="flex items-center justify-between gap-3">
+        <span className="flex items-center gap-3 text-foreground">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/team-icon-192.png" alt="" className="h-9 w-9 rounded-lg" />
+          <span>Install the ZARODA Team app: your team, shops and earnings one tap from your home screen.</span>
+        </span>
+        <span className="flex shrink-0 flex-col items-end gap-1">
+          <button
+            type="button"
+            onClick={async () => {
+              if (!(await install())) setSteps((v) => !v);
+            }}
+            className="rounded-md px-3 py-1.5 font-semibold text-white"
+            style={{ background: "#f5820a" }}
+          >
+            Install
+          </button>
+          <button type="button" onClick={dismiss} className="text-xs text-secondary-500 hover:text-foreground">
+            Not now
+          </button>
+        </span>
+      </div>
+      {steps && (
+        <div className="mt-2">
+          <Steps ios={ios} />
+        </div>
       )}
     </div>
+  );
+}
+
+/** "Install app" in the team ribbon, on every page until the app is installed. */
+export function TeamInstallLink() {
+  const { installed, ios, install } = useTeamInstall();
+  const [open, setOpen] = useState(false);
+  if (installed) return null;
+  return (
+    <>
+      <button
+        type="button"
+        onClick={async () => {
+          if (!(await install())) setOpen(true);
+        }}
+        className="rounded-md px-2 py-1 text-sm font-semibold"
+        style={{ color: "#d4af37" }}
+      >
+        Install app
+      </button>
+      {open && (
+        <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 p-3 sm:items-center" onClick={() => setOpen(false)}>
+          <div className="w-full max-w-md space-y-3 rounded-xl bg-surface p-4 text-foreground" onClick={(e) => e.stopPropagation()}>
+            <p className="font-semibold">Install the ZARODA Team app</p>
+            <Steps ios={ios} />
+            <button type="button" onClick={() => setOpen(false)} className="text-sm text-secondary-500">
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

@@ -8,7 +8,7 @@ import { ApiError } from "../lib/api";
 import { clearTeamSession, getTeamSession, TEAM_SESSION_KEY } from "../lib/team-auth";
 import { useIdleLogout } from "../hooks/use-idle-logout";
 import { teamMe, type TeamMe } from "../lib/team-api";
-import { TeamInstall } from "./team-install";
+import { TeamInstall, TeamInstallLink } from "./team-install";
 
 type Page = "home" | "shops" | "schools" | "riders" | "members" | "earnings" | "setup-fees";
 
@@ -87,6 +87,7 @@ export function TeamShell({ active, children }: { active: Page; children: (me: T
           </>
         )}
         {me && <span className="hidden text-xs text-white/70 lg:inline">{me.agent.fullName}</span>}
+        <TeamInstallLink />
         <ThemeToggle />
         <RibbonButton onClick={signOut}>Sign out</RibbonButton>
       </TopRibbon>

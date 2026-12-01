@@ -11,6 +11,7 @@ import { RecordPaymentDto } from './dto/record-payment.dto';
 import { SetOnlineStoreAddonDto, UpdateOrganizationDto } from './dto/update-organization.dto';
 import { DEFAULT_COMMISSION_RATE } from '../online-store/online-store.constants';
 import { effectiveStatus, FREE_PLAN_UNTIL, isFreePlan, needsDeviceSubscription, ONLINE_ONLY_TIER, monthlyPrice, priceProblem, tillPrice, billFor, periodAfterBill, monthlyEquivalent, extraTillPrice, choiceProblem, type BillingChoice } from './subscriptions.util';
+import { endOfKenyaDay, trialAppFor, trialEndProblem } from './trial.util';
 
 const SALT_ROUNDS = 10;
 
@@ -140,9 +141,12 @@ export class PlatformAdminService {
       return tx.onlineStore.findUnique({ where: { organizationId: id } });
     }, TX_OPTIONS);
 
+    const trial = await this.trialOf(id, org.industryType);
+
     return {
       ...org,
       ...counts,
+      trial,
       branches,
       orgUsers,
       onlineStore: toPlatformOnlineStoreView(onlineStore),
@@ -481,6 +485,45 @@ export class PlatformAdminService {
     const before = subscription.extraTills;
     const updated = await this.prisma.subscription.update({ where: { organizationId }, data: { extraTills }, include: { plan: true } });
     return { before, after: updated.extraTills, subscription: { ...updated, monthlyPriceKes: monthlyPrice(updated), tillPriceKes: tillPrice(updated), status: effectiveStatus(updated) } };
+  }
+
+  /** The trial a business is on, whichever app it uses: the till plan for shops, the Build or Shamba plan. */
+  async trialOf(organizationId: string, industryType: string) {
+    const app = trialAppFor(industryType);
+    const read = (tx: Prisma.TransactionClient) =>
+      app === 'BUILD'
+        ? tx.conSubscription.findUnique({ where: { organizationId } }).then((s) => s && { onTrial: s.status === 'TRIAL', endsAt: s.currentPeriodEnd })
+        : app === 'SHAMBA'
+          ? tx.farmSubscription.findUnique({ where: { organizationId } }).then((s) => s && { onTrial: s.status === 'TRIAL', endsAt: s.currentPeriodEnd })
+          : app === 'SHOP'
+            ? tx.subscription.findUnique({ where: { organizationId } }).then((s) => s && { onTrial: s.isTrial, endsAt: s.currentPeriodEnd })
+            : Promise.resolve(null);
+    const sub = await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT set_config('app.current_tenant', ${organizationId}, true)`;
+      return read(tx);
+    }, TX_OPTIONS);
+    return { app, onTrial: sub?.onTrial ?? false, endsAt: sub?.endsAt ?? null };
+  }
+
+  /** Moves the last day of a business's trial (earlier or later), for shops, Build and Shamba alike. Only while it is on a trial. */
+  async setTrialEnd(organizationId: string, endsOn: string) {
+    const problem = trialEndProblem(endsOn);
+    if (problem) throw new BadRequestException(problem);
+    const org = await this.prisma.organization.findUnique({ where: { id: organizationId }, select: { industryType: true } });
+    if (!org) throw new NotFoundException('Organization not found');
+    const app = trialAppFor(org.industryType);
+    if (app === 'NONE') throw new BadRequestException('Rentals plans have no trial');
+    const before = await this.trialOf(organizationId, org.industryType);
+    if (!before.endsAt) throw new NotFoundException('This business has no plan yet');
+    if (!before.onTrial) throw new ConflictException('This business is not on a trial - it has paid or is on a free plan');
+    const currentPeriodEnd = endOfKenyaDay(endsOn);
+    await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT set_config('app.current_tenant', ${organizationId}, true)`;
+      if (app === 'BUILD') await tx.conSubscription.update({ where: { organizationId }, data: { currentPeriodEnd } });
+      else if (app === 'SHAMBA') await tx.farmSubscription.update({ where: { organizationId }, data: { currentPeriodEnd } });
+      else await tx.subscription.update({ where: { organizationId }, data: { currentPeriodEnd } });
+    }, TX_OPTIONS);
+    return { app, before: before.endsAt, after: currentPeriodEnd };
   }
 
   /** How a business pays: monthly, yearly, or the year in instalments. Changing it is switching, so an old agreed price gives way to the plan's prices. */

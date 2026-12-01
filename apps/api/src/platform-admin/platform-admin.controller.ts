@@ -20,7 +20,7 @@ import { PlatformAuditLogService } from './platform-audit-log.service';
 import { PlatformAdminLoginDto } from './dto/platform-admin-login.dto';
 import { CreatePlanDto, UpdatePlanDto } from './dto/create-plan.dto';
 import { OnboardTenantDto } from './dto/onboard-tenant.dto';
-import { ChangePlanDto, SetAgreedPriceDto, SetExtraTillsDto, RecordPaymentDto, SetSuspensionDto, SetBillingChoiceDto } from './dto/record-payment.dto';
+import { ChangePlanDto, SetAgreedPriceDto, SetExtraTillsDto, RecordPaymentDto, SetSuspensionDto, SetBillingChoiceDto, SetTrialEndDto } from './dto/record-payment.dto';
 import { SetOnlineStoreAddonDto, SetOrganizationActiveDto, UpdateOrganizationDto } from './dto/update-organization.dto';
 import { ResetUserPasswordDto } from './dto/reset-user-password.dto';
 import { CommissionService } from '../online-store/commission.service';
@@ -330,6 +330,22 @@ export class PlatformAdminController {
       organizationId: id,
     });
     return result.subscription;
+  }
+
+  /** Trial end date for any business: shops (till plan), Build and Shamba. */
+  @Public()
+  @UseGuards(PlatformAdminAuthGuard)
+  @Patch('organizations/:id/trial')
+  async setTrialEnd(@Req() req: PlatformAdminRequest, @Param('id', ParseUUIDPipe) id: string, @Body() dto: SetTrialEndDto) {
+    const result = await this.platformAdmin.setTrialEnd(id, dto.endsOn);
+    await this.auditLog.log({
+      platformAdminId: req.user!.platformAdminId,
+      action: `platform_admin.set_trial_end:${result.app}:${result.before.toISOString().slice(0, 10)}->${dto.endsOn}`,
+      entityType: result.app === 'BUILD' ? 'ConSubscription' : result.app === 'SHAMBA' ? 'FarmSubscription' : 'Subscription',
+      entityId: id,
+      organizationId: id,
+    });
+    return result;
   }
 
   @Public()

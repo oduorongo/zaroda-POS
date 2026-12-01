@@ -21,7 +21,7 @@ export class TrainingAccountsAdminController {
   @UseGuards(PlatformAdminAuthGuard)
   @Get()
   list(@Param('id', ParseUUIDPipe) id: string) {
-    return this.training.list(id);
+    return this.training.listFilled(id, true);
   }
 
   @Public()
@@ -51,7 +51,7 @@ export class TrainingAccountsAgentController {
   @UseGuards(SalesAgentAuthGuard, PasswordChangedGuard)
   @Get()
   list(@CurrentAgent() agent: AuthenticatedAgent) {
-    return this.training.list(agent.teamId);
+    return this.training.listFilled(agent.teamId, agent.role === SalesAgentRole.LEADER);
   }
 
   @Public()

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { TEAM_INSTALL_CAPTURE, TeamInstallBar } from "../../components/team-install";
 
 export const metadata: Metadata = {
   title: "ZARODA Team",
@@ -11,5 +12,11 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#0f1f45" };
 
 export default function TeamLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return children;
+  return (
+    <>
+      <script dangerouslySetInnerHTML={{ __html: TEAM_INSTALL_CAPTURE }} />
+      {children}
+      <TeamInstallBar />
+    </>
+  );
 }
