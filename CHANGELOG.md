@@ -1,5 +1,11 @@
 # Changelog
 
+## Team app on its own address; visitor counts with Cloudflare (2026-12-01)
+
+- Team app: when TEAM_DOMAIN is set (e.g. team.zarodasolutions.app), /team pages on other addresses redirect there, so the Team app is a separate, installable app instead of part of the installed ZARODA app.
+- Cloudflare Web Analytics on the back office (app / Build / Shamba / Rentals / Team), the Marketplace and zarodashop.com: set NEXT_PUBLIC_CF_ANALYTICS_TOKEN (one token, or host=token,host=token) on each Vercel project and redeploy. Nothing loads until it is set.
+- No DB step.
+
 ## Yearly payers earn the team bonus at once; Team app install from inside the ZARODA app (2026-12-01)
 
 - Team bonus: a yearly (or instalment) plan payment in Build, Shamba or Rentals now earns the sign-up bonus on that first payment, as shop plans already did. Monthly payers still earn it on the second payment. Screens now say so.
