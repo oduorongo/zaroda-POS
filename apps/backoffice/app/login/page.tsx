@@ -5,12 +5,24 @@ import { setTeamSession } from "../../lib/team-auth";
 import { teamApiBase, teamLogin } from "../../lib/team-api";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { login, getOrganization, ApiError } from "../../lib/api";
+import { login, getOrganization, ApiError, ChooseBusinessError, type BusinessChoice } from "../../lib/api";
 import { setSession, clearSession, decodeRole, homePath, canSignIn } from "../../lib/auth";
 import { constructionUrl, openApp, rentalsUrl, shambaUrl } from "../../lib/product";
 
 const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:3001";
 const TERMINAL_URL = process.env.NEXT_PUBLIC_TERMINAL_URL ?? "https://pos.zarodashop.com";
+const LAST_BUSINESS_KEY = "zaroda-last-business";
+
+/** The business signed in to last on this device goes first. */
+function lastFirst(list: BusinessChoice[]) {
+  let last: string | null = null;
+  try {
+    last = localStorage.getItem(LAST_BUSINESS_KEY);
+  } catch {
+    /* private window */
+  }
+  return [...list].sort((a, b) => (a.id === last ? -1 : b.id === last ? 1 : a.name.localeCompare(b.name)));
+}
 
 export default function LoginPage() {
   const router = useRouter();
@@ -19,14 +31,25 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [blockedCashier, setBlockedCashier] = useState(false);
+  // an account in more than one business (an accountant for several shops, an owner with a shop and a farm) picks one
+  const [businesses, setBusinesses] = useState<BusinessChoice[] | null>(null);
 
-  async function handleSubmit(e: React.FormEvent) {
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    void signIn();
+  }
+
+  async function signIn(organizationId?: string) {
     setBusy(true);
     setError(null);
     setBlockedCashier(false);
     try {
-      const { accessToken } = await login(apiBaseUrl, email.trim(), password);
+      const { accessToken } = await login(apiBaseUrl, email.trim(), password, organizationId);
+      try {
+        if (organizationId) localStorage.setItem(LAST_BUSINESS_KEY, organizationId);
+      } catch {
+        /* private window */
+      }
       const role = decodeRole(accessToken) ?? "UNKNOWN";
       // Everyone signs in here - shops, hotels, contractors, landlords and farms - and lands on their own home with their own menu.
       const org = (await getOrganization(apiBaseUrl, accessToken)) as { industryType: string; name?: string };
@@ -38,6 +61,10 @@ export default function LoginPage() {
       setSession({ apiBaseUrl, accessToken, role, email: email.trim(), industryType: org.industryType, orgName: org.name });
       openApp(homePath(role, org.industryType), accessToken, email.trim(), (p) => router.replace(p));
     } catch (err) {
+      if (err instanceof ChooseBusinessError) {
+        setBusinesses(err.businesses);
+        return;
+      }
       // Not a business account: sales team leaders and members have their own accounts, so try those before saying no.
       if (err instanceof ApiError && err.status === 401) {
         try {
@@ -96,6 +123,44 @@ export default function LoginPage() {
 
       {/* Form panel */}
       <div className="flex flex-1 items-center justify-center p-4 sm:p-8">
+        {businesses ? (
+          <div className="w-full max-w-sm space-y-4">
+            <div className="text-center lg:text-left">
+              <h1 className="text-2xl font-bold text-foreground">Which business?</h1>
+              <p className="mt-1 text-sm text-secondary-500">{email.trim()} works in more than one business. Pick the one to open.</p>
+            </div>
+            <div className="space-y-2">
+              {lastFirst(businesses).map((b) => (
+                <button
+                  key={b.id}
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void signIn(b.id)}
+                  className="w-full rounded-lg border border-border bg-surface p-4 text-left font-semibold text-foreground transition-colors hover:border-primary-500 disabled:opacity-50"
+                >
+                  {b.name}
+                </button>
+              ))}
+            </div>
+            {error && <p className="rounded-lg border border-red-900/50 bg-red-950/40 px-3 py-2 text-sm text-red-300">{error}</p>}
+            {blockedCashier && (
+              <p className="rounded-lg border border-amber-900/50 bg-amber-950/40 px-3 py-2.5 text-sm text-amber-200">
+                Your account cannot sign in to that business here. Pick another, or open the till and tap your PIN.
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setBusinesses(null);
+                setError(null);
+                setBlockedCashier(false);
+              }}
+              className="w-full text-center text-sm text-secondary-500 hover:text-primary-400 hover:underline"
+            >
+              ← Use a different email
+            </button>
+          </div>
+        ) : (
         <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-6">
           <div className="text-center lg:text-left">
             <h1 className="text-2xl font-bold text-foreground">Welcome back</h1>
@@ -167,6 +232,7 @@ export default function LoginPage() {
             <a href={shambaUrl("/shamba/signup")} className="hover:underline">farm</a> account
           </p>
         </form>
+        )}
       </div>
     </div>
   );
