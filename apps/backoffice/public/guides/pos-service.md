@@ -3,7 +3,7 @@
 You do **jobs** for customers (repairs, servicing, installations) using your time and sometimes **parts** from stock. Zaroda follows each job from the day it comes in to the day it is paid.
 
 ### Set up (once)
-1. **Products**: add your **parts** (with stock and cost) and your **labour** charges (as items with a price).
+1. **Products**: add your **parts** (with stock and cost) and your **labour** charges (as items with a price, ticked **This is a service** so they never count as stock and show as service income).
 2. **Staff**: add the people who do the work.
 
 ### A job, step by step
