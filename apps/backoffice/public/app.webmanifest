@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "ZARODA",
-  "short_name": "ZARODA",
-  "description": "ZARODA: Shop, Build, Shamba and Rentals in one app.",
+  "name": "ZARODA BIZZ",
+  "short_name": "ZARODA BIZZ",
+  "description": "ZARODA BIZZ: Shop, Build, Shamba and Rentals in one app. Empowering businesses with technology.",
   "start_url": "/apps",
   "scope": "/",
   "display": "standalone",

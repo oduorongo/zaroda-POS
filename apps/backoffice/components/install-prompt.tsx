@@ -12,7 +12,7 @@ const DISMISSED_KEY = "zaroda-app-install-dismissed";
 
 /** One installed app for every product: it opens on /apps (Shop, Build, Shamba, Rentals and the one sign-in). */
 function appName() {
-  return "the ZARODA app (Shop, Build, Shamba and Rentals)";
+  return "ZARODA BIZZ (Shop, Build, Shamba and Rentals)";
 }
 
 /**

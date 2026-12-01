@@ -70,14 +70,14 @@ function useTeamInstall() {
   return { prompt, installed, ios, install, inOtherApp };
 }
 
-/** This team page in Chrome itself (Android), out of the ZARODA app's window, where it can be installed. */
+/** This team page in Chrome itself (Android), out of the ZARODA BIZZ app's window, where it can be installed. */
 const chromeLink = () => `intent://${window.location.host}/team/login#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(`${window.location.origin}/team/login`)};end`;
 
 function Steps({ ios, inOtherApp }: { ios: boolean; inOtherApp: boolean }) {
   if (inOtherApp)
     return (
       <div className="space-y-2 text-sm text-secondary-600">
-        <p>You are inside the ZARODA app, which cannot install another app. Open the team page in your browser and install it from there.</p>
+        <p>You are inside the ZARODA BIZZ app, which cannot install another app. Open the team page in your browser and install it from there.</p>
         {!ios && (
           <a href={chromeLink()} className="inline-block rounded-md px-3 py-1.5 font-semibold text-white no-underline" style={{ background: "#f5820a" }}>
             Open in Chrome
@@ -102,7 +102,7 @@ function Steps({ ios, inOtherApp }: { ios: boolean; inOtherApp: boolean }) {
       <p>
         <b>Computer Chrome:</b> menu <b>⋮</b>, then <b>Cast, save and share</b>, then <b>Install page as app</b>.
       </p>
-      <p>Not in the menu? Make sure this page is open in Chrome itself, not inside another app (WhatsApp, Facebook or the ZARODA app).</p>
+      <p>Not in the menu? Make sure this page is open in Chrome itself, not inside another app (WhatsApp, Facebook or the ZARODA BIZZ app).</p>
     </div>
   );
 }
