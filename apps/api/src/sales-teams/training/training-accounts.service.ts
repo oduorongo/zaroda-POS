@@ -8,7 +8,7 @@ import { ConSetupService } from '../../construction/common/con-setup.service';
 import { FREE_PLAN_UNTIL, needsDeviceSubscription } from '../../platform-admin/subscriptions.util';
 import { FarmSetupService } from '../../farm/farm-setup.service';
 import { seedFarmLayout, seedFarmSample } from '../../farm/farm-sample-data';
-import { CONSTRUCTION_KIT, Kit, kitLabel, FARM_KIT, otherKit, RENTAL_KIT, TRAINING_KITS, TRAINING_TYPES, UNIFORM_RECIPES, UNIFORM_SETS } from './training-kits';
+import { CONSTRUCTION_KIT, Kit, kitLabel, FARM_KIT, otherKit, PRODUCTION_RECIPES, RENTAL_KIT, TRAINING_KITS, TRAINING_TYPES, UNIFORM_RECIPES, UNIFORM_SETS } from './training-kits';
 
 type Tx = Prisma.TransactionClient;
 const DAY = 86_400_000;
@@ -164,6 +164,7 @@ export class TrainingAccountsService {
 
       const items = kit ? await this.seedShop(tx, organizationId, branch.id, terminal.id, owner.id, kit) : new Map<string, string>();
       if (industryType === 'UNIFORM_MAKER') await this.seedUniforms(tx, organizationId, branch.id, items);
+      if (industryType === 'MANUFACTURING') await this.seedProduction(tx, organizationId, branch.id, owner.id, items);
       if (industryType === 'RESTAURANT') await this.seedRestaurant(tx, organizationId, branch.id);
       if (industryType === 'HOTEL') await this.seedHotel(tx, organizationId, branch.id);
       if (industryType === 'SALON') await tx.salonResource.createMany({ data: ['Chair 1 - Esther', 'Chair 2 - Wanjiku', 'Nail station'].map((name) => ({ organizationId, branchId: branch.id, name })) });
@@ -310,6 +311,53 @@ export class TrainingAccountsService {
     }
     await tx.$executeRaw`INSERT INTO document_counters ("organizationId", "kind", "year", "last") VALUES (${organizationId}, 'TJ', ${year}, ${n})`;
     await tx.tailorPayment.create({ data: { organizationId, tailorId: akinyi.id, amount: 2000, method: 'MPESA', reference: 'SKD4TRAIN1', paidOn: startOfDay(-3), recordedByName: kit.ownerName } });
+  }
+
+  /**
+   * A tree nursery: each seedling's recipe (made ahead, so the till sells it from its own stock), one batch raised and finished
+   * (its materials out of stock, the seedlings that took in), one being grown and one planned. Stock moves match the real screens.
+   */
+  private async seedProduction(tx: Tx, organizationId: string, branchId: string, ownerId: string, ids: Map<string, string>) {
+    const id = (name: string) => {
+      const v = ids.get(name);
+      if (!v) throw new Error(`Production kit is missing ${name}`);
+      return v;
+    };
+    for (const [seedling, uses] of Object.entries(PRODUCTION_RECIPES)) {
+      await tx.recipeIngredient.createMany({ data: uses.map(([m, qty]) => ({ variantId: id(seedling), ingredientVariantId: id(m), quantity: qty })) });
+      await tx.productVariant.update({ where: { id: id(seedling) }, data: { madeAhead: true } });
+    }
+    const orders = [
+      { seedling: 'Grevillea seedling', planned: 300, actual: 280, created: -42, started: -40, completed: -15, notes: 'Sown for the long rains; 20 did not take' },
+      { seedling: 'Avocado seedling (Hass, grafted)', planned: 80, actual: null, created: -11, started: -10, completed: null, notes: 'Grafted last week' },
+      { seedling: 'Cypress seedling', planned: 200, actual: null, created: -2, started: null, completed: null, notes: 'For Kanga Secondary School' },
+    ];
+    for (const o of orders) {
+      const order = await tx.productionOrder.create({
+        data: {
+          organizationId,
+          branchId,
+          variantId: id(o.seedling),
+          plannedQuantity: o.planned,
+          actualQuantity: o.actual,
+          status: o.completed !== null ? 'COMPLETED' : o.started !== null ? 'IN_PROGRESS' : 'DRAFT',
+          notes: o.notes,
+          createdById: ownerId,
+          createdAt: startOfDay(o.created),
+          startedAt: o.started !== null ? startOfDay(o.started) : null,
+          completedAt: o.completed !== null ? startOfDay(o.completed) : null,
+        },
+      });
+      if (o.completed === null || o.actual === null) continue;
+      const at = startOfDay(o.completed);
+      for (const [m, qty] of PRODUCTION_RECIPES[o.seedling]) {
+        const used = Math.round(qty * o.actual * 1000) / 1000;
+        await tx.inventoryItem.update({ where: { branchId_variantId: { branchId, variantId: id(m) } }, data: { quantity: { decrement: used } } });
+        await tx.inventoryTransaction.create({ data: { branchId, variantId: id(m), type: 'PRODUCTION', quantityDelta: -used, referenceId: order.id, createdAt: at } });
+      }
+      await tx.inventoryItem.update({ where: { branchId_variantId: { branchId, variantId: id(o.seedling) } }, data: { quantity: { increment: o.actual } } });
+      await tx.inventoryTransaction.create({ data: { branchId, variantId: id(o.seedling), type: 'PRODUCTION', quantityDelta: o.actual, referenceId: order.id, createdAt: at } });
+    }
   }
 
   private async seedRestaurant(tx: Tx, organizationId: string, branchId: string) {
