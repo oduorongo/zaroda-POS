@@ -86,6 +86,21 @@ export class TrainingAccountsService {
     });
   }
 
+  private readonly filling = new Map<string, Promise<{ accounts: TrainingAccountView[]; failed: string[] }>>();
+
+  /** The list, after first making any practice business the team is missing (a business type added since, like the farm). */
+  async listFilled(teamId: string, showNewPasswords: boolean): Promise<TrainingAccountView[]> {
+    const have = await this.prisma.salesTeamTrainingAccount.count({ where: { teamId } });
+    if (have >= TRAINING_TYPES.length) return this.list(teamId);
+    let run = this.filling.get(teamId);
+    if (!run) {
+      run = this.ensureForTeam(teamId).finally(() => this.filling.delete(teamId));
+      this.filling.set(teamId, run);
+    }
+    const { accounts } = await run;
+    return showNewPasswords ? accounts : accounts.map(({ password: _, ...a }) => a);
+  }
+
   /** Creates whichever training businesses the team is missing. New passwords are returned once and never stored readable. */
   async ensureForTeam(teamId: string, platformAdminId?: string): Promise<{ accounts: TrainingAccountView[]; failed: string[] }> {
     const team = await this.prisma.salesTeam.findUnique({ where: { id: teamId }, select: { id: true, name: true } });

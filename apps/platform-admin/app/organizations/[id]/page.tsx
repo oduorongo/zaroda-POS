@@ -11,6 +11,7 @@ import { getSession, type Session } from "../../../lib/auth";
 import { Nav } from "../../../components/nav";
 import { Badge } from "@zaroda/ui";
 import { MarketingTeamCard } from "./marketing-team-card";
+import { TrialEnd, type Trial } from "./trial-end";
 
 interface Branch {
   id: string;
@@ -59,6 +60,7 @@ interface OrganizationDetail {
   name: string;
   salesAgentId: string | null;
   industryType: string;
+  trial?: Trial;
   country: string;
   baseCurrency: string;
   kraPin: string | null;
@@ -379,6 +381,12 @@ export default function OrganizationDetailPage() {
               <Stat label="Staff" value={String(org.orgUserCount)} />
               <Stat label="Sales" value={String(org.saleCount)} />
             </div>
+
+            {org.trial && (
+              <div className="mt-6">
+                <TrialEnd key={org.trial.endsAt ?? ""} organizationId={org.id} trial={org.trial} onChanged={load} />
+              </div>
+            )}
 
             <section className="mt-6 rounded-lg border border-border">
               <h2 className="border-b border-border bg-surface p-3 font-semibold">Subscription</h2>

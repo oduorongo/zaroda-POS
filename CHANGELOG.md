@@ -1,5 +1,13 @@
 # Changelog
 
+## Trial end for every business, team app install, apps page ribbon (2026-12-01)
+
+- Platform admin > a business: new Trial box sets the last day of the trial (date, +7/+14/+30 days, End today) for shops (till plan), Build and Shamba alike. Only while on a trial; up to a year ahead; audit-logged.
+- Team practice accounts: opening the team page (or the admin team page) now creates any practice business the team is missing, so the Shamba farm arrives without pressing a button. New passwords show to the leader only.
+- ZARODA Team app: install offer caught as soon as the page opens, a pop-up "Install" bar on every team page ("Not now" hides it for a week), and "Install app" in the team ribbon with the steps when the browser gives no button.
+- /apps: the top ribbon stays put while scrolling and carries "Biashara yako, mkononi mwako".
+- No DB step.
+
 ## Shamba practice farm for sales teams, shareable apps page (2026-12-01)
 
 - Every sales team now gets a ninth practice business: "Mavuno Dairy & Poultry Farm" (ZARODA Shamba) with the demo farm's cows, goats, flocks, two weeks of milk and eggs, crops, feed, workers, buyers and valuation. Commercial plan to 2099, no phone numbers and no SMS credits, never counted in farm billing. Existing teams press the button that creates missing practice accounts.

@@ -96,10 +96,13 @@ export default function AppsPage() {
         backgroundColor: BRAND.navy,
       }}
     >
-      <header className="border-b-[3px] text-white" style={{ background: BRAND.navy, borderColor: BRAND.gold }}>
+      <header className="sticky top-0 z-30 border-b-[3px] text-white shadow-md" style={{ background: BRAND.navy, borderColor: BRAND.gold }}>
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/zaroda-logo-white.png" alt="Zaroda" className="h-10 w-auto" />
+          <p className="min-w-0 flex-1 text-center text-xs font-semibold leading-tight sm:text-lg" style={{ color: BRAND.gold }}>
+            Biashara yako, mkononi mwako<span className="hidden font-normal text-white/80 sm:inline"> · Your whole business in one app</span>
+          </p>
           <div className="flex items-center gap-2">
             <ShareButton />
             <ThemeToggle className="text-white hover:bg-white/10 hover:text-white" />

@@ -1,4 +1,4 @@
-import { IsBoolean, IsIn, IsNumber, IsOptional, IsPositive, IsString, MaxLength, IsInt, Min } from 'class-validator';
+import { IsBoolean, IsIn, IsNumber, IsOptional, IsPositive, IsString, MaxLength, IsInt, Min, Matches } from 'class-validator';
 
 const METHODS = ['MPESA', 'BANK', 'CASH'] as const;
 
@@ -43,4 +43,10 @@ export class ChangePlanDto {
   @IsString()
   @MaxLength(40)
   planTier!: string;
+}
+
+export class SetTrialEndDto {
+  /** The last day of the trial, YYYY-MM-DD (Kenya time). */
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  endsOn!: string;
 }
