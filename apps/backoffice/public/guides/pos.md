@@ -27,10 +27,14 @@ Cashiers and supervisors never sign in to the back office; they use their **PIN*
 ## Getting started
 
 ### 1. Create your account
-Sign up on **zarodashop.com** with your business name, the **kind of business** (shop, restaurant, salon, hotel and others), your name, email and a password, and your first branch. You start on a **14-day free trial**; no card is needed.
+Sign up on **zarodashop.com** with your business name, the **kind of business** (shop, restaurant, salon, hotel, **production** such as a bakery or tree nursery, **service business** such as a garage, and others), your name, email and a password, and your first branch. You start on a **14-day free trial**; no card is needed.
 
 ### 2. Sign in to the back office
-Sign in with your email and password. **Home** shows a tile for every screen you use; the top menu has the ones you use most. Every page has **← Back** at the top left.
+Sign in at **app.zarodashop.com** with your email and password: one sign-in for Shop, Build, Shamba and Rentals. If your email works in **more than one business** (an accountant for several shops, an owner with a shop and a farm), you are asked **Which business?**: tap the one to open. To work in another, sign out and pick it.
+
+**Home** shows a tile for every screen you use; the top menu has the ones you use most. Every page has **← Back** at the top left.
+
+**Install the app**: open **app.zarodashop.com/apps** and tap **Install** (on iPhone: **Share**, then **Add to Home Screen**). It installs as **ZARODA BIZZ** and opens straight from your home screen.
 
 ### 3. Set up the basics (in this order)
 1. **Branches**: each shop location, with its county (needed for delivery). Each branch has its **terminals** (the tablets or phones used as tills).
@@ -50,6 +54,12 @@ On **Products**, tap **New product** and enter:
 - whether it is **sold by count** (pieces) or **sold by weight/volume** (kg, litres, with decimals);
 - the **selling price** and the **cost** (what you pay for it). The cost is used for your profit; it updates by itself to the average price paid when you enter the price while receiving stock;
 - its **barcode**, if it has one.
+
+### Services (installation, fitting, labour)
+If you also charge for work, such as hanging curtains or fitting sockets, add it as a product and tick **This is a service**. A service:
+- is never counted as stock;
+- goes to KRA eTIMS as a service, not goods;
+- is kept apart from your goods in the books, as **Installation and service income**, so you can see what each side earns.
 
 <!-- not: HOTEL SALON SERVICE -->
 ### Options (sizes, packs, colours)
@@ -114,7 +124,9 @@ To claim the VAT on a bill from KRA, it needs the supplier's **KRA PIN** and the
 ## The till
 
 ### Set up a till (once per device)
-Open the till app on the tablet or phone, choose **Set up this till**, sign in with an owner or manager email, and choose which **terminal** this device is. From then on, staff sign in with their PIN.
+Open the till app on the tablet or phone, choose **Set up this till**, sign in with an owner or manager email (if it works in more than one business, pick which one this till is for), and choose which **terminal** this device is. From then on, staff sign in with their PIN.
+
+Set the till up again after adding **services**, so it knows which items are services (see **Work done later**).
 
 ### Start a shift
 "**Who's selling?**": the cashier taps their **PIN**. If no shift is open on this till, they open one with the **opening float** (the cash in the drawer at the start).
@@ -123,6 +135,15 @@ Open the till app on the tablet or phone, choose **Set up this till**, sign in w
 1. **Search** a product by name or code, or **scan** its barcode. Tap to add it to the **cart**; change quantities there (weighed items take decimals). If the product has batches, choose the batch.
 2. Add the **customer** if you like (search by name or phone, or add a new one) so they earn **loyalty points** and the sale is on their record. They can **redeem points** to pay part of the sale.
 3. A **discount** needs a supervisor (or above) to approve it on the till.
+
+<!-- not: HOTEL RESTAURANT PHARMACY -->
+### Work done later (installations)
+When a customer pays today for work done another day (curtains to hang next week), tick **Fit later** on the service line in the cart before taking payment.
+- The fee is held in your books as **Installations paid, not yet done**: it is not income yet.
+- The job appears on **Installations** in the back office (supervisors and up), under **To do**, with the items, the customer and what they paid.
+- When the work is finished, tap **Mark done**: the fee becomes income that day.
+- If it will not be done, **Cancel installation** (supervisor or above) with the reason. To pay the customer back, do a **refund** on the sale.
+- Voiding the sale cancels its installation by itself.
 4. **Payment**:
    - **Cash**: enter the amount tendered and the till shows the change.
    - **M-Pesa**: enter the customer's Safaricom number and an M-Pesa prompt goes to their phone. When they enter their PIN the sale completes by itself ("M-Pesa payment confirmed"). If nothing comes, ask them to check their phone or try again.
@@ -164,10 +185,12 @@ If the internet drops, the till keeps selling for **cash**: sales are saved on t
 **Reports** shows your sales **by product**, **by branch**, **by cashier** and **by hour**, plus **waste**, for any dates.
 
 ### Profit & loss
-**Profit & loss** is what you really made: sales (less the tax in them and refunds), less the cost of what you sold, waste, expenses and payroll, **by day, week or month**. Lines with no cost are flagged so you can add the cost.
+**Profit & loss** is what you really made: sales (less the tax in them and refunds), less the cost of what you sold, waste, expenses and payroll, **by day, week or month**. Lines with no cost are flagged so you can add the cost (services need no cost).
+
+If you sell services, a **Goods and services** box shows each side's own profit: goods (net sales less their cost) and services (installation and service income less **installation and service costs**).
 
 ### Expenses
-**Expenses** records money you spend (rent, power, transport, supplies...): the category, amount, how it was paid and the date. If it has VAT on a supplier's eTIMS receipt, enter the VAT, their **KRA PIN** and the **eTIMS invoice number** so you can claim it.
+**Expenses** records money you spend (rent, power, transport, supplies...): the category, amount, how it was paid and the date. Pay to a fundi, transport to a job and small parts used on installations go under **Installation and service costs**, so the Profit screen can show what your services really earn. If it has VAT on a supplier's eTIMS receipt, enter the VAT, their **KRA PIN** and the **eTIMS invoice number** so you can claim it.
 
 ### Petty cash
 **Petty cash** is a small cash box for small costs (a boda, cleaning things, tea, a small repair), kept apart from the till's cash.
@@ -254,8 +277,8 @@ When you sign up you choose your kind of business, and its own screens appear on
 | **Restaurant** | Tables & Kitchen (table status, kitchen tickets on a kitchen screen), open bills, QR table ordering |
 | **Hotel** | Front desk (arrivals, in-house guests, departures, check-in and check-out), rooms and housekeeping, rate plans, night audit and hotel reports; optionally the restaurant |
 | **Salon** | Bookings (appointments and who does them) |
-| **Manufacturing** | Production runs and recipes |
-| **Service business** | Job orders and their status |
+| **Production** | Production runs and recipes (bakeries, juice, soap, tree nurseries) |
+| **Service business** | Job orders and their status (garages, repairs, transport) |
 | **School supplier** | Schools, school price lists, school orders and deliveries, invoices and payments, quotes, tenders, contracts and cash flow |
 | **School uniforms** | Everything a school supplier has, plus Tailoring: tailors, jobs with the materials handed out, finished pieces taken in, and tailor pay; uniforms sold as pieces or sets |
 
@@ -279,7 +302,11 @@ Each plan covers a number of **tills (devices)** and **branches**. After the fre
 
 **The drawer is short or over at the end of the shift.** The Z-report records the variance. Check **Shifts** and the shift's sales.
 
-**My profit looks wrong.** Look for products with no cost (they are flagged on Profit & loss) and add their cost.
+**My profit looks wrong.** Look for products with no cost (they are flagged on Profit & loss) and add their cost. Fitting or labour charges should be ticked **This is a service** on Products: they need no cost.
+
+**My email opens the wrong business.** If you work in more than one, sign out and pick the right one under **Which business?**.
+
+**The till has no "Fit later" tick.** Tick **This is a service** on the product in the back office, then set the till up again.
 
 **Stock is wrong after a busy day.** Check **stock conflicts** on Inventory, then do a **Stock count** for the items in question.
 
