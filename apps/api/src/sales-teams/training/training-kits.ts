@@ -182,7 +182,36 @@ export const TRAINING_KITS: Kit[] = [
     ],
     customers: ['Kisumu Boys Primary', 'Lions Primary School', 'Mama Atieno (parent)', 'Mr. Owino (parent)'],
   },
+  {
+    industryType: 'MANUFACTURING',
+    label: 'Production (tree nursery)',
+    businessName: 'Miti Bora Tree Nursery',
+    ownerName: 'Joseph Onyango',
+    branchName: 'Nursery',
+    county: 'Migori',
+    salesPerDay: [3, 7],
+    products: [
+      p('Potting bags (piece)', 'Materials', 5, 2, 3000, { notSold: true }),
+      p('Forest soil (kg)', 'Materials', 8, 3, 2000, { unit: 'kg', quantityMode: 'WEIGHT', notSold: true }),
+      p('Manure (kg)', 'Materials', 10, 5, 800, { unit: 'kg', quantityMode: 'WEIGHT', notSold: true }),
+      p('Grevillea seed (packet)', 'Materials', 450, 300, 6, { quantityMode: 'WEIGHT', notSold: true }),
+      p('Cypress seed (packet)', 'Materials', 500, 350, 5, { quantityMode: 'WEIGHT', notSold: true }),
+      p('Avocado seed', 'Materials', 20, 10, 200, { notSold: true }),
+      p('Grafting tape (roll)', 'Materials', 250, 150, 10, { quantityMode: 'WEIGHT', notSold: true }),
+      p('Grevillea seedling', 'Tree seedlings', 30, 14, 250),
+      p('Cypress seedling', 'Tree seedlings', 30, 15, 180),
+      p('Avocado seedling (Hass, grafted)', 'Fruit seedlings', 250, 24, 60),
+    ],
+    customers: ['Rongo Sub-County Forest Office', 'Kanga Secondary School', 'Mzee Okoth (farmer)', 'Awendo Outgrowers Group'],
+  },
 ];
+
+/** Production (tree nursery): what one seedling uses ([material, quantity]), by kit product name. */
+export const PRODUCTION_RECIPES: Record<string, [string, number][]> = {
+  'Grevillea seedling': [['Potting bags (piece)', 1], ['Forest soil (kg)', 1.5], ['Manure (kg)', 0.3], ['Grevillea seed (packet)', 0.02]],
+  'Cypress seedling': [['Potting bags (piece)', 1], ['Forest soil (kg)', 1.5], ['Manure (kg)', 0.3], ['Cypress seed (packet)', 0.02]],
+  'Avocado seedling (Hass, grafted)': [['Potting bags (piece)', 1], ['Forest soil (kg)', 2], ['Manure (kg)', 0.5], ['Avocado seed', 1], ['Grafting tape (roll)', 0.02]],
+};
 
 /** Uniform makers: what one piece uses ([material, quantity]) and the tailor's pay per piece, by kit product name. */
 export const UNIFORM_RECIPES: Record<string, { rate: number; uses: [string, number][] }> = {

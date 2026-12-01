@@ -1,11 +1,23 @@
 import { BadRequestException } from '@nestjs/common';
 import { signInUrl, trainingEmail, TRAINING_EMAIL_DOMAIN } from './training-accounts.service';
-import { TRAINING_KITS, TRAINING_TYPES, UNIFORM_RECIPES, UNIFORM_SETS } from './training-kits';
+import { PRODUCTION_RECIPES, TRAINING_KITS, TRAINING_TYPES, UNIFORM_RECIPES, UNIFORM_SETS } from './training-kits';
 import { TrainingTypePipe } from './training-type.pipe';
 
 describe('training accounts', () => {
   it('covers each offered business type once (pharmacy hidden)', () => {
-    expect(TRAINING_TYPES).toEqual(['RETAIL', 'RESTAURANT','SALON', 'HOTEL', 'SCHOOL_SUPPLIER', 'UNIFORM_MAKER', 'RENTAL', 'CONSTRUCTION', 'FARM']);
+    expect(TRAINING_TYPES).toEqual(['RETAIL', 'RESTAURANT', 'SALON', 'HOTEL', 'SCHOOL_SUPPLIER', 'UNIFORM_MAKER', 'MANUFACTURING', 'RENTAL', 'CONSTRUCTION', 'FARM']);
+  });
+
+  it('the nursery kit names only products it has, and has enough materials for the batch it finished', () => {
+    const kit = TRAINING_KITS.find((k) => k.industryType === 'MANUFACTURING')!;
+    const stock = new Map(kit.products.map((p) => [p.name, p.stock]));
+    for (const [seedling, uses] of Object.entries(PRODUCTION_RECIPES)) {
+      expect(stock.has(seedling)).toBe(true);
+      for (const [m, qty] of uses) {
+        expect(stock.has(m)).toBe(true);
+        if (seedling === 'Grevillea seedling') expect(stock.get(m)!).toBeGreaterThanOrEqual(qty * 280);
+      }
+    }
   });
 
   it('the uniform kit names only products it has, and a set is never stocked or sold at random', () => {
