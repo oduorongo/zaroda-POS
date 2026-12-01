@@ -44,6 +44,8 @@ export interface CachedVariant {
   taxRate: number;
   /** COUNT = whole units only. WEIGHT = fractional quantity allowed (kg, litre, ...) - see api's schema.prisma QuantityMode comment. */
   quantityMode: "COUNT" | "WEIGHT";
+  /** A service (installation, fitting): it can be ticked "Fit later" at the till. */
+  isService?: boolean;
 }
 
 export interface CashierSession {
@@ -59,6 +61,8 @@ export interface CashierSession {
 export interface CartLine {
   variantId: string;
   quantity: number;
+  /** A service to be done another day: it shows on the back office's Installations list. */
+  fitLater?: boolean;
 }
 
 export interface OutboxDiscount {

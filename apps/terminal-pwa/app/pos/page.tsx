@@ -108,6 +108,8 @@ export default function PosPage() {
   const [scanStatus, setScanStatus] = useState<string | null>(null);
   const scanLockRef = useRef(false);
   const [cart, setCart] = useState<Map<string, number>>(new Map());
+  // service lines (installation, fitting) ticked to be done another day
+  const [fitLater, setFitLater] = useState<Set<string>>(new Set());
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [tendered, setTendered] = useState("");
   const [toast, setToast] = useState<string | null>(null);
@@ -233,6 +235,14 @@ export default function PosPage() {
         .filter((entry): entry is CartEntry => entry !== null),
     [cart, variants],
   );
+  const saleLines = () =>
+    cartEntries.map((e) => ({ variantId: e.variant.id, quantity: e.quantity, ...(e.variant.isService && fitLater.has(e.variant.id) ? { fitLater: true } : {}) }));
+  const toggleFitLater = (variantId: string) =>
+    setFitLater((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(variantId)) next.add(variantId);
+      return next;
+    });
 
   const totals = useMemo(() => {
     let subtotal = 0;
@@ -444,6 +454,7 @@ export default function PosPage() {
   function resetSaleState() {
     setCart(new Map());
     setLineBatches(new Map());
+    setFitLater(new Set());
     setCheckoutOpen(false);
     setTendered("");
     setCustomer(null);
@@ -472,7 +483,7 @@ export default function PosPage() {
       branchId: device.branchId,
       terminalId: device.terminalId,
       cashierSessionId: session.cashierSessionId,
-      lineItems: cartEntries.map((e) => ({ variantId: e.variant.id, quantity: e.quantity })),
+      lineItems: saleLines(),
       paymentAmount: totals.total,
       discount,
       customerId: customer?.id ?? null,
@@ -511,7 +522,7 @@ export default function PosPage() {
           branchId: device.branchId,
           terminalId: device.terminalId,
           cashierSessionId: session.cashierSessionId,
-          lineItems: cartEntries.map((e) => ({ variantId: e.variant.id, quantity: e.quantity })),
+          lineItems: saleLines(),
           payments: [{ method: "ROOM_CHARGE", amount: totals.total, providerReference: `ROOM:${roomBookingId}:${saleClientIdRef.current}` }],
           discount: discount ?? undefined,
           customerId: customer?.id ?? undefined,
@@ -601,7 +612,7 @@ export default function PosPage() {
           branchId: device.branchId,
           terminalId: device.terminalId,
           cashierSessionId: session.cashierSessionId,
-          lineItems: cartEntries.map((e) => ({ variantId: e.variant.id, quantity: e.quantity })),
+          lineItems: saleLines(),
           payments: [{ method: "MPESA", amount: totals.total, phoneNumber: phone, providerReference: checkoutRequestId }],
           discount: discount ?? undefined,
           customerId: customer?.id ?? undefined,
@@ -939,6 +950,12 @@ export default function PosPage() {
                   )}
                   <span className="font-mono">KES {(variant.price * quantity).toFixed(2)}</span>
                 </div>
+                {variant.isService && (
+                  <label className="mt-2 flex min-h-touch items-center gap-2 text-xs text-secondary-300">
+                    <input type="checkbox" checked={fitLater.has(variant.id)} onChange={() => toggleFitLater(variant.id)} className="h-4 w-4" />
+                    Fit later (do the work another day)
+                  </label>
+                )}
                 {isPharmacy && (
                   <select
                     value={lineBatches.get(variant.id) ?? ""}

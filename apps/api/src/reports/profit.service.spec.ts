@@ -1,12 +1,14 @@
 import { BadRequestException } from '@nestjs/common';
 import { ProfitService } from './profit.service';
 
-type Line = { quantity: number; taxAmount: number; cost: number | null; ingredients?: { quantity: number; cost: number | null }[] };
+type Line = { quantity: number; taxAmount: number; cost: number | null; unitPrice?: number; isService?: boolean; ingredients?: { quantity: number; cost: number | null }[] };
 const sale = (iso: string, total: number, lines: Line[]) => ({
   createdAt: new Date(iso),
   total,
   lineItems: lines.map((l) => ({
     quantity: l.quantity,
+    unitPrice: l.unitPrice ?? 0,
+    isService: l.isService ?? false,
     taxAmount: l.taxAmount,
     variant: { cost: l.cost },
     ingredients: (l.ingredients ?? []).map((i) => ({ quantity: i.quantity, ingredientVariant: { cost: i.cost } })),
@@ -49,6 +51,17 @@ describe('ProfitService', () => {
     expect((await service.profit({ from: '2026-10-21', to: '2026-10-21', branchId: 'b1' })).stockBuying).toBeNull();
   });
 
+  it('shows installation income and its costs apart from goods, and a service needs no cost', async () => {
+    const { service } = setup({
+      // curtains 1,000 (cost 600) and their fitting 200, no VAT; the fundi was paid 50
+      sales: [sale('2026-10-21T07:00:00Z', 1200, [{ quantity: 1, unitPrice: 1000, taxAmount: 0, cost: 600 }, { quantity: 1, unitPrice: 200, taxAmount: 0, cost: null, isService: true }])],
+      expenses: [{ spentOn: new Date('2026-10-21T00:00:00Z'), amount: 50, category: 'INSTALLATION' }],
+    });
+    const r = await service.profit({ from: '2026-10-21', to: '2026-10-21' });
+    expect(r.totals).toMatchObject({ netSales: 1200, goodsSales: 1000, serviceIncome: 200, serviceCosts: 50, serviceProfit: 150, costOfGoods: 600, netProfit: 550 });
+    expect(r.unknownCostLines).toBe(0);
+  });
+
   it('works out net sales, gross profit and net profit for a day', async () => {
     const { service } = setup({
       // two sales: KES 1,160 (incl. KES 160 tax) with goods that cost 600, and KES 500 with goods that cost 300
@@ -71,6 +84,10 @@ describe('ProfitService', () => {
       payroll: 0,
       badDebts: 0,
       netProfit: 100, // 500 - 50 - 350
+      goodsSales: 1400,
+      serviceIncome: 0,
+      serviceCosts: 0,
+      serviceProfit: 0,
     });
     expect(r.expensesByCategory).toEqual([
       { category: 'TRANSPORT', label: 'Transport and fuel', amount: 200 },

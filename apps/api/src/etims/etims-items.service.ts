@@ -102,7 +102,7 @@ export class EtimsItemsService {
     );
     const taxTyCd = m?.taxTyCd ?? mapped.code;
     const taxProblem = m?.taxTyCd ? null : mapped.problem;
-    const itemTyCd = m?.itemTyCd ?? (v.hotelRoomType ? '3' : '2');
+    const itemTyCd = m?.itemTyCd ?? (v.hotelRoomType || v.product.isService ? '3' : '2');
     const pkgUnitCd = m?.pkgUnitCd ?? 'NT';
     const qtyUnitCd =
       m?.qtyUnitCd ?? (v.quantityMode === 'WEIGHT' ? 'KG' : 'U');

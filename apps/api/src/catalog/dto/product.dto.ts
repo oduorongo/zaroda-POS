@@ -38,6 +38,11 @@ export class CreateProductDto {
   @IsOptional()
   @MaxLength(2000)
   onlineDescription?: string;
+
+  // A service (installation, fitting, labour) - see Product.isService.
+  @IsBoolean()
+  @IsOptional()
+  isService?: boolean;
 }
 
 export class UpdateProductDto extends PartialType(CreateProductDto) {}

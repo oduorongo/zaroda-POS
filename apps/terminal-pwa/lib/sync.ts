@@ -37,7 +37,7 @@ export async function syncOutbox(): Promise<{ synced: number; failed: number; st
           branchId: sale.branchId,
           terminalId: sale.terminalId,
           cashierSessionId: sale.cashierSessionId,
-          lineItems: sale.lineItems.map((l) => ({ variantId: l.variantId, quantity: l.quantity })),
+          lineItems: sale.lineItems.map((l) => ({ variantId: l.variantId, quantity: l.quantity, ...(l.fitLater ? { fitLater: true } : {}) })),
           payments: [{ method: "CASH", amount: sale.paymentAmount }],
           discount: sale.discount ?? undefined,
           customerId: sale.customerId ?? undefined,

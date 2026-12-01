@@ -8,6 +8,7 @@ export const EXPENSE_CATEGORIES = [
   { key: 'SALARIES', label: 'Salaries and wages (not paid through Payroll)' },
   { key: 'TRANSPORT', label: 'Transport and fuel' },
   { key: 'REPAIRS', label: 'Repairs and maintenance' },
+  { key: 'INSTALLATION', label: 'Installation and service costs (fundi pay, transport, small parts)' },
   { key: 'SUPPLIES', label: 'Supplies (packaging, cleaning, stationery)' },
   { key: 'MARKETING', label: 'Marketing and advertising' },
   { key: 'LICENCES', label: 'Licences, permits and taxes' },

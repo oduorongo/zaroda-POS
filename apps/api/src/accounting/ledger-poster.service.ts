@@ -27,6 +27,9 @@ import {
   rentPaymentDraft,
   reversed,
   saleDraft,
+  installationDraft,
+  saleIncomeSplit,
+  SaleLineCents,
   leaseEndDraft,
   saleTaxCents,
   schoolReceiptDraft,
@@ -83,6 +86,12 @@ interface Source {
   draft: (tx: TenantTx, id: string, c: Ctx) => Promise<Draft | null>;
 }
 
+/** A sale line in cents, marked when it is a service (done now, or to be fitted later). */
+const saleLineCents = (l: { quantity: Prisma.Decimal; unitPrice: Prisma.Decimal; taxAmount: Prisma.Decimal; isService: boolean; fitLater: boolean }): SaleLineCents => ({
+  netCents: toCents(Number(l.quantity) * Number(l.unitPrice)),
+  taxCents: toCents(l.taxAmount),
+  ...(l.isService ? { kind: l.fitLater ? ('later' as const) : ('service' as const) } : {}),
+});
 const ids = async (tx: TenantTx, q: Prisma.Sql): Promise<string[]> => (await tx.$queryRaw<{ id: string }[]>(q)).map((r) => r.id);
 const unposted = (type: string) => Prisma.sql`NOT EXISTS (SELECT 1 FROM ledger_postings p WHERE p."sourceType" = ${type} AND p."sourceId" = t.id)`;
 /** Sources already posted (with an entry standing) that now need another look. */
@@ -189,6 +198,8 @@ export class LedgerPosterService {
                 quantity: true,
                 unitPrice: true,
                 taxAmount: true,
+                isService: true,
+                fitLater: true,
                 variant: { select: { cost: true } },
                 ingredients: { select: { quantity: true, ingredientVariant: { select: { cost: true } } } },
               },
@@ -200,6 +211,7 @@ export class LedgerPosterService {
         if (!sale || sale.status !== 'COMPLETED' || sale.createdAt < c.startAt) return null;
         let cost = 0;
         for (const l of sale.lineItems) {
+          if (l.isService) continue;
           if (l.ingredients.length > 0) {
             for (const i of l.ingredients) if (i.ingredientVariant.cost !== null) cost += Number(i.quantity) * Number(i.ingredientVariant.cost);
           } else if (l.variant.cost !== null) cost += Number(l.quantity) * Number(l.variant.cost);
@@ -210,7 +222,7 @@ export class LedgerPosterService {
           branchId: sale.branchId,
           reference: short(sale.id),
           totalCents: toCents(sale.total),
-          lines: sale.lineItems.map((l) => ({ netCents: toCents(Number(l.quantity) * Number(l.unitPrice)), taxCents: toCents(l.taxAmount) })),
+          lines: sale.lineItems.map(saleLineCents),
           payments: sale.payments.map((p) => ({ method: p.method, amountCents: toCents(p.amount) })),
           costCents: Math.round(cost * 100),
           settlement: !!sale.roomSettlement,
@@ -252,6 +264,29 @@ export class LedgerPosterService {
           }),
           ...(await ipcProject(tx, s.clientId)),
         };
+      },
+    },
+    {
+      // work sold to be done later, now done or called off: what was held for it becomes service income
+      type: 'INSTALLATION',
+      candidates: async (tx, c) => [
+        ...(await ids(tx, Prisma.sql`SELECT t.id FROM installations t WHERE t.status::text <> 'PENDING' AND t."doneAt" >= ${c.since} AND ${unposted('INSTALLATION')} ORDER BY t."doneAt" LIMIT ${BATCH}`)),
+        ...(await ids(tx, Prisma.sql`SELECT t.id FROM ledger_postings p JOIN installations t ON t.id = p."sourceId" JOIN sales s ON s.id = t."saleId" WHERE p."sourceType" = 'INSTALLATION' AND p."entryId" IS NOT NULL AND s.status::text = 'VOIDED' LIMIT ${BATCH}`)),
+      ],
+      draft: async (tx, id, c) => {
+        const i = await tx.installation.findUnique({
+          where: { id },
+          include: { sale: { include: { lineItems: { select: { quantity: true, unitPrice: true, taxAmount: true, isService: true, fitLater: true } } } } },
+        });
+        // a sale from before the books started never held anything back, and a voided sale's hold is undone with it
+        if (!i?.doneAt || i.status === 'PENDING' || i.sale.status !== 'COMPLETED' || i.sale.createdAt < c.startAt) return null;
+        return installationDraft({
+          date: nairobiDayOf(i.doneAt),
+          branchId: i.branchId,
+          reference: short(i.saleId),
+          amountCents: saleIncomeSplit(toCents(i.sale.total), i.sale.lineItems.map(saleLineCents)).later,
+          cancelled: i.status === 'CANCELLED',
+        });
       },
     },
     {

@@ -235,12 +235,15 @@ export class SalesService {
             ? lineSubtotal * Number(taxClass.rate)
             : 0;
         total += lineSubtotal + taxAmount;
+        const isService = variant.product.isService;
         return {
           variantId: li.variantId,
           quantity: li.quantity,
           unitPrice,
           taxAmount,
           batchId: li.batchId,
+          isService,
+          fitLater: isService && !!li.fitLater,
         };
       });
 
@@ -475,6 +478,9 @@ export class SalesService {
         include: SALE_INCLUDE,
       });
       if (discountApprovalId) await tx.discountApproval.update({ where: { id: discountApprovalId }, data: { saleId: sale.id } });
+      if (lineItemRows.some((l) => l.fitLater)) {
+        await tx.installation.create({ data: { organizationId, branchId: dto.branchId, saleId: sale.id } });
+      }
 
       // Persisted line ids, grouped by variantId, to pair each lineItemRow
       // back to its real SaleLineItem.id below - `sale.lineItems` doesn't
@@ -493,7 +499,7 @@ export class SalesService {
           .get(line.variantId)!
           .shift()!;
         const recipe = recipesByVariant.get(line.variantId);
-        if (opts.noStockVariantIds?.includes(line.variantId)) continue;
+        if (line.isService || opts.noStockVariantIds?.includes(line.variantId)) continue;
 
         if (recipe) {
           for (const ingredient of recipe) {
@@ -612,6 +618,7 @@ export class SalesService {
       }
 
       for (const line of sale.lineItems) {
+        if (line.isService) continue;
         if (line.ingredients.length > 0) {
           // Recipe-tracked line: reverse exactly what was snapshotted as
           // consumed at sale time (SaleLineItemIngredient), not whatever
@@ -660,6 +667,7 @@ export class SalesService {
         data: { status: SaleStatus.VOIDED },
         include: SALE_INCLUDE,
       });
+      await tx.installation.updateMany({ where: { saleId: id, status: 'PENDING' }, data: { status: 'CANCELLED', doneAt: new Date(), note: 'Sale voided' } });
 
       await this.auditLog.logInTx(tx, {
         action: 'sale.voided',

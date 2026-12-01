@@ -1,5 +1,6 @@
 import { Type } from 'class-transformer';
 import {
+  IsBoolean,
   ArrayMinSize,
   IsArray,
   IsIn,
@@ -40,6 +41,11 @@ export class SaleLineItemInputDto {
   @IsUUID()
   @IsOptional()
   batchId?: string;
+
+  // A service line to be done later (an installation): its fee is held in the books until the installation is marked done.
+  @IsBoolean()
+  @IsOptional()
+  fitLater?: boolean;
 }
 
 export class SalePaymentInputDto {
