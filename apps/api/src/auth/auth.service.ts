@@ -18,6 +18,7 @@ import { JwtPayload } from './jwt.strategy';
 import { PinLockoutService } from './pin-lockout.service';
 import { FREE_PLAN_UNTIL, needsDeviceSubscription, ONLINE_ONLY_TIER, ONLINE_ONLY_TYPES, choiceProblem } from '../platform-admin/subscriptions.util';
 import { SeasonalBillingService } from '../seasonal-billing/seasonal-billing.service';
+import { selfSignupAgent } from '../sales-teams/self-signups';
 
 const SALT_ROUNDS = 10;
 
@@ -220,12 +221,15 @@ export class AuthService {
         async (tx) => {
           await tx.$executeRaw`SELECT set_config('app.current_tenant', ${organizationId}, true)`;
 
+          // Signed up on its own: credited to the team member chosen for self sign-ups (platform admin can move it later).
+          const signer = await selfSignupAgent(tx);
           await tx.organization.create({
             data: {
               id: organizationId,
               name: dto.organizationName,
               industryType: dto.industryType,
               country: dto.country ?? 'KE',
+              ...(signer ? { salesTeamId: signer.teamId, salesAgentId: signer.id, salesAssignedAt: new Date() } : {}),
             },
           });
 

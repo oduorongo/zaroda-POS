@@ -161,7 +161,7 @@ export class SalesEarningsService {
       const blocked = school.active ? null : 'The school was suspended';
       const result = await this.accrueShop({
         // The earning window runs from the first payment, so a long free period never costs the member that first year.
-        org: { id: school.id, name: school.name, createdAt: firstPaidAt, salesAgentId: school.agentId, salesAssignedAt: school.signedUpAt },
+        org: { id: school.id, name: school.name, createdAt: firstPaidAt, salesAgentId: school.agentId, salesAssignedAt: school.transferredAt ?? school.signedUpAt },
         team: { ...school.team, onboardingBonusKes: new Prisma.Decimal(0), earningMonths: FIRST_YEAR_MONTHS },
         leader: leaders.get(school.teamId) ?? null,
         appBlocked: { POS: blocked, ONLINE_SHOP: blocked, CONSTRUCTION: blocked, RENTALS: blocked, SHAMBA: blocked, SCHOOL: blocked },

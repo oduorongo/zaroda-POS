@@ -9,7 +9,8 @@ import { ResendEmailProvider } from '../notifications/resend-email.provider';
 import { normalizeKenyanPhone } from '../online-orders/online-orders.util';
 import { CreateSalesAgentDto, CreateSalesTeamDto, UpdateSalesTeamDto } from './dto/sales-team.dto';
 import { UpdatePayoutDetailsDto } from './dto/sales-earnings.dto';
-import { AssignShopDto } from './dto/sales-shop.dto';
+import { AssignShopDto, SetSelfSignupsDto } from './dto/sales-shop.dto';
+import { selfSignupAgent } from './self-signups';
 
 const SALT_ROUNDS = 10;
 
@@ -312,5 +313,66 @@ ${link ? `<p><a href="${link}" style="display:inline-block;background:#0f1f45;co
     });
     await this.audit(platformAdminId, 'sales_team.assign_shop', 'Organization', organizationId);
     return { organizationId, teamId: dto.teamId, agentId: dto.agentId };
+  }
+
+  /** Every team and its people, for choosing who a business or school goes to. */
+  async people() {
+    return this.prisma.salesTeam.findMany({ orderBy: { name: 'asc' }, select: { id: true, name: true, agents: { orderBy: [{ role: 'asc' }, { fullName: 'asc' }], select: { id: true, fullName: true, role: true, status: true } } } });
+  }
+
+  /** Who self sign-ups go to, and how many real businesses still have no team member. */
+  async selfSignups() {
+    const [settings, unassigned] = await Promise.all([
+      this.prisma.salesPayoutSettings.findUnique({ where: { id: 'default' }, select: { selfSignupAgentId: true } }),
+      this.prisma.organization.count({ where: { salesAgentId: null, isDemo: false } }),
+    ]);
+    const agent = settings?.selfSignupAgentId
+      ? await this.prisma.salesAgent.findUnique({ where: { id: settings.selfSignupAgentId }, select: { id: true, fullName: true, status: true, team: { select: { id: true, name: true } } } })
+      : null;
+    return { agent, unassignedBusinesses: unassigned };
+  }
+
+  async setSelfSignups(platformAdminId: string, dto: SetSelfSignupsDto) {
+    const agentId = dto.agentId ?? null;
+    if (agentId) {
+      const agent = await this.prisma.salesAgent.findUnique({ where: { id: agentId }, select: { status: true } });
+      if (!agent) throw new NotFoundException('Person not found');
+      if (agent.status !== SalesAgentStatus.ACTIVE) throw new BadRequestException('That person is not active');
+    }
+    await this.prisma.salesPayoutSettings.upsert({ where: { id: 'default' }, update: { selfSignupAgentId: agentId }, create: { id: 'default', selfSignupAgentId: agentId } });
+    await this.audit(platformAdminId, `sales_team.self_signups:${agentId ?? 'nobody'}`, 'SalesPayoutSettings', 'default');
+    return this.selfSignups();
+  }
+
+  /**
+   * Gives every real business that still has no team member to the self sign-up member, credited from its sign-up date
+   * (like a business they signed up themselves). Practice businesses are left out.
+   */
+  async giveUnassignedToSelfSignups(platformAdminId: string) {
+    const agent = await selfSignupAgent(this.prisma);
+    if (!agent) throw new BadRequestException('Choose an active person for self sign-ups first');
+    const orgs = await this.prisma.organization.findMany({ where: { salesAgentId: null, isDemo: false }, select: { id: true, createdAt: true } });
+    for (const o of orgs) {
+      await this.prisma.$transaction(async (tx) => {
+        await tx.$executeRaw`SELECT set_config('app.current_tenant', ${o.id}, true)`;
+        await tx.organization.updateMany({ where: { id: o.id, salesAgentId: null }, data: { salesTeamId: agent.teamId, salesAgentId: agent.id, salesAssignedAt: o.createdAt } });
+      });
+    }
+    await this.audit(platformAdminId, `sales_team.gave_unassigned:${orgs.length}`, 'SalesAgent', agent.id);
+    return { given: orgs.length, ...(await this.selfSignups()) };
+  }
+
+  /** Moves a school to another team member. The new member earns only on payments from now on; what was earned stays. */
+  async transferSchool(platformAdminId: string, schoolId: string, dto: AssignShopDto) {
+    const [school, agent] = await Promise.all([
+      this.prisma.salesSchool.findUnique({ where: { id: schoolId }, select: { id: true, agentId: true } }),
+      this.prisma.salesAgent.findUnique({ where: { id: dto.agentId } }),
+    ]);
+    if (!school) throw new NotFoundException('School not found');
+    if (!agent || agent.teamId !== dto.teamId) throw new BadRequestException('That person is not in that team');
+    if (school.agentId === agent.id) return { schoolId, teamId: dto.teamId, agentId: dto.agentId };
+    await this.prisma.salesSchool.update({ where: { id: schoolId }, data: { teamId: dto.teamId, agentId: dto.agentId, transferredAt: new Date() } });
+    await this.audit(platformAdminId, `sales_team.transfer_school:${school.agentId}->${dto.agentId}`, 'SalesSchool', schoolId);
+    return { schoolId, teamId: dto.teamId, agentId: dto.agentId };
   }
 }

@@ -9,12 +9,14 @@ import { Request } from 'express';
 import { Public } from '../auth/public.decorator';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { AuthenticatedAgent, CurrentAgent, PasswordChangedGuard, SalesAgentAuthGuard } from './sales-agent-auth';
+import { selfSignupAgent } from './self-signups';
 
 class SyncSchoolDto {
   @IsString() @MaxLength(64) id!: string;
   @IsString() @MaxLength(200) name!: string;
   @IsDateString() signedUpAt!: string;
   @IsBoolean() active!: boolean;
+  /** Empty when the school signed up with no team member. */
   @IsString() @MaxLength(120) agentRef!: string;
 }
 
@@ -89,11 +91,11 @@ export class SchoolSalesService {
         await this.prisma.salesSchool.update({ where: { id: s.id }, data: { name: s.name.trim(), active: s.active } });
         continue;
       }
-      const agent = await this.findAgent(s.agentRef);
-      if (!agent) {
-        unmatched.push(s.id);
-        continue;
-      }
+      // No team member, or one that matches nobody: a self sign-up, credited to the member chosen for those.
+      const named = await this.findAgent(s.agentRef);
+      if (!named && s.agentRef.trim()) unmatched.push(s.id);
+      const agent = named ?? (await selfSignupAgent(this.prisma));
+      if (!agent) continue;
       await this.prisma.salesSchool.create({
         data: { id: s.id, name: s.name.trim(), teamId: agent.teamId, agentId: agent.id, agentRef: s.agentRef.trim(), signedUpAt: new Date(s.signedUpAt), active: s.active },
       });

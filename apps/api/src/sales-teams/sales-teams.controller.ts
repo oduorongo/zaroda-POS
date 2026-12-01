@@ -26,7 +26,7 @@ import {
   UpdatePayoutDetailsDto,
   UpdatePayoutSettingsDto,
 } from './dto/sales-earnings.dto';
-import { AssignShopDto } from './dto/sales-shop.dto';
+import { AssignShopDto, SetSelfSignupsDto } from './dto/sales-shop.dto';
 import { MpesaB2cClient, parseB2cResult } from './mpesa-b2c.client';
 import { SalesPayoutsService } from './sales-payouts.service';
 import { AuthenticatedAgent, CurrentAgent, PasswordChangedGuard, SalesAgentAuthGuard } from './sales-agent-auth';
@@ -65,6 +65,45 @@ export class SalesTeamsAdminController {
     // Training businesses come with every new team; a failure never undoes the team (the team page can retry).
     const training = await this.training.ensureForTeam(team.id, req.user!.platformAdminId).catch(() => ({ accounts: [], failed: ['ALL'] }));
     return { ...team, training };
+  }
+
+  @Public()
+  @UseGuards(PlatformAdminAuthGuard)
+  @Get('settings/people')
+  people() {
+    return this.teams.people();
+  }
+
+  /** Who businesses and schools that sign up on their own are credited to. */
+  @Public()
+  @UseGuards(PlatformAdminAuthGuard)
+  @Get('settings/self-signups')
+  selfSignups() {
+    return this.teams.selfSignups();
+  }
+
+  @Public()
+  @UseGuards(PlatformAdminAuthGuard)
+  @Patch('settings/self-signups')
+  setSelfSignups(@Req() req: PlatformAdminRequest, @Body() dto: SetSelfSignupsDto) {
+    return this.teams.setSelfSignups(req.user!.platformAdminId, dto);
+  }
+
+  /** Every business that still has no team member goes to the self sign-up person. */
+  @Public()
+  @UseGuards(PlatformAdminAuthGuard)
+  @Post('settings/self-signups/give-unassigned')
+  @HttpCode(200)
+  giveUnassigned(@Req() req: PlatformAdminRequest) {
+    return this.teams.giveUnassignedToSelfSignups(req.user!.platformAdminId);
+  }
+
+  /** Move a school to another team member. */
+  @Public()
+  @UseGuards(PlatformAdminAuthGuard)
+  @Patch('schools/:schoolId')
+  transferSchool(@Req() req: PlatformAdminRequest, @Param('schoolId') schoolId: string, @Body() dto: AssignShopDto) {
+    return this.teams.transferSchool(req.user!.platformAdminId, schoolId, dto);
   }
 
   @Public()

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { apiGet, apiPatch, apiPost, ApiError } from "../../../lib/api";
 import { getSession, type Session } from "../../../lib/auth";
 import { Nav } from "../../../components/nav";
+import { TeamPersonPicker } from "../../../components/team-person-picker";
 import { TrainingAccounts, type TrainingAccount } from "../../../components/training-accounts";
 import { Badge, Button, CredentialsCard, LoadingState } from "@zaroda/ui";
 
@@ -60,7 +61,50 @@ const day = (d: string) => new Date(d).toLocaleDateString("en-KE");
 const typeName = (t: string) => t.charAt(0) + t.slice(1).toLowerCase().replace(/_/g, " ");
 
 /** The shops and schools one person brought in, folded away so a long list does not swamp the page. */
-function BroughtIn({ businesses, schools }: { businesses: Business[]; schools: School[] }) {
+/** "Move": gives a business or school to another team member. The new person earns only on payments from now on. */
+function MoveTo({ path, name, onMoved }: { path: string; name: string; onMoved: () => Promise<void> }) {
+  const [open, setOpen] = useState(false);
+  const [to, setTo] = useState<{ teamId: string; agentId: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  if (!open)
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="text-xs font-semibold text-primary-600 hover:underline">
+        Move
+      </button>
+    );
+  return (
+    <span className="flex w-full flex-wrap items-center gap-2">
+      <TeamPersonPicker value={to?.agentId ?? ""} onChange={setTo} />
+      <Button
+        size="sm"
+        disabled={!to || busy}
+        onClick={async () => {
+          if (!to || !window.confirm(`Move ${name}? The new person earns only on payments from now on; what was already earned stays.`)) return;
+          setBusy(true);
+          setError(null);
+          try {
+            await apiPatch(path, to);
+            await onMoved();
+            setOpen(false);
+          } catch (err) {
+            setError(err instanceof ApiError ? err.message : "Could not move it.");
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        Move
+      </Button>
+      <Button size="sm" variant="secondary" onClick={() => setOpen(false)}>
+        Cancel
+      </Button>
+      {error && <span className="text-xs text-error-600">{error}</span>}
+    </span>
+  );
+}
+
+function BroughtIn({ businesses, schools, onMoved }: { businesses: Business[]; schools: School[]; onMoved: () => Promise<void> }) {
   if (!businesses.length && !schools.length) return <p className="mt-2 text-sm text-secondary-500">No shops or schools yet.</p>;
   return (
     <details className="mt-2 text-sm">
@@ -69,16 +113,20 @@ function BroughtIn({ businesses, schools }: { businesses: Business[]; schools: S
       </summary>
       <ul className="mt-2 divide-y divide-border rounded-md border border-border">
         {businesses.map((b) => (
-          <li key={b.id} className="flex flex-wrap justify-between gap-2 px-3 py-2">
-            <span>{b.name}</span>
-            <span className="text-secondary-500">{typeName(b.industryType)} · joined {day(b.signedUpAt)}</span>
+          <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+            <Link href={`/organizations/${b.id}`}>{b.name}</Link>
+            <span className="flex items-center gap-3 text-secondary-500">
+              {typeName(b.industryType)} · joined {day(b.signedUpAt)}
+              <MoveTo path={`/platform-admin/sales-teams/shops/${b.id}`} name={b.name} onMoved={onMoved} />
+            </span>
           </li>
         ))}
         {schools.map((s) => (
-          <li key={s.id} className="flex flex-wrap justify-between gap-2 px-3 py-2">
+          <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
             <span>{s.name}</span>
-            <span className="text-secondary-500">
+            <span className="flex items-center gap-3 text-secondary-500">
               School{s.active ? "" : " (suspended)"} · joined {day(s.signedUpAt)}
+              <MoveTo path={`/platform-admin/sales-teams/schools/${encodeURIComponent(s.id)}`} name={s.name} onMoved={onMoved} />
             </span>
           </li>
         ))}
@@ -320,7 +368,7 @@ export default function TeamDetailPage() {
             </Button>
           </div>
         )}
-        <BroughtIn businesses={team?.businesses.filter((b) => b.agentId === a.id) ?? []} schools={team?.schools.filter((x) => x.agentId === a.id) ?? []} />
+        <BroughtIn businesses={team?.businesses.filter((b) => b.agentId === a.id) ?? []} schools={team?.schools.filter((x) => x.agentId === a.id) ?? []} onMoved={load} />
       </div>
       <div className="flex gap-2">
         <Button variant="secondary" size="sm" onClick={() => { setPayoutFor(a.id); setPayoutGateway(a.payoutGateway ?? ""); setPayoutAccount(a.payoutAccount ?? ""); }}>
@@ -500,7 +548,7 @@ export default function TeamDetailPage() {
               <section className="space-y-2">
                 <h2 className="font-semibold">Shops with no member</h2>
                 <p className="text-sm text-secondary-500">The team brought these in, but no member is recorded as signing them up.</p>
-                <BroughtIn businesses={orphans} schools={[]} />
+                <BroughtIn businesses={orphans} schools={[]} onMoved={load} />
               </section>
             )}
 
