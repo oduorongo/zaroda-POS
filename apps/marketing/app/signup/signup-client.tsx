@@ -13,6 +13,8 @@ const INDUSTRY_TYPES = [
   { value: "SCHOOL_SUPPLIER", label: "School supplier (sells to schools on credit)" },
   { value: "UNIFORM_MAKER", label: "School uniforms (makes uniforms with tailors, sells to schools)" },
   { value: "HOTEL", label: "Hotel / lodge (rooms, front desk)" },
+  { value: "MANUFACTURING", label: "Production (makes what it sells: bakery, juice, soap, tree nursery)" },
+  { value: "SERVICE", label: "Service business (garage, repairs, transport)" },
 ];
 
 /** Business types the free Online Shop only plan is for (the server checks the same). */

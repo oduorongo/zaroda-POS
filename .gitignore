@@ -16,3 +16,6 @@ coverage/
 
 # Construction documents saved on disk when no private Blob store is set (local development only)
 .private-uploads/
+
+# local construction build output
+apps/api/.dist-con/

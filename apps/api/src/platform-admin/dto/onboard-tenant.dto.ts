@@ -1,6 +1,6 @@
 import { IsEmail, IsIn, IsInt, IsOptional, IsPositive, IsString, MaxLength, MinLength, Min } from 'class-validator';
 
-const INDUSTRY_TYPES = ['RETAIL', 'RESTAURANT', 'SALON', 'RENTAL', 'SCHOOL_SUPPLIER', 'UNIFORM_MAKER', 'HOTEL'] as const;
+const INDUSTRY_TYPES = ['RETAIL', 'RESTAURANT', 'SALON', 'RENTAL', 'SCHOOL_SUPPLIER', 'UNIFORM_MAKER', 'HOTEL', 'MANUFACTURING', 'SERVICE'] as const;
 
 /** Admin-driven onboarding (distinct from the public self-service /auth/register): the tenant starts ACTIVE on a chosen plan, not on a trial. */
 export class OnboardTenantDto {
