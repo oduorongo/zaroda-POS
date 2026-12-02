@@ -87,6 +87,9 @@ export function TeamShell({ active, children }: { active: Page; children: (me: T
             )}
           </>
         )}
+        <RibbonLink href="/team/guide" LinkComponent={Link}>
+          Guide
+        </RibbonLink>
         {me && <span className="hidden text-xs text-white/70 lg:inline">{me.agent.fullName}</span>}
         <TeamInstallLink />
         <TeamShareButton className="cursor-pointer bg-transparent p-0 opacity-85 hover:opacity-100" />
