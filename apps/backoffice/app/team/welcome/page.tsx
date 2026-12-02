@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ThemeToggle } from "@zaroda/ui";
 import { TeamInstall } from "../../../components/team-install";
+import { TeamShareButton } from "../../../components/team-share";
 import { getTeamSession } from "../../../lib/team-auth";
 
 const NAVY = "#0f1f45";
@@ -49,12 +50,15 @@ export default function TeamWelcomePage() {
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
           <span className="flex items-center gap-2 text-lg font-bold text-white">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/team-icon-192.png" alt="" className="h-9 w-9 rounded-lg" />
-            ZARODA <span style={{ color: GOLD }}>Team</span>
+            <img src="/team-icon-192.png" alt="ZARODA Team" className="h-9 w-9 rounded-lg" />
+            <span className="hidden min-[370px]:inline">
+              ZARODA <span style={{ color: GOLD }}>Team</span>
+            </span>
           </span>
           <span className="flex items-center gap-2">
             <ThemeToggle />
-            <Link href="/team/login" className="rounded-lg px-4 py-2 text-sm font-semibold text-white" style={{ background: ORANGE }}>
+            <TeamShareButton className="whitespace-nowrap rounded-lg border border-white/40 px-3 py-2 text-sm font-semibold text-white hover:bg-white/10" />
+            <Link href="/team/login" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold text-white" style={{ background: ORANGE }}>
               Sign in
             </Link>
           </span>
