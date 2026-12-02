@@ -20,16 +20,13 @@ const APPS: [string, string][] = [
   ["Riders", "Delivery riders for shops selling online."],
 ];
 
-const JOIN_MESSAGE = `Hello Zaroda, I would like to join the ZARODA sales team.
+const JOIN_MESSAGE = `Hello Zaroda, I would like to join the ZARODA sales team as a team member.
 
 Full name:
 Phone number:
 Email address:
-ID number:
 County and town:
-Joining as (team leader / team member):
-Team leader's name (if joining a team):
-Sales experience:`;
+Team leader's name (if you have one):`;
 
 const STEPS: [string, string][] = [
   ["Practise", "Every team has training businesses of each type with sample data, so you can demo with confidence."],

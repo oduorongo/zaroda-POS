@@ -3,7 +3,7 @@
 ## Team landing page: fixed ribbon, join request message (2026-12-02)
 
 - The landing page's top ribbon stays put while scrolling.
-- "Want to join a team?" shows the details to send (name, phone, email, ID number, county and town, leader or member, leader's name, sales experience) and "Send on WhatsApp" opens WhatsApp with that message already typed.
+- "Want to join a team?" shows the details to send to join as a team member (name, phone, email, county and town, leader's name if any) and "Send on WhatsApp" opens WhatsApp with that message already typed.
 - No DB step.
 
 ## Team app landing page (2026-12-02)
