@@ -1,5 +1,10 @@
 # Changelog
 
+## Team app new member guide (2026-12-02)
+
+- New /team/guide (public/guides/team.md), open before and after sign-in: what Zaroda is, words you will hear, a team member's role and golden rules, the problems each app solves, the first week step by step, the workflow from first visit to getting paid, how earnings work, the Team app screen by screen, a dedicated eTIMS explainer (eTIMS is not VAT, the VAT threshold, why eTIMS wins big buyers, answers to owners' objections, what never to say), do's and don'ts, help and a self-check quiz. Written in simple English for recruits who have never used a business system.
+- Linked from the Team landing page (hero button and a "Learn" step) and from the signed-in Team ribbon ("Guide"). No DB step.
+
 ## Team app Share button (2026-12-02)
 
 - "Share" on the Team landing page's top bar and in the Team ribbon (signed in) sends the Team app link (TEAM_DOMAIN's front page when NEXT_PUBLIC_TEAM_DOMAIN is set and matches, else /team/welcome) through the phone's share sheet (WhatsApp, SMS...); on a computer it copies the link. No DB step.

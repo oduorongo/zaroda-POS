@@ -30,6 +30,7 @@ County and town:
 Team leader's name (if you have one):`;
 
 const STEPS: [string, string][] = [
+  ["Learn", "New here? Read the new member guide: what Zaroda is, your role, how the work flows and eTIMS explained simply."],
   ["Practise", "Every team has training businesses of each type with sample data, so you can demo with confidence."],
   ["Sign up", "Register a business on the owner's own phone or computer - never on yours - agree its monthly price with them and start its free trial."],
   ["Earn", "Earn a share of the subscriptions and online commission your businesses pay, plus a bonus when they pay."],
@@ -81,13 +82,16 @@ export default function TeamWelcomePage() {
             <a href="#join" className="rounded-lg border border-white/40 px-5 py-3 font-semibold text-white">
               How to join
             </a>
+            <Link href="/team/guide" className="rounded-lg border border-white/40 px-5 py-3 font-semibold text-white">
+              New member guide
+            </Link>
           </div>
         </div>
       </section>
 
       <section className="mx-auto max-w-5xl px-4 py-10">
         <h2 className="text-xl font-bold">How it works</h2>
-        <ol className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {STEPS.map(([title, text], i) => (
             <li key={title} className="rounded-xl border border-border bg-surface p-5 shadow-sm">
               <span className="flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold text-white" style={{ background: ORANGE }}>
