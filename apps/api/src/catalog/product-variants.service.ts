@@ -1,4 +1,5 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import {
   TenantScopedPrismaService,
   TenantTx,
@@ -9,6 +10,18 @@ import {
 } from './dto/product-variant.dto';
 import { generateInternalEan13, normalizeBarcode } from './barcode.util';
 import { variantTitle } from './variant-title';
+
+/** Two options of one product cannot share a product code (unique productId + sku). */
+async function codeMustBeFree<T>(work: Promise<T>): Promise<T> {
+  try {
+    return await work;
+  } catch (e) {
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002' && String(e.meta?.target ?? '').includes('sku')) {
+      throw new ConflictException('Another option of this product already has that product code. Choose a different code.');
+    }
+    throw e;
+  }
+}
 
 /** A typed option name tidied up; blank means none. */
 const cleanName = (name: string | undefined) => name?.trim() || null;
@@ -68,12 +81,13 @@ export class ProductVariantsService {
 
   async create(productId: string, dto: CreateProductVariantDto) {
     const barcode = tidyBarcode(dto.barcode);
-    return this.tenantPrisma.run(async (tx) => {
+    const sku = dto.sku.trim();
+    return codeMustBeFree(this.tenantPrisma.run(async (tx) => {
       await this.assertProductExists(productId, tx);
-      await this.assertCodeIsNotABarcode(tx, dto.sku);
+      await this.assertCodeIsNotABarcode(tx, sku);
       if (barcode) await this.assertBarcodeFree(tx, barcode);
-      return tx.productVariant.create({ data: { ...dto, name: cleanName(dto.name), barcode, productId } });
-    });
+      return tx.productVariant.create({ data: { ...dto, sku, name: cleanName(dto.name), barcode, productId } });
+    }));
   }
 
   /**
@@ -131,11 +145,13 @@ export class ProductVariantsService {
   ) {
     await this.findOne(productId, variantId);
     const barcode = tidyBarcode(dto.barcode);
-    return this.tenantPrisma.run(async (tx) => {
-      if (dto.sku) await this.assertCodeIsNotABarcode(tx, dto.sku, variantId);
+    const sku = dto.sku?.trim();
+    if (dto.sku !== undefined && !sku) throw new BadRequestException('Enter a product code.');
+    return codeMustBeFree(this.tenantPrisma.run(async (tx) => {
+      if (sku) await this.assertCodeIsNotABarcode(tx, sku, variantId);
       if (barcode) await this.assertBarcodeFree(tx, barcode, variantId);
-      return tx.productVariant.update({ where: { id: variantId }, data: { ...dto, barcode, name: dto.name === undefined ? undefined : cleanName(dto.name) } });
-    });
+      return tx.productVariant.update({ where: { id: variantId }, data: { ...dto, sku, barcode, name: dto.name === undefined ? undefined : cleanName(dto.name) } });
+    }));
   }
 
   async remove(productId: string, variantId: string) {

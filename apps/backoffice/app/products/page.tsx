@@ -86,6 +86,7 @@ export default function ProductsPage() {
   const [barcodeBusy, setBarcodeBusy] = useState(false);
   const [editingVariantId, setEditingVariantId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
+  const [editSku, setEditSku] = useState("");
   const [editPrice, setEditPrice] = useState("");
   const [editCost, setEditCost] = useState("");
   const [editBusy, setEditBusy] = useState(false);
@@ -283,6 +284,7 @@ export default function ProductsPage() {
   function startEdit(v: Variant) {
     setEditingVariantId(v.id);
     setEditName(v.name ?? "");
+    setEditSku(v.sku);
     setEditPrice(String(Number(v.price)));
     setEditCost(v.cost === null ? "" : String(Number(v.cost)));
     setEditBarcode(v.barcode ?? "");
@@ -311,10 +313,14 @@ export default function ProductsPage() {
       setEditError("Price and cost must be amounts in shillings.");
       return;
     }
+    if (!editSku.trim()) {
+      setEditError("Enter a product code.");
+      return;
+    }
     setEditBusy(true);
     setEditError(null);
     try {
-      await apiPatch(`/products/${productId}/variants/${variantId}`, { name: editName.trim(), price, barcode: editBarcode.trim(), ...(cost !== undefined ? { cost } : {}) });
+      await apiPatch(`/products/${productId}/variants/${variantId}`, { name: editName.trim(), sku: editSku.trim(), price, barcode: editBarcode.trim(), ...(cost !== undefined ? { cost } : {}) });
       setEditingVariantId(null);
       await load();
     } catch (err) {
@@ -589,6 +595,16 @@ export default function ProductsPage() {
                         />
                       </label>
                       <label className="text-xs text-secondary-500">
+                        Product code (SKU)
+                        <input
+                          placeholder="e.g. SODA-500"
+                          value={editSku}
+                          maxLength={100}
+                          onChange={(e) => setEditSku(e.target.value)}
+                          className="mt-1 block w-40 rounded-md border border-border bg-background p-2 text-sm text-foreground"
+                        />
+                      </label>
+                      <label className="text-xs text-secondary-500">
                         Selling price (KES)
                         <input type="number" min={0} step="0.01" value={editPrice} onChange={(e) => setEditPrice(e.target.value)} className="mt-1 block w-28 rounded-md border border-border bg-background p-2 text-sm text-foreground" />
                       </label>
@@ -639,7 +655,7 @@ export default function ProductsPage() {
                     className="w-56 rounded-md border border-border bg-background p-2 text-sm"
                   />
                   <input
-                    placeholder="Product code (e.g. SODA-500)"
+                    placeholder="Product code / SKU (e.g. SODA-500)"
                     value={variantSku}
                     onChange={(e) => setVariantSku(e.target.value)}
                     className="rounded-md border border-border bg-background p-2 text-sm"

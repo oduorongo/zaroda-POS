@@ -1,4 +1,5 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { ProductVariantsService } from './product-variants.service';
 import { isValidEan13 } from './barcode.util';
 
@@ -118,5 +119,24 @@ describe('making a barcode of the shop\'s own', () => {
     expect(done.map((v) => v.id)).toEqual(['a', 'b', 'has']);
     expect(tx.productVariant.update).toHaveBeenCalledTimes(2);
     expect(done[2].barcode).toBe('5901234123457');
+  });
+});
+
+describe('changing a product code', () => {
+  it('saves the new code without spaces round it', async () => {
+    const { service, tx } = setup();
+    await service.update(PRODUCT, VARIANT, { sku: '  SODA-1L ' });
+    expect(tx.productVariant.update.mock.calls[0][0].data.sku).toBe('SODA-1L');
+  });
+
+  it('refuses a blank code', async () => {
+    const { service } = setup();
+    await expect(service.update(PRODUCT, VARIANT, { sku: '   ' })).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it("says plainly when another option of the product has that code", async () => {
+    const { service, tx } = setup();
+    tx.productVariant.update.mockRejectedValue(new Prisma.PrismaClientKnownRequestError('dup', { code: 'P2002', clientVersion: 'x', meta: { target: ['productId', 'sku'] } }));
+    await expect(service.update(PRODUCT, VARIANT, { sku: 'BR-L' })).rejects.toThrow(/already has that product code/);
   });
 });
