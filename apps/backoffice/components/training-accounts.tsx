@@ -97,7 +97,7 @@ export function TrainingAccounts({ load, create, reset, handoverKey }: Props) {
         )}
       </div>
       <p className="text-sm text-secondary-500">
-        Practice businesses with sample products, customers and sales, one for each business type. The whole team shares these logins. They are never billed and earn no commission.
+        Practice businesses with sample products, customers and sales, one for each business type, and a practice school on Zaroda School with classes, learners and fee payments. The whole team shares these logins. They are never billed and earn no commission.
       </p>
       {error && <p className="text-sm text-error-600">{error}</p>}
       {note && <p className="text-sm text-secondary-700">{note}</p>}
@@ -118,7 +118,7 @@ export function TrainingAccounts({ load, create, reset, handoverKey }: Props) {
                 )}
                 {a.signInUrl && (
                   <a href={a.signInUrl} target="_blank" rel="noreferrer" className="text-xs underline">
-                    Sign in at {a.signInUrl.replace(/^https:\/\//, "").replace(/\/login$/, "")}
+                    Sign in at {a.signInUrl.replace(/^https:\/\//, "").replace(/\/(auth\/)?login$/, "")}
                   </a>
                 )}
               </div>
