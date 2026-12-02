@@ -1,5 +1,9 @@
 # Changelog
 
+## ZARODA BIZZ front page in orange (2026-12-02)
+
+- /apps (ZARODA BIZZ): orange is now the accent on navy - ribbon line, tagline, app names and card outline - so it looks different from ZARODA SCHOOL, which uses gold. No DB step.
+
 ## Team landing page: fixed ribbon, join request message (2026-12-02)
 
 - The landing page's top ribbon stays put while scrolling.
