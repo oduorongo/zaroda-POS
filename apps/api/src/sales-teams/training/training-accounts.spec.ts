@@ -92,6 +92,7 @@ describe('training accounts', () => {
   it('accepts only known business types in the address', () => {
     const pipe = new TrainingTypePipe();
     expect(pipe.transform('retail')).toBe('RETAIL');
+    expect(pipe.transform('school')).toBe('SCHOOL');
     expect(() => pipe.transform('CASINO')).toThrow(BadRequestException);
   });
 });

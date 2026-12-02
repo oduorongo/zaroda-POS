@@ -1,5 +1,5 @@
 import { randomInt, randomUUID } from 'node:crypto';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { PaymentMethod, Prisma, Role } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import { PrismaService } from '../../common/prisma/prisma.service';
@@ -9,6 +9,7 @@ import { FREE_PLAN_UNTIL, needsDeviceSubscription } from '../../platform-admin/s
 import { FarmSetupService } from '../../farm/farm-setup.service';
 import { seedFarmLayout, seedFarmSample } from '../../farm/farm-sample-data';
 import { CONSTRUCTION_KIT, Kit, kitLabel, FARM_KIT, otherKit, PRODUCTION_RECIPES, RENTAL_KIT, SERVICE_JOBS, TRAINING_KITS, TRAINING_TYPES, UNIFORM_RECIPES, UNIFORM_SETS } from './training-kits';
+import { PRACTICE_SCHOOL_LABEL, PRACTICE_SCHOOL_TYPE, practiceSchool, PracticeSchool, resetPracticeSchoolPassword, schoolSignInUrl } from './practice-school';
 
 type Tx = Prisma.TransactionClient;
 const DAY = 86_400_000;
@@ -28,6 +29,17 @@ export const signInUrl = (industryType: string) => {
   const site = own || siteOf(process.env.BACKOFFICE_BASE_URL);
   return site ? `https://${site}/login` : null;
 };
+const schoolView = (s: PracticeSchool): TrainingAccountView => ({
+  industryType: PRACTICE_SCHOOL_TYPE,
+  signInUrl: schoolSignInUrl(),
+  label: PRACTICE_SCHOOL_LABEL,
+  businessName: s.name,
+  ownerEmail: s.email,
+  organizationId: s.schoolId,
+  passwordSetAt: new Date(),
+  onlineShop: null,
+  ...(s.password ? { password: s.password } : {}),
+});
 const pick = <T>(xs: T[]) => xs[randomInt(xs.length)];
 const between = (lo: number, hi: number) => lo + randomInt(hi - lo + 1);
 
@@ -91,14 +103,38 @@ export class TrainingAccountsService {
   /** The list, after first making any practice business the team is missing (a business type added since, like the farm). */
   async listFilled(teamId: string, showNewPasswords: boolean): Promise<TrainingAccountView[]> {
     const have = await this.prisma.salesTeamTrainingAccount.count({ where: { teamId } });
-    if (have >= TRAINING_TYPES.length) return this.list(teamId);
-    let run = this.filling.get(teamId);
-    if (!run) {
-      run = this.ensureForTeam(teamId).finally(() => this.filling.delete(teamId));
-      this.filling.set(teamId, run);
+    let accounts: TrainingAccountView[];
+    if (have >= TRAINING_TYPES.length) accounts = [...(await this.list(teamId)), ...(await this.schoolRow(teamId))];
+    else {
+      let run = this.filling.get(teamId);
+      if (!run) {
+        run = this.ensureForTeam(teamId).finally(() => this.filling.delete(teamId));
+        this.filling.set(teamId, run);
+      }
+      accounts = (await run).accounts;
     }
-    const { accounts } = await run;
     return showNewPasswords ? accounts : accounts.map(({ password: _, ...a }) => a);
+  }
+
+  private readonly schoolFilling = new Map<string, Promise<TrainingAccountView[]>>();
+
+  /** The team's practice school on Zaroda School, made the first time it is asked for. Empty when Zaroda School cannot be reached. */
+  private schoolRow(teamId: string): Promise<TrainingAccountView[]> {
+    let run = this.schoolFilling.get(teamId);
+    if (!run) {
+      run = (async () => {
+        try {
+          const team = await this.prisma.salesTeam.findUnique({ where: { id: teamId }, select: { id: true, name: true } });
+          const school = team ? await practiceSchool(team, true) : null;
+          return school ? [schoolView(school)] : [];
+        } catch (e) {
+          console.error(`Practice school for team ${teamId} failed:`, e);
+          return [];
+        }
+      })().finally(() => this.schoolFilling.delete(teamId));
+      this.schoolFilling.set(teamId, run);
+    }
+    return run;
   }
 
   /** Creates whichever training businesses the team is missing. New passwords are returned once and never stored readable. */
@@ -120,10 +156,17 @@ export class TrainingAccountsService {
       await this.prisma.platformAuditLog.create({ data: { platformAdminId, action: 'sales_team.training_accounts.create', entityType: 'SalesTeam', entityId: teamId } });
     }
     const accounts = (await this.list(teamId)).map((a) => (created.has(a.industryType) ? { ...a, password: created.get(a.industryType) } : a));
-    return { accounts, failed };
+    return { accounts: [...accounts, ...(await this.schoolRow(teamId))], failed };
   }
 
   async resetPassword(teamId: string, industryType: string, actor: { platformAdminId?: string; agentId?: string }) {
+    if (industryType === PRACTICE_SCHOOL_TYPE) {
+      const school = await resetPracticeSchoolPassword(teamId).catch((e) => {
+        throw new ServiceUnavailableException(`Could not reach Zaroda School: ${(e as Error).message}`);
+      });
+      if (!school?.password) throw new ServiceUnavailableException('Zaroda School is not connected to this server (SCHOOL_API_URL).');
+      return { industryType, ownerEmail: school.email, password: school.password };
+    }
     const row = await this.prisma.salesTeamTrainingAccount.findUnique({ where: { teamId_industryType: { teamId, industryType } } });
     if (!row) throw new NotFoundException('No training account of that type for this team');
     const password = generateTempPassword();
