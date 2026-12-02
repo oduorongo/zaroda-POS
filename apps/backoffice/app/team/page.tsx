@@ -128,6 +128,10 @@ function HomeBody({ me, reload }: { me: TeamMe; reload: () => Promise<void> }) {
             subscription share is a percentage of what the shop actually pays, so a lower price earns a smaller share - but brings in shops that could
             not afford the full price.
           </li>
+          <li>
+            <b>Sign-up is done only on the owner&apos;s own phone or computer, never on a team member&apos;s device.</b> Sign in there, fill in the form
+            with them, let them choose their own password, then sign out.
+          </li>
           <li>You earn on a shop for {me.team.earningMonths} months after it signs up.</li>
           <li>The team leader also earns {pct(me.team.leaderOverrideRate)} of the commission and subscriptions from all the team&apos;s shops, paid by Zaroda on top (never deducted from members).</li>
           <li>A bonus of KES {me.team.onboardingBonusKes.toLocaleString("en-KE")} for each shop, when it pays for a year (or a yearly instalment) - or, if it pays monthly, on its second monthly payment.</li>

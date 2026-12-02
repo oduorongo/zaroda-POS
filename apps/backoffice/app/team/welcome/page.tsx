@@ -30,7 +30,7 @@ Team leader's name (if you have one):`;
 
 const STEPS: [string, string][] = [
   ["Practise", "Every team has training businesses of each type with sample data, so you can demo with confidence."],
-  ["Sign up", "Register a business from your phone, agree its monthly price with the owner and start its free trial."],
+  ["Sign up", "Register a business on the owner's own phone or computer - never on yours - agree its monthly price with them and start its free trial."],
   ["Earn", "Earn a share of the subscriptions and online commission your businesses pay, plus a bonus when they pay."],
   ["Track", "See every shop, school and rider you brought in, what you have earned and what has been paid."],
 ];
