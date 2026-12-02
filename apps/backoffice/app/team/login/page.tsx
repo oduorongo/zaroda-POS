@@ -3,6 +3,7 @@
 import { FloatingThemeToggle, PasswordInput } from "@zaroda/ui";
 import { TeamInstall } from "../../../components/team-install";
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ApiError } from "../../../lib/api";
 import { setTeamSession } from "../../../lib/team-auth";
@@ -71,6 +72,9 @@ export default function TeamLoginPage() {
         </button>
         <p className="text-xs text-secondary-500">Forgotten your password? Ask your team leader, or Zaroda, to issue you a new one.</p>
         <TeamInstall compact />
+        <Link href="/team/welcome" className="block text-center text-sm text-secondary-500 underline">
+          About the ZARODA Team app
+        </Link>
       </form>
     </div>
   );

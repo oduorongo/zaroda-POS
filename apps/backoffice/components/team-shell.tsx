@@ -37,7 +37,7 @@ export function TeamShell({ active, children }: { active: Page; children: (me: T
 
   useEffect(() => {
     if (!getTeamSession()) {
-      router.replace("/team/login");
+      router.replace("/team/welcome");
       return;
     }
     void reload();
