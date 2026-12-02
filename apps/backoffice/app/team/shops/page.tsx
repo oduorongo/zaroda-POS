@@ -134,6 +134,11 @@ function ShopsBody({ me }: { me: TeamMe }) {
         <Button onClick={() => setShowForm((v) => !v)}>{showForm ? "Cancel" : "Sign up a shop"}</Button>
       </div>
 
+      <p className="rounded-md border border-warning-600/40 bg-warning-50 p-3 text-sm">
+        <b>Sign-up is done only on the owner&apos;s own phone or computer, never on yours.</b> Open this page on their device, fill it in with them,
+        let them choose their own password, then sign out of the Team app there.
+      </p>
+
       {created && (
         <div className="rounded-lg border border-success-600/40 bg-success-50 p-4 text-sm">
           <p className="font-semibold">{created.name} is signed up on a 14-day free trial.</p>
@@ -271,6 +276,7 @@ function ShopsBody({ me }: { me: TeamMe }) {
           <p className="text-xs text-secondary-500">
             The shop is credited to you for good once it is signed up. It starts on a 14-day free trial. You earn a share of each plan payment it makes in your earning period, and the sign-up bonus on its second payment (or its first, if it pays yearly or by instalments).
           </p>
+          <p className="text-sm font-semibold text-warning-700">Only sign up on the owner&apos;s device. If this is your own phone, stop and use theirs.</p>
           {formError && <p className="text-sm text-error-600">{formError}</p>}
           <Button type="submit" disabled={busy || !organizationName.trim() || !ownerFullName.trim() || !ownerEmail.trim() || !priceOk}>
             {busy ? "Signing up..." : "Sign up this shop"}

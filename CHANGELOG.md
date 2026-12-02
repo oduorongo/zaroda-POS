@@ -1,5 +1,9 @@
 # Changelog
 
+## Team: businesses sign up on the owner's own device (2026-12-02)
+
+- Team app: the Shops page, the sign-up form, the team home page's terms and the landing page now say that signing up a business is done only on the owner's own phone or computer, never on a team member's device (owner chooses their own password; sign out of the Team app there afterwards). Wording only, nothing is blocked. No DB step.
+
 ## ZARODA BIZZ front page in orange (2026-12-02)
 
 - /apps (ZARODA BIZZ): orange is now the accent on navy - ribbon line, tagline, app names and card outline - so it looks different from ZARODA SCHOOL, which uses gold. No DB step.
