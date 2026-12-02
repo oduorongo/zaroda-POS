@@ -11,6 +11,10 @@ type Win = Window & { __teamInstall?: InstallPrompt | null };
 const DISMISSED_KEY = "zaroda-team-install-dismissed";
 const DISMISS_DAYS = 7;
 const TEAM_APP_KEY = "zaroda-team-app";
+/** Set once the Team app has been installed or opened as an app on this device; every Team install offer then stays hidden. */
+const INSTALLED_KEY = "zaroda-team-installed";
+/** Set by app/apps/layout.tsx in the ZARODA BIZZ app's window, which always opens on /apps. */
+const BIZZ_APP_KEY = "zaroda-bizz-app";
 
 /**
  * Captures the browser's install offer as soon as the page starts (it often fires before React is ready, and is lost if only a
@@ -19,7 +23,7 @@ const TEAM_APP_KEY = "zaroda-team-app";
 export const TEAM_INSTALL_CAPTURE = `
 window.__teamInstall = null;
 window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__teamInstall = e; window.dispatchEvent(new Event('team-install-ready')); });
-window.addEventListener('appinstalled', function () { window.__teamInstall = null; });
+window.addEventListener('appinstalled', function () { window.__teamInstall = null; try { localStorage.setItem('${INSTALLED_KEY}', '1'); } catch (e) {} });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/team-sw.js', { scope: '/team' }).catch(function () {});
 `;
 
@@ -33,17 +37,20 @@ function useTeamInstall() {
   useEffect(() => {
     const w = window as Win;
     const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
-    // The Team app opens on /team?app=team (team.webmanifest). Any other app window here is the main ZARODA app, whose
-    // window has no browser menu - so the Team app is not installed yet and must be installed from the browser.
-    let teamApp = false;
+    // An app window here is the Team app unless it is the ZARODA BIZZ app's window. The URL tag alone is lost when the phone
+    // reopens the app where it was left, and apps installed before start_url had ?app=team never carry it.
+    let teamApp = standalone;
+    let known = false;
     try {
       if (new URLSearchParams(window.location.search).get("app") === "team") window.sessionStorage.setItem(TEAM_APP_KEY, "1");
-      teamApp = window.sessionStorage.getItem(TEAM_APP_KEY) === "1";
+      teamApp = standalone && (window.sessionStorage.getItem(TEAM_APP_KEY) === "1" || window.sessionStorage.getItem(BIZZ_APP_KEY) !== "1");
+      if (teamApp) window.localStorage.setItem(INSTALLED_KEY, "1");
+      known = window.localStorage.getItem(INSTALLED_KEY) === "1";
     } catch {
-      teamApp = new URLSearchParams(window.location.search).get("app") === "team";
+      /* private window */
     }
-    setInstalled(standalone && teamApp);
-    setInOtherApp(standalone && !teamApp);
+    setInstalled(teamApp || known);
+    setInOtherApp(standalone && !teamApp && !known);
     setIos(/iphone|ipad|ipod/i.test(navigator.userAgent));
     setPrompt(w.__teamInstall ?? null);
     const onReady = () => setPrompt(w.__teamInstall ?? null);

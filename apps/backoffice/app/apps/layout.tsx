@@ -15,5 +15,15 @@ export const metadata: Metadata = {
 };
 
 export default function AppsLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return (
+    <>
+      <script
+        dangerouslySetInnerHTML={{
+          // marks the ZARODA BIZZ app's window (it always opens here) so team pages in it still offer the Team app (components/team-install.tsx)
+          __html: "try{if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)sessionStorage.setItem('zaroda-bizz-app','1')}catch(e){}",
+        }}
+      />
+      {children}
+    </>
+  );
 }
