@@ -1,5 +1,11 @@
 # Changelog
 
+## Team app landing page (2026-12-02)
+
+- New /team/welcome: the ZARODA Team app's front page before sign-in - how it works (practise, sign up, earn, track), the apps a team sells, how earnings work (team rates stay behind sign-in), Install, and "Want to join a team?" with WhatsApp. Anyone already signed in goes straight to their team home.
+- TEAM_DOMAIN's front page now opens the landing page (/login still opens sign-in); team pages opened while signed out go to the landing page; the sign-in page links back to it.
+- No DB step.
+
 ## Services and installations kept apart from goods (2026-12-01)
 
 - Products: tick "This is a service" (installation, fitting, labour). Services never count as stock, go to eTIMS as a service (item type 3) and post to a new "Installation and service income" account (4020) instead of Sales.

@@ -66,10 +66,10 @@ export function middleware(req: NextRequest) {
     else if (asked !== "pos" && (remembered === "CONSTRUCTION" || remembered === "RENTALS" || remembered === "SHAMBA")) product = remembered;
   }
 
-  // TEAM_DOMAIN (optional) is the sales team app's own address: its front page and /login open the team portal.
+  // TEAM_DOMAIN (optional) is the sales team app's own address: its front page opens the team landing page and /login the sign-in.
   const teamDomain = domainOf(process.env.TEAM_DOMAIN ?? process.env.NEXT_PUBLIC_TEAM_DOMAIN);
   if (teamDomain && host === teamDomain && (pathname === "/" || pathname === "/login")) {
-    return NextResponse.rewrite(new URL(pathname === "/" ? "/team" : "/team/login", req.url));
+    return NextResponse.rewrite(new URL(pathname === "/" ? "/team/welcome" : "/team/login", req.url));
   }
   // Team pages on any other address move to the team app's own address: there it is a separate app that can be installed,
   // instead of a corner of the installed ZARODA app (whose window has no install option).
