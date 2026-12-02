@@ -1,5 +1,9 @@
 # Changelog
 
+## Team app Share button (2026-12-02)
+
+- "Share" on the Team landing page's top bar and in the Team ribbon (signed in) sends the Team app link (TEAM_DOMAIN's front page when NEXT_PUBLIC_TEAM_DOMAIN is set and matches, else /team/welcome) through the phone's share sheet (WhatsApp, SMS...); on a computer it copies the link. No DB step.
+
 ## Team app stops offering to install itself once installed (2026-12-02)
 
 - The Team app treated itself as "not installed" whenever it opened without ?app=team (phone reopening it where it was left, a link opening into it, or apps installed before 1 Dec with the old start address), so the Install bar, ribbon link and card came back. Now any app window counts as the Team app unless it is the ZARODA BIZZ app's window (marked when BIZZ opens on /apps), and once the Team app is installed or opened on a device every Team install offer stays hidden there, in Chrome too. iPhone Safari cannot see home-screen apps, so it still shows the offer until "Not now". No DB step.
