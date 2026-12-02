@@ -12,6 +12,8 @@ export interface KitProduct {
   quantityMode?: 'WEIGHT';
   /** Left out of the sample till sales (materials, and sets, which are sold from their pieces). */
   notSold?: boolean;
+  /** Work, not goods: no stock, income goes to service income. */
+  service?: boolean;
 }
 
 export interface Kit {
@@ -204,6 +206,39 @@ export const TRAINING_KITS: Kit[] = [
     ],
     customers: ['Rongo Sub-County Forest Office', 'Kanga Secondary School', 'Mzee Okoth (farmer)', 'Awendo Outgrowers Group'],
   },
+  {
+    industryType: 'SERVICE',
+    label: 'Service (electrical and plumbing)',
+    businessName: 'Fundi Hodari Home Services',
+    ownerName: 'Kevin Ouma',
+    branchName: 'Rongo Workshop',
+    county: 'Migori',
+    salesPerDay: [3, 6],
+    products: [
+      p('Double socket 13A', 'Electrical parts', 450, 320, 40),
+      p('Light switch (1 gang)', 'Electrical parts', 250, 170, 50),
+      p('LED bulb 9W', 'Electrical parts', 180, 110, 80),
+      p('Cable 2.5mm (metre)', 'Electrical parts', 120, 85, 300, { unit: 'm', quantityMode: 'WEIGHT' }),
+      p('Bib tap 1/2"', 'Plumbing parts', 650, 450, 20),
+      p('PVC pipe 1/2" (length)', 'Plumbing parts', 350, 250, 40),
+      p('Curtain rail 2m', 'Fittings', 1200, 850, 15),
+      p('Socket or switch fitting (per point)', 'Services', 300, 0, 0, { service: true }),
+      p('Plumbing repair call-out', 'Services', 1000, 0, 0, { service: true }),
+      p('Curtain rail fitting', 'Services', 800, 0, 0, { service: true }),
+      p('TV wall mounting', 'Services', 1500, 0, 0, { service: true }),
+      p('Wiring (per room)', 'Services', 3500, 0, 0, { service: true }),
+      p('Water tank installation', 'Services', 4000, 0, 0, { service: true }),
+    ],
+    customers: ['Mama Akoth (Rongo)', 'Kanga Secondary School', 'Rongo Guest House', 'Mr. Odera (landlord)'],
+  },
+];
+
+/** Service: work sold to be done later (Fit later), each [part, qty][] then the fitting, days ago sold and done (null = still to do). */
+export const SERVICE_JOBS: { lines: [string, number][]; fit: string; soldDaysAgo: number; doneDaysAgo: number | null; customer: string }[] = [
+  { lines: [['Curtain rail 2m', 3]], fit: 'Curtain rail fitting', soldDaysAgo: 9, doneDaysAgo: 7, customer: 'Rongo Guest House' },
+  { lines: [['Double socket 13A', 4], ['Cable 2.5mm (metre)', 20]], fit: 'Wiring (per room)', soldDaysAgo: 5, doneDaysAgo: 3, customer: 'Mr. Odera (landlord)' },
+  { lines: [['PVC pipe 1/2" (length)', 4], ['Bib tap 1/2"', 2]], fit: 'Water tank installation', soldDaysAgo: 2, doneDaysAgo: null, customer: 'Kanga Secondary School' },
+  { lines: [], fit: 'TV wall mounting', soldDaysAgo: 1, doneDaysAgo: null, customer: 'Mama Akoth (Rongo)' },
 ];
 
 /** Production (tree nursery): what one seedling uses ([material, quantity]), by kit product name. */

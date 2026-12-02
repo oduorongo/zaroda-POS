@@ -1,11 +1,25 @@
 import { BadRequestException } from '@nestjs/common';
 import { signInUrl, trainingEmail, TRAINING_EMAIL_DOMAIN } from './training-accounts.service';
-import { PRODUCTION_RECIPES, TRAINING_KITS, TRAINING_TYPES, UNIFORM_RECIPES, UNIFORM_SETS } from './training-kits';
+import { PRODUCTION_RECIPES, SERVICE_JOBS, TRAINING_KITS, TRAINING_TYPES, UNIFORM_RECIPES, UNIFORM_SETS } from './training-kits';
 import { TrainingTypePipe } from './training-type.pipe';
 
 describe('training accounts', () => {
   it('covers each offered business type once (pharmacy hidden)', () => {
-    expect(TRAINING_TYPES).toEqual(['RETAIL', 'RESTAURANT', 'SALON', 'HOTEL', 'SCHOOL_SUPPLIER', 'UNIFORM_MAKER', 'MANUFACTURING', 'RENTAL', 'CONSTRUCTION', 'FARM']);
+    expect(TRAINING_TYPES).toEqual(['RETAIL', 'RESTAURANT', 'SALON', 'HOTEL', 'SCHOOL_SUPPLIER', 'UNIFORM_MAKER', 'MANUFACTURING', 'SERVICE', 'RENTAL', 'CONSTRUCTION', 'FARM']);
+  });
+
+  it('the service kit: fittings are services with no stock, and each job names parts it has (enough of them) and a service', () => {
+    const kit = TRAINING_KITS.find((k) => k.industryType === 'SERVICE')!;
+    const byName = new Map(kit.products.map((x) => [x.name, x]));
+    for (const x of kit.products.filter((k) => k.service)) expect(x.stock).toBe(0);
+    for (const job of SERVICE_JOBS) {
+      expect(byName.get(job.fit)?.service).toBe(true);
+      expect(kit.customers).toContain(job.customer);
+      for (const [part, qty] of job.lines) {
+        expect(byName.get(part)?.service).toBeFalsy();
+        expect(byName.get(part)!.stock).toBeGreaterThanOrEqual(qty);
+      }
+    }
   });
 
   it('the nursery kit names only products it has, and has enough materials for the batch it finished', () => {
