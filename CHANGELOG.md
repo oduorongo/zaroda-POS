@@ -1,5 +1,9 @@
 # Changelog
 
+## Team app stops offering to install itself once installed (2026-12-02)
+
+- The Team app treated itself as "not installed" whenever it opened without ?app=team (phone reopening it where it was left, a link opening into it, or apps installed before 1 Dec with the old start address), so the Install bar, ribbon link and card came back. Now any app window counts as the Team app unless it is the ZARODA BIZZ app's window (marked when BIZZ opens on /apps), and once the Team app is installed or opened on a device every Team install offer stays hidden there, in Chrome too. iPhone Safari cannot see home-screen apps, so it still shows the offer until "Not now". No DB step.
+
 ## Team: businesses sign up on the owner's own device (2026-12-02)
 
 - Team app: the Shops page, the sign-up form, the team home page's terms and the landing page now say that signing up a business is done only on the owner's own phone or computer, never on a team member's device (owner chooses their own password; sign out of the Team app there afterwards). Wording only, nothing is blocked. No DB step.
