@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { PoweredByFooter, WebAnalytics } from "@zaroda/ui";
+import { WebAnalytics } from "@zaroda/ui";
+import { AppFooter } from "../components/app-footer";
 import StaffAlerts from "../components/staff-alerts";
 import RouteGuard from "../components/route-guard";
 import InstallPrompt from "../components/install-prompt";
@@ -20,7 +21,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <RouteGuard>{children}</RouteGuard>
         <StaffAlerts />
         <InstallPrompt />
-        <PoweredByFooter />
+        <AppFooter />
         <WebAnalytics tokens={process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN} />
       </body>
     </html>
