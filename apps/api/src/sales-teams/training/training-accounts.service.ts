@@ -8,7 +8,7 @@ import { ConSetupService } from '../../construction/common/con-setup.service';
 import { FREE_PLAN_UNTIL, needsDeviceSubscription } from '../../platform-admin/subscriptions.util';
 import { FarmSetupService } from '../../farm/farm-setup.service';
 import { seedFarmLayout, seedFarmSample } from '../../farm/farm-sample-data';
-import { CONSTRUCTION_KIT, Kit, kitLabel, FARM_KIT, otherKit, PRODUCTION_RECIPES, RENTAL_KIT, TRAINING_KITS, TRAINING_TYPES, UNIFORM_RECIPES, UNIFORM_SETS } from './training-kits';
+import { CONSTRUCTION_KIT, Kit, kitLabel, FARM_KIT, otherKit, PRODUCTION_RECIPES, RENTAL_KIT, SERVICE_JOBS, TRAINING_KITS, TRAINING_TYPES, UNIFORM_RECIPES, UNIFORM_SETS } from './training-kits';
 
 type Tx = Prisma.TransactionClient;
 const DAY = 86_400_000;
@@ -165,6 +165,7 @@ export class TrainingAccountsService {
       const items = kit ? await this.seedShop(tx, organizationId, branch.id, terminal.id, owner.id, kit) : new Map<string, string>();
       if (industryType === 'UNIFORM_MAKER') await this.seedUniforms(tx, organizationId, branch.id, items);
       if (industryType === 'MANUFACTURING') await this.seedProduction(tx, organizationId, branch.id, owner.id, items);
+      if (industryType === 'SERVICE') await this.seedServiceJobs(tx, organizationId, branch.id, terminal.id, owner.id, items);
       if (industryType === 'RESTAURANT') await this.seedRestaurant(tx, organizationId, branch.id);
       if (industryType === 'HOTEL') await this.seedHotel(tx, organizationId, branch.id);
       if (industryType === 'SALON') await tx.salonResource.createMany({ data: ['Chair 1 - Esther', 'Chair 2 - Wanjiku', 'Nail station'].map((name) => ({ organizationId, branchId: branch.id, name })) });
@@ -182,7 +183,7 @@ export class TrainingAccountsService {
     await tx.category.createMany({ data: categories.map((name) => ({ id: catIds.get(name)!, organizationId, name })) });
 
     const items = kit.products.map((x, i) => ({ ...x, productId: randomUUID(), variantId: randomUUID(), sku: `TRN-${String(i + 1).padStart(3, '0')}`, sold: 0 }));
-    await tx.product.createMany({ data: items.map((x) => ({ id: x.productId, organizationId, categoryId: catIds.get(x.category), name: x.name, baseUnit: x.unit ?? 'each' })) });
+    await tx.product.createMany({ data: items.map((x) => ({ id: x.productId, organizationId, categoryId: catIds.get(x.category), name: x.name, baseUnit: x.unit ?? 'each', isService: !!x.service })) });
     await tx.productVariant.createMany({
       data: items.map((x) => ({
         id: x.variantId,
@@ -220,8 +221,8 @@ export class TrainingAccountsService {
           const qty = it.price >= 2000 ? 1 : between(1, 3);
           it.sold += qty;
           total += qty * it.price;
-          lines.push({ saleId, variantId: it.variantId, quantity: qty, unitPrice: it.price });
-          moves.push({ branchId, variantId: it.variantId, type: 'SALE', quantityDelta: -qty, referenceId: saleId, unitCost: it.cost || null, createdAt: at });
+          lines.push({ saleId, variantId: it.variantId, quantity: qty, unitPrice: it.price, isService: !!it.service });
+          if (!it.service) moves.push({ branchId, variantId: it.variantId, type: 'SALE', quantityDelta: -qty, referenceId: saleId, unitCost: it.cost || null, createdAt: at });
         }
         sales.push({ id: saleId, organizationId, branchId, terminalId, cashierSessionId: sessionId, cashierOrgUserId: ownerId, customerId: randomInt(3) === 0 ? pick(customerIds) : null, clientId: `training-${saleId}`, status: 'COMPLETED', total, createdAt: at });
         payments.push({ saleId, method: randomInt(5) < 3 ? PaymentMethod.MPESA : PaymentMethod.CASH, amount: total, createdAt: at });
@@ -229,7 +230,7 @@ export class TrainingAccountsService {
     }
 
     const opening = startOfDay(-SALE_DAYS - 1);
-    const stocked = items.filter((it) => it.stock + it.sold > 0);
+    const stocked = items.filter((it) => !it.service && it.stock + it.sold > 0);
     moves.unshift(...stocked.map((it) => ({ branchId, variantId: it.variantId, type: 'RECEIPT' as const, quantityDelta: it.stock + it.sold, unitCost: it.cost || null, createdAt: opening })));
     await tx.inventoryItem.createMany({ data: stocked.map((it) => ({ branchId, variantId: it.variantId, quantity: it.stock, lowStockThreshold: Math.max(2, Math.round(it.stock / 8)) })) });
     await tx.cashierSession.createMany({ data: sessions });
@@ -357,6 +358,48 @@ export class TrainingAccountsService {
       }
       await tx.inventoryItem.update({ where: { branchId_variantId: { branchId, variantId: id(o.seedling) } }, data: { quantity: { increment: o.actual } } });
       await tx.inventoryTransaction.create({ data: { branchId, variantId: id(o.seedling), type: 'PRODUCTION', quantityDelta: o.actual, referenceId: order.id, createdAt: at } });
+    }
+  }
+
+  /**
+   * Home repairs: parts sold with the fitting marked Fit later, as the till does it. Two jobs done (the fee is service income),
+   * two still to do (the fee waits on the Installations screen). Parts leave stock on the day they are sold.
+   */
+  private async seedServiceJobs(tx: Tx, organizationId: string, branchId: string, terminalId: string, ownerId: string, ids: Map<string, string>) {
+    const kit = TRAINING_KITS.find((k) => k.industryType === 'SERVICE')!;
+    const item = (name: string) => {
+      const x = kit.products.find((k) => k.name === name);
+      const variantId = ids.get(name);
+      if (!x || !variantId) throw new Error(`Service kit is missing ${name}`);
+      return { ...x, variantId };
+    };
+    for (const job of SERVICE_JOBS) {
+      const day = startOfDay(-job.soldDaysAgo);
+      const at = new Date(day.getTime() + 10 * 3600_000);
+      const session = await tx.cashierSession.findFirst({ where: { terminalId, pinStartedAt: { gte: day, lt: new Date(day.getTime() + DAY) } }, select: { id: true } });
+      if (!session) throw new Error(`No till session ${job.soldDaysAgo} days ago`);
+      const customer = await tx.customer.findFirst({ where: { organizationId, name: job.customer }, select: { id: true } });
+      const parts = job.lines.map(([name, qty]) => ({ ...item(name), qty }));
+      const fit = item(job.fit);
+      const total = parts.reduce((t, x) => t + x.qty * x.price, 0) + fit.price;
+      const sale = await tx.sale.create({
+        data: { organizationId, branchId, terminalId, cashierSessionId: session.id, cashierOrgUserId: ownerId, customerId: customer?.id ?? null, clientId: `training-${randomUUID()}`, status: 'COMPLETED', total, createdAt: at },
+      });
+      await tx.saleLineItem.createMany({
+        data: [
+          ...parts.map((x) => ({ saleId: sale.id, variantId: x.variantId, quantity: x.qty, unitPrice: x.price })),
+          { saleId: sale.id, variantId: fit.variantId, quantity: 1, unitPrice: fit.price, isService: true, fitLater: true },
+        ],
+      });
+      await tx.salePayment.create({ data: { saleId: sale.id, method: PaymentMethod.MPESA, amount: total, createdAt: at } });
+      for (const x of parts) {
+        await tx.inventoryItem.update({ where: { branchId_variantId: { branchId, variantId: x.variantId } }, data: { quantity: { decrement: x.qty } } });
+        await tx.inventoryTransaction.create({ data: { branchId, variantId: x.variantId, type: 'SALE', quantityDelta: -x.qty, referenceId: sale.id, unitCost: x.cost, createdAt: at } });
+      }
+      const doneAt = job.doneDaysAgo === null ? null : new Date(startOfDay(-job.doneDaysAgo).getTime() + 15 * 3600_000);
+      await tx.installation.create({
+        data: { organizationId, branchId, saleId: sale.id, status: doneAt ? 'DONE' : 'PENDING', doneAt, doneById: doneAt ? ownerId : null, note: doneAt ? 'Done, customer happy' : null, createdAt: at },
+      });
     }
   }
 
