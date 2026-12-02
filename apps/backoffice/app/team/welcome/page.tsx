@@ -20,6 +20,17 @@ const APPS: [string, string][] = [
   ["Riders", "Delivery riders for shops selling online."],
 ];
 
+const JOIN_MESSAGE = `Hello Zaroda, I would like to join the ZARODA sales team.
+
+Full name:
+Phone number:
+Email address:
+ID number:
+County and town:
+Joining as (team leader / team member):
+Team leader's name (if joining a team):
+Sales experience:`;
+
 const STEPS: [string, string][] = [
   ["Practise", "Every team has training businesses of each type with sample data, so you can demo with confidence."],
   ["Sign up", "Register a business from your phone, agree its monthly price with the owner and start its free trial."],
@@ -37,7 +48,7 @@ export default function TeamWelcomePage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header style={{ background: NAVY }}>
+      <header className="sticky top-0 z-40 shadow-md" style={{ background: NAVY }}>
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
           <span className="flex items-center gap-2 text-lg font-bold text-white">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -116,14 +127,16 @@ export default function TeamWelcomePage() {
         <TeamInstall />
       </section>
 
-      <section id="join" className="mx-auto max-w-5xl px-4 pb-14">
+      <section id="join" className="mx-auto max-w-5xl scroll-mt-20 px-4 pb-14">
         <div className="rounded-xl p-6 text-white" style={{ background: NAVY }}>
           <h2 className="text-xl font-bold">Want to join a team?</h2>
           <p className="mt-2 text-sm text-white/80">
             There is no sign-up here. Team leaders are added by Zaroda, and members by their leader, who sends you your sign-in link and a temporary password.
           </p>
-          <a href="https://wa.me/254781230805" className="mt-4 inline-block rounded-lg px-5 py-3 font-semibold text-white" style={{ background: ORANGE }}>
-            WhatsApp Zaroda
+          <p className="mt-4 text-sm font-semibold">Send us these details:</p>
+          <pre className="mt-2 whitespace-pre-wrap rounded-lg bg-white/10 p-4 font-sans text-sm text-white/90">{JOIN_MESSAGE}</pre>
+          <a href={`https://wa.me/254781230805?text=${encodeURIComponent(JOIN_MESSAGE)}`} className="mt-4 inline-block rounded-lg px-5 py-3 font-semibold text-white" style={{ background: ORANGE }}>
+            Send on WhatsApp
           </a>
         </div>
       </section>

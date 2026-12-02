@@ -1,5 +1,11 @@
 # Changelog
 
+## Team landing page: fixed ribbon, join request message (2026-12-02)
+
+- The landing page's top ribbon stays put while scrolling.
+- "Want to join a team?" shows the details to send (name, phone, email, ID number, county and town, leader or member, leader's name, sales experience) and "Send on WhatsApp" opens WhatsApp with that message already typed.
+- No DB step.
+
 ## Team app landing page (2026-12-02)
 
 - New /team/welcome: the ZARODA Team app's front page before sign-in - how it works (practise, sign up, earn, track), the apps a team sells, how earnings work (team rates stay behind sign-in), Install, and "Want to join a team?" with WhatsApp. Anyone already signed in goes straight to their team home.
