@@ -96,11 +96,11 @@ export default function AppsPage() {
         backgroundColor: BRAND.navy,
       }}
     >
-      <header className="sticky top-0 z-30 border-b-[3px] text-white shadow-md" style={{ background: BRAND.navy, borderColor: BRAND.gold }}>
+      <header className="sticky top-0 z-30 border-b-[3px] text-white shadow-md" style={{ background: BRAND.navy, borderColor: BRAND.orange }}>
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/zaroda-logo-white.png" alt="Zaroda" className="h-10 w-auto" />
-          <p className="min-w-0 flex-1 text-center text-xs font-semibold leading-tight sm:text-lg" style={{ color: BRAND.gold }}>
+          <p className="min-w-0 flex-1 text-center text-xs font-semibold leading-tight sm:text-lg" style={{ color: BRAND.orange }}>
             Empowering businesses with technology<span className="hidden font-normal text-white/80 sm:inline"> · Your whole business in one app</span>
           </p>
           <div className="flex items-center gap-2">
@@ -121,9 +121,9 @@ export default function AppsPage() {
         </a>
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           {APPS.map((a) => (
-            <a key={a.name} href={a.href} className="block rounded-xl border border-border bg-surface p-5 text-foreground no-underline shadow-lg hover:border-[#d4af37]">
+            <a key={a.name} href={a.href} className="block rounded-xl border border-border bg-surface p-5 text-foreground no-underline shadow-lg hover:border-[#f5820a]">
               <p className="text-lg font-extrabold">
-                ZARODA <span style={{ color: BRAND.gold }}>{a.name}</span>
+                ZARODA <span style={{ color: BRAND.orange }}>{a.name}</span>
               </p>
               <p className="mt-1 text-sm text-secondary-500">{a.what}</p>
               <p className="mt-3 text-sm font-semibold" style={{ color: BRAND.orange }}>Open {a.name} →</p>
@@ -134,10 +134,10 @@ export default function AppsPage() {
         <p className="mt-1 text-sm text-white/80">No business needed: shop on the ZARODA Marketplace, or deliver its orders as a rider.</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           {PUBLIC_APPS.map((a) => (
-            <a key={a.name} href={a.href} className="block rounded-xl border border-border bg-surface p-5 text-foreground no-underline shadow-lg hover:border-[#d4af37]">
+            <a key={a.name} href={a.href} className="block rounded-xl border border-border bg-surface p-5 text-foreground no-underline shadow-lg hover:border-[#f5820a]">
               <p className="text-xs font-semibold uppercase tracking-wide text-secondary-500">{a.for}</p>
               <p className="mt-1 text-lg font-extrabold">
-                ZARODA <span style={{ color: BRAND.gold }}>{a.name}</span>
+                ZARODA <span style={{ color: BRAND.orange }}>{a.name}</span>
               </p>
               <p className="mt-1 text-sm text-secondary-500">{a.what}</p>
               <p className="mt-3 text-sm font-semibold" style={{ color: BRAND.orange }}>{a.open} →</p>
