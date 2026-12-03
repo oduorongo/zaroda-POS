@@ -33,7 +33,7 @@ export default function TeamGuidePage() {
         <div className="mx-auto max-w-3xl">
           <p className="text-sm font-semibold uppercase tracking-widest text-[#d4af37]">ZARODA Team</p>
           <h1 className="mt-1 text-3xl font-bold text-white sm:text-4xl">New member guide</h1>
-          <p className="mt-2 max-w-xl text-white/85">What Zaroda is, your role, the problems we solve, how each type of business works, how your work flows, and eTIMS explained simply.</p>
+          <p className="mt-2 max-w-xl text-white/85">What Zaroda is and why it is more than a till, your role, the problems we solve, how each type of business works, how your work flows, and eTIMS explained simply.</p>
           <article className="mt-6 rounded-2xl border border-border bg-surface p-5 shadow-xl sm:p-10">
             {failed && <p className="text-sm text-red-700">The guide could not be loaded. Refresh to try again.</p>}
             {!source && !failed && <p className="text-sm text-secondary-500">Loading...</p>}
