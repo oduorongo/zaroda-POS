@@ -5,8 +5,8 @@ import { Card, CardContent, Badge } from "@zaroda/ui";
 import { FeatureIllustration, type IllustrationKey } from "../../components/feature-illustrations";
 
 export const metadata: Metadata = {
-  title: "Industries — Zaroda POS",
-  description: "Dedicated POS setups for retail, restaurants, and salons in Kenya — each with the screens and workflow their trade needs.",
+  title: "Industries — Zaroda Shop POS & ERP",
+  description: "One POS and ERP for Kenyan businesses — retail, restaurants and salons each get the screens and workflow their trade needs, on top of stock, buying, staff and the books.",
   alternates: { canonical: "https://zarodashop.com/industries" },
 };
 
@@ -43,10 +43,10 @@ export default function IndustriesPage() {
   return (
     <main>
       <section className="mx-auto max-w-3xl px-6 py-16 text-center">
-        <h1 className="text-4xl font-bold tracking-tight text-foreground">One POS, built for your trade</h1>
+        <h1 className="text-4xl font-bold tracking-tight text-foreground">One business system, built for your trade</h1>
         <p className="mx-auto mt-4 max-w-2xl text-lg text-secondary-500">
-          Zaroda POS adapts its checkout and reporting to the kind of business you run — not a generic till
-          forced onto every counter.
+          Zaroda Shop is a POS and ERP that adapts its screens and workflow to the kind of business you run — with
+          the same stock, buying, staff and books underneath, not a generic till forced onto every counter.
         </p>
       </section>
 

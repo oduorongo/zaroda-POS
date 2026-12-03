@@ -47,7 +47,7 @@ function forBusiness(md: string, type: string | null): string {
   return out.join("\n");
 }
 
-/** The Zaroda POS user guide (public/guides/pos.md), open to everyone, with the section for the reader's kind of business. */
+/** The Zaroda Shop user guide (public/guides/pos.md), open to everyone, with the section for the reader's kind of business. */
 export default function PosGuide() {
   const [source, setSource] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -72,13 +72,13 @@ export default function PosGuide() {
   const sections = source ? (source.match(/^## .+$/gm) ?? []).map((m) => m.slice(3).trim()) : [];
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <TopRibbon appName="Zaroda POS" homeHref={signedIn ? "/dashboard" : "/login"} LinkComponent={Link}>
+      <TopRibbon appName="Zaroda Shop" homeHref={signedIn ? "/dashboard" : "/login"} LinkComponent={Link}>
         <RibbonLink href={signedIn ? "/dashboard" : "/login"} LinkComponent={Link}>{signedIn ? "Back office" : "Sign in"}</RibbonLink>
         <ThemeToggle />
       </TopRibbon>
       <div className="px-3 py-8 sm:px-6 sm:py-12" style={{ background: "linear-gradient(180deg, #0f1f45 0, #0f1f45 220px, transparent 220px)" }}>
         <div className="mx-auto max-w-3xl">
-          <p className="text-sm font-semibold uppercase tracking-widest text-[#d4af37]">Zaroda POS</p>
+          <p className="text-sm font-semibold uppercase tracking-widest text-[#d4af37]">Zaroda Shop: POS &amp; ERP</p>
           <h1 className="mt-1 text-3xl font-bold text-white sm:text-4xl">User guide{business ? `: ${BUSINESS_GUIDES[business]}` : ""}</h1>
           <p className="mt-2 max-w-xl text-white/85">
             {business ? `How Zaroda works for a ${BUSINESS_GUIDES[business].toLowerCase()}, then ` : ""}setting up, the till, stock, suppliers, staff, reports, the books, KRA eTIMS and the online shop.

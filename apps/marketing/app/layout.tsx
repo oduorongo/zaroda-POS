@@ -4,9 +4,9 @@ import "./globals.css";
 import Nav from "../components/nav";
 import Footer from "../components/footer";
 
-const TITLE = "Zaroda Shop — POS for Kenyan Retail";
+const TITLE = "Zaroda Shop — POS & ERP for Kenyan Businesses";
 const DESCRIPTION =
-  "Zaroda Shop is rent-to-run POS for supermarkets, minimarts, agrovets, and more — M-Pesa built in, works offline.";
+  "Zaroda Shop is a POS and ERP for Kenyan businesses: the till, stock, buying, staff and payroll, the books, M-Pesa and KRA eTIMS in one system that works offline.";
 
 const ORGANIZATION_JSON_LD = {
   "@context": "https://schema.org",
@@ -21,13 +21,13 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   metadataBase: new URL("https://zarodashop.com"),
-  keywords: ["M-Pesa POS", "Kenya point of sale", "retail software Kenya", "eTIMS POS", "offline POS", "supermarket POS Kenya"],
+  keywords: ["ERP Kenya", "POS and ERP Kenya", "business management system Kenya", "SME ERP", "M-Pesa POS", "Kenya point of sale", "retail software Kenya", "eTIMS POS", "offline POS", "supermarket POS Kenya"],
   robots: { index: true, follow: true },
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
     url: "https://zarodashop.com",
-    siteName: "Zaroda POS",
+    siteName: "Zaroda Shop",
     type: "website",
     locale: "en_KE",
   },

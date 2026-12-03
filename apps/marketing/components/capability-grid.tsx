@@ -12,6 +12,9 @@ import {
   Receipt,
   MessageSquareText,
   Wallet,
+  Truck,
+  Users,
+  BookOpen,
 } from "lucide-react";
 import { Card, CardContent } from "@zaroda/ui";
 import { FeatureIllustration, type IllustrationKey } from "./feature-illustrations";
@@ -54,6 +57,33 @@ const CAPABILITIES: Capability[] = [
     illustration: "inventory",
     title: "Inventory & Stock-Takes",
     description: "Batches, branch transfers, and low-stock alerts before you run out.",
+    href: "/features",
+  },
+  {
+    icon: Truck,
+    color: "bg-secondary-700",
+    tone: "secondary",
+    illustration: "inventory",
+    title: "Buying & Suppliers",
+    description: "Purchase orders, goods received, supplier bills and what you owe each supplier.",
+    href: "/features",
+  },
+  {
+    icon: Users,
+    color: "bg-accent-500",
+    tone: "accent",
+    illustration: "staff",
+    title: "Staff & Payroll",
+    description: "Rosters and pay runs with PAYE, NSSF, SHIF and the Housing Levy worked out.",
+    href: "/features",
+  },
+  {
+    icon: BookOpen,
+    color: "bg-primary-600",
+    tone: "primary",
+    illustration: "reporting",
+    title: "Accounts That Keep Themselves",
+    description: "Profit and loss, balance sheet, cash flow and the VAT return, posted from every sale and expense.",
     href: "/features",
   },
   {
@@ -106,8 +136,8 @@ const CAPABILITIES: Capability[] = [
     color: "bg-primary-600",
     tone: "primary",
     illustration: "etims",
-    title: "eTIMS / KRA Ready",
-    description: "VAT breakdown and tax-class management, ready for eTIMS submission.",
+    title: "KRA eTIMS",
+    description: "Every sale sent to KRA eTIMS, and suppliers' eTIMS invoices matched so you can claim VAT.",
     href: "/features",
   },
   {
@@ -135,9 +165,9 @@ export default function CapabilityGrid() {
     <section className="py-16">
       <div className="mx-auto max-w-6xl px-6">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-2xl font-bold text-foreground sm:text-3xl">Everything your business needs</h2>
+          <h2 className="text-2xl font-bold text-foreground sm:text-3xl">More than a till: a full business system (ERP)</h2>
           <p className="mt-2 text-secondary-500">
-            One system for the till, the stockroom, and the back office — built around how Kenyan shops actually run.
+            POS and ERP in one: the till, the stockroom, buying, staff, money and the books talk to each other, so one sale updates everything — built around how Kenyan businesses actually run.
           </p>
         </div>
 

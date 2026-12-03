@@ -16,7 +16,7 @@ const BACKOFFICE_LOGIN_URL = `${BACKOFFICE_URL}/login`;
 // The same navy top ribbon as the back office, platform admin and shop; the menu wraps on a phone.
 export default function Nav() {
   return (
-    <TopRibbon appName="Zaroda POS" homeHref="/" LinkComponent={Link}>
+    <TopRibbon appName="Zaroda Shop" homeHref="/" LinkComponent={Link}>
       {LINKS.map((link) => (
         <RibbonLink key={link.href} href={link.href} LinkComponent={Link}>
           {link.label}

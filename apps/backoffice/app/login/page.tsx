@@ -117,7 +117,7 @@ export default function LoginPage() {
           </p>
         </div>
         <p className="relative text-xs text-secondary-400">
-          © {new Date().getFullYear()} Zaroda POS · Powered by Zaroda Solutions. Innovative. Reliable. Forward.
+          © {new Date().getFullYear()} Zaroda Shop: POS &amp; ERP · Powered by Zaroda Solutions. Innovative. Reliable. Forward.
         </p>
       </div>
 

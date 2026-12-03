@@ -8,8 +8,8 @@ import OnlineShopSection from "../components/online-shop-section";
 import { ShopSceneIllustration } from "../components/feature-illustrations";
 
 export const metadata: Metadata = {
-  title: "Zaroda POS — POS for Kenyan Retail",
-  description: "Rent-to-run POS for Kenyan shops — M-Pesa at the till, offline sales, eTIMS-ready tax, and an online shop with rider delivery.",
+  title: "Zaroda Shop — POS & ERP for Kenyan Businesses",
+  description: "More than a till: Zaroda Shop is a POS and ERP that runs your whole business — sales, stock, buying, staff and payroll, the books, M-Pesa and KRA eTIMS, plus an online shop with rider delivery.",
   alternates: { canonical: "https://zarodashop.com" },
 };
 
@@ -24,7 +24,7 @@ const INTEGRATIONS = [
   },
   {
     name: "eTIMS / KRA",
-    description: "VAT and tax-class data captured on every sale, structured for eTIMS submission as your KRA integration goes live.",
+    description: "Every sale sent to KRA eTIMS from the till, and suppliers' eTIMS invoices matched to your bills so you can claim the VAT.",
   },
 ];
 
@@ -53,11 +53,12 @@ export default function LandingPage() {
         {/* eslint-disable-next-line @next/next/no-img-element -- fixed brand asset */}
         <img src="/zaroda-logo-navy-gold.png" alt="Zaroda Solutions" width={160} height={132} className="mx-auto mb-6 h-32 w-auto" />
         <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-          Zaroda Shop — the POS your shop rents, not builds
+          Zaroda Shop — the POS & ERP that runs your whole business
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-lg text-secondary-500">
-          M-Pesa, KES, and Kenyan retail from the ground up. No hardware to buy, no server to run —
-          just a monthly fee and a tablet. And when you are ready, sell online with delivery by riders.
+          More than a till: one system for selling, stock, buying, staff and payroll, and books that keep
+          themselves, with M-Pesa and KRA eTIMS built in. No hardware to buy, no server to run — just a monthly
+          fee and a phone or tablet. And when you are ready, sell online with delivery by riders.
         </p>
         <div className="mt-8 flex items-center justify-center gap-4">
           <Link href="/signup" className="rounded-md bg-primary-600 px-6 py-3 font-semibold text-white hover:bg-primary-700">
@@ -101,7 +102,7 @@ export default function LandingPage() {
           <div className="mx-auto max-w-2xl text-center">
             <Badge variant="primary">Integrations</Badge>
             <h2 className="mt-3 text-2xl font-bold text-foreground">Connected to what Kenyan shops actually use</h2>
-            <p className="mt-2 text-secondary-500">No middleman apps to set up — these run on the same account as your till.</p>
+            <p className="mt-2 text-secondary-500">No middleman apps to set up — these run on the same account as your till and your books.</p>
           </div>
           <div className="mt-10 grid gap-6 sm:grid-cols-3">
             {INTEGRATIONS.map((i) => (

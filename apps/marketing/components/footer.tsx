@@ -33,11 +33,11 @@ export default function Footer() {
       <div className="mx-auto grid max-w-6xl gap-10 px-6 sm:grid-cols-4">
         <div className="sm:col-span-1">
           <div className="font-bold text-foreground">
-            Zaroda <span className="text-primary-600">POS</span>
+            Zaroda Shop <span className="text-primary-600">POS &amp; ERP</span>
           </div>
           <p className="mt-3 max-w-xs text-secondary-500">
-            Built for Kenyan retail — M-Pesa, offline sales, and eTIMS-ready tax, running on whatever
-            tablet or phone your shop already has.
+            More than a till: a business system (ERP) for Kenyan businesses — sales, stock, buying, staff, the
+            books, M-Pesa and KRA eTIMS, running on whatever tablet or phone you already have.
           </p>
         </div>
 
@@ -82,7 +82,7 @@ export default function Footer() {
       </div>
 
       <div className="mx-auto mt-10 max-w-6xl border-t border-border px-6 pt-6 text-xs text-secondary-400">
-        <p>© {year} Zaroda POS. All rights reserved.</p>
+        <p>© {year} Zaroda Solutions. All rights reserved.</p>
       </div>
     </footer>
     <BottomRibbon />

@@ -6,8 +6,8 @@ import OnlineShopSection from "../../components/online-shop-section";
 import { FeatureIllustration, type IllustrationKey } from "../../components/feature-illustrations";
 
 export const metadata: Metadata = {
-  title: "Features — Zaroda POS",
-  description: "Offline-first checkout, M-Pesa STK push, multi-branch reporting, staff accountability, plus an online shop with rider delivery — everything a Kenyan shop needs.",
+  title: "Features — Zaroda Shop POS & ERP",
+  description: "POS and ERP in one: offline-first checkout, M-Pesa, stock, buying, staff and payroll, accounts that keep themselves, KRA eTIMS and an online shop with rider delivery.",
   alternates: { canonical: "https://zarodashop.com/features" },
 };
 
@@ -50,6 +50,27 @@ const CAPABILITIES: { title: string; description: string; illustration: Illustra
     tone: "error",
   },
   {
+    title: "Buying & suppliers",
+    description:
+      "Raise purchase orders, receive what actually arrived, and record the supplier bill in the same step. See what you owe each supplier and how late it is, and pay or take a credit note — your stock and costs stay right.",
+    illustration: "inventory",
+    tone: "secondary",
+  },
+  {
+    title: "Staff & payroll",
+    description:
+      "Plan rosters and run payroll with PAYE, NSSF, SHIF and the Housing Levy worked out for you, then see what is owed to KRA and record each payment.",
+    illustration: "staff",
+    tone: "accent",
+  },
+  {
+    title: "Accounts that keep themselves",
+    description:
+      "A full set of double-entry books posted from every sale, expense, supplier bill, stock count and pay run: profit and loss, balance sheet, trial balance, cash flow, aged debtors and creditors, and the monthly VAT return for iTax. Your accountant gets ready books.",
+    illustration: "reporting",
+    tone: "primary",
+  },
+  {
     title: "Reporting",
     description:
       "Daily sales, VAT breakdowns, and staff activity in one place — the numbers you need for KRA compliance and for knowing how the shop is actually doing, without exporting spreadsheets by hand.",
@@ -64,8 +85,8 @@ export default function FeaturesPage() {
       <section className="mx-auto max-w-3xl px-6 py-16 text-center">
         <h1 className="text-4xl font-bold tracking-tight text-foreground">Built for how Kenyan shops actually run</h1>
         <p className="mx-auto mt-4 max-w-2xl text-lg text-secondary-500">
-          A single POS that keeps working when the internet doesn&apos;t, takes M-Pesa at the till, and gives you
-          one dashboard across every branch.
+          More than a POS: one business system (ERP) that keeps selling when the internet doesn&apos;t, takes M-Pesa
+          at the till, runs your stock, buying, staff and books, and gives you one dashboard across every branch.
         </p>
       </section>
 

@@ -38,7 +38,7 @@ export default function ChooseApp() {
   return (
     <section id="apps" className="mx-auto max-w-6xl px-6 py-12">
       <h2 className="text-center text-2xl font-bold text-foreground">Choose your app</h2>
-      <p className="mx-auto mt-2 max-w-xl text-center text-secondary-500">One Zaroda POS, a door for everyone who uses it. Pick the one that matches you.</p>
+      <p className="mx-auto mt-2 max-w-xl text-center text-secondary-500">One Zaroda, a door for everyone who uses it. Pick the one that matches you.</p>
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {APPS.map((app) => (
           <a
