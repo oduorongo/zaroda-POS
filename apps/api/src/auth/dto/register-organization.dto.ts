@@ -79,4 +79,10 @@ export class RegisterOrganizationDto {
   @IsIn(['MONTHLY', 'ANNUAL', 'INSTALMENTS'])
   @IsOptional()
   billingChoice?: 'MONTHLY' | 'ANNUAL' | 'INSTALMENTS';
+
+  /** The ZARODA team member who brought the business in: their id (from their sign-up link), phone or email. */
+  @IsString()
+  @IsOptional()
+  @MaxLength(120)
+  salesRef?: string;
 }

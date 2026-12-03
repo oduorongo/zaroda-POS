@@ -18,7 +18,7 @@ import { JwtPayload } from './jwt.strategy';
 import { PinLockoutService } from './pin-lockout.service';
 import { FREE_PLAN_UNTIL, needsDeviceSubscription, ONLINE_ONLY_TIER, ONLINE_ONLY_TYPES, choiceProblem } from '../platform-admin/subscriptions.util';
 import { SeasonalBillingService } from '../seasonal-billing/seasonal-billing.service';
-import { selfSignupAgent } from '../sales-teams/self-signups';
+import { signupAgent } from '../sales-teams/self-signups';
 
 const SALT_ROUNDS = 10;
 
@@ -205,6 +205,8 @@ export class AuthService {
       throw new BadRequestException('The free online shop is for retail shops. Choose General retail, or untick the online-shop-only option to start a free trial.');
     }
     const organizationId = randomUUID();
+    // Credited to the team member whose link or phone/email came with the sign-up, else the self sign-up member (platform admin can move it later).
+    const signer = await signupAgent(this.prisma, dto.salesRef);
 
     let result: {
       orgUser: {
@@ -221,8 +223,6 @@ export class AuthService {
         async (tx) => {
           await tx.$executeRaw`SELECT set_config('app.current_tenant', ${organizationId}, true)`;
 
-          // Signed up on its own: credited to the team member chosen for self sign-ups (platform admin can move it later).
-          const signer = await selfSignupAgent(tx);
           await tx.organization.create({
             data: {
               id: organizationId,

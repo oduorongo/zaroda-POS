@@ -1,5 +1,26 @@
 # Changelog
 
+## Build and Shamba sign-ups credited to the team member automatically (2026-12-03)
+
+- API: POST /auth/register takes an optional `salesRef` (a team member's id from their link, or their phone or email). The business is credited to that member if they are active; otherwise, or with no `salesRef`, to the self sign-up member as before. A typed phone or email that matches no member is refused with a clear message, so credit is never lost silently; a stale link just falls back. New `signupAgent` in sales-teams/self-signups.ts (tests in self-signups.spec.ts); `phoneKey` moved there and is still exported from school-sales.ts.
+- ZARODA Build and ZARODA Shamba sign-up pages read `?agent=` from the address. Without it they show an optional "ZARODA team member's phone or email" box.
+- Team app, Shops page: each member's own ZARODA Build and ZARODA Shamba sign-up links (Share, Copy link). Contractors and farms in the list are marked ZARODA Build / ZARODA Shamba.
+- Team guide: Build and Shamba are signed up with the member's own links and credited automatically; members visit businesses on their own (Day 4 and 5 rewritten; the leader no longer goes along on first visits).
+- No DB step: uses the existing organization sales team and member fields.
+
+## Team guide: school online ordering, Build and Shamba sign-up (2026-12-03)
+
+- /team/guide part 5: school supplier now explains the school's side of online ordering (joining link and own PIN, sign in with phone and PIN, new order from the school price list with LPO, accepting quotations, following orders and confirming receipt, invoices and statement, tender adverts). Uniform maker points to the same flow for school orders of pieces and sets.
+- Build and Shamba are marked as separate apps on their own websites: recruits sign them up there on the owner's device and send their leader the business name and owner's email the same day so the business is credited to them. A table shows where each business type is signed up. Two more self-check questions. No DB step.
+
+## Team guide: each type of business, step by step (2026-12-03)
+
+- /team/guide has a new part 5 explaining, in simple English, how each business type works before recruits practise on its training account: retail shop (and pharmacy), online shop, school supplier, uniform maker, restaurant, hotel, salon, production, service business, rentals, school, construction, farm and riders. Each has what the business does, its flow step by step with what Zaroda does at each step, what to show in a demo and the pains to listen for. Later parts renumbered; Day 2 of the first week points to part 5; four more self-check questions. No DB step.
+
+## Vercel skip rule: never fails a deployment (2026-12-03)
+
+- When an app's last successful deployment was older than the history Vercel clones, `git diff` exited 128 and Vercel marked the deployment failed (marketing, platform-admin, terminal-pwa and storefront on the #248 merge). The skip rule now exits only 0 (skip) or 1 (build), building whenever it cannot tell. No DB step.
+
 ## Vercel: fewer builds per day (2026-12-03)
 
 - All five Vercel apps (backoffice, marketing, platform-admin, storefront, terminal-pwa): pushes to branches other than main no longer create a Vercel deployment at all (git.deploymentEnabled), instead of creating one that the skip rule then cancelled. Cancelled deployments still counted toward the daily limit.

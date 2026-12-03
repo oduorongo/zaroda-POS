@@ -9,7 +9,9 @@ import { Request } from 'express';
 import { Public } from '../auth/public.decorator';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { AuthenticatedAgent, CurrentAgent, PasswordChangedGuard, SalesAgentAuthGuard } from './sales-agent-auth';
-import { selfSignupAgent } from './self-signups';
+import { phoneKey, selfSignupAgent } from './self-signups';
+
+export { phoneKey };
 
 class SyncSchoolDto {
   @IsString() @MaxLength(64) id!: string;
@@ -42,11 +44,6 @@ export class SchoolSalesSyncDto {
 /** A pasted key without stray spaces, line breaks or surrounding quotes. */
 export const cleanKey = (key: string | null | undefined) => (key ?? '').trim().replace(/^["']+|["']+$/g, '').trim();
 
-/** The last 9 digits of a Kenyan phone number, however it was typed (07.., 2547.., +254 7..). */
-export const phoneKey = (phone: string | null | undefined) => {
-  const digits = (phone ?? '').replace(/\D/g, '');
-  return digits.length >= 9 ? digits.slice(-9) : null;
-};
 
 /**
  * Zaroda School runs on its own database. It reports here the schools that signed up with a team member's link
