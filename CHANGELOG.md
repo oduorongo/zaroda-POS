@@ -1,5 +1,11 @@
 # Changelog
 
+## Team guide: Zaroda is an ERP, not just a POS (2026-12-03)
+
+- /team/guide has a new part 2, "More than a till: Zaroda is an ERP": what a POS is and what an ERP is in simple words, what Zaroda does beyond the till (stock, buying, customers, staff and payroll, money, the books, tax, branches, online, industry screens), "one sale moves everything", who uses which part, how to explain it to an owner, and answers to "I already have a POS / I use Excel / my accountant does my books / too expensive for a POS". Later parts renumbered and cross-references updated; ERP added to the word list; the visit workflow's demo step now shows more than the till; two more self-check questions.
+- Part "The problems Zaroda solves": the customer row now describes lipa polepole (pay in parts) instead of a general "who owes what" list, which only school suppliers have.
+- Team landing page: the ZARODA Shop card says it is a full business system (ERP), not just a till. No DB step.
+
 ## Build and Shamba sign-ups credited to the team member automatically (2026-12-03)
 
 - API: POST /auth/register takes an optional `salesRef` (a team member's id from their link, or their phone or email). The business is credited to that member if they are active; otherwise, or with no `salesRef`, to the self sign-up member as before. A typed phone or email that matches no member is refused with a clear message, so credit is never lost silently; a stale link just falls back. New `signupAgent` in sales-teams/self-signups.ts (tests in self-signups.spec.ts); `phoneKey` moved there and is still exported from school-sales.ts.

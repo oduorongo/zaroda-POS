@@ -13,7 +13,7 @@ const GOLD = "#d4af37";
 const ORANGE = "#f5820a";
 
 const APPS: [string, string][] = [
-  ["ZARODA Shop", "Till, stock, M-Pesa, eTIMS and an online shop for retail, restaurants, pharmacies, salons and hotels."],
+  ["ZARODA Shop", "More than a till: a full business system (ERP) with stock, buying, staff and payroll, the books, M-Pesa, eTIMS and an online shop, for retail, restaurants, pharmacies, salons and hotels."],
   ["ZARODA Build", "Projects, BQs, valuations and site records for contractors."],
   ["ZARODA Shamba", "Livestock, milk, eggs, crops, feed and sales for farms."],
   ["ZARODA Rentals", "Properties, tenants, rent and M-Pesa collections for landlords and agents."],

@@ -21,7 +21,77 @@ The business pays Zaroda a small amount every month or every year. This is calle
 | **Zaroda School** | Schools | Learners, fees, marks and report cards |
 | **Riders** | Boda boda, tuk tuk and car riders | Riders deliver orders from shops that sell online |
 
-## 2. Words you will hear
+## 2. More than a till: Zaroda is an ERP
+
+This is the most important idea to understand before you meet any owner. **Many people think Zaroda is "a POS", a machine for selling. It is much more than that.** If you only show the till, the owner will compare Zaroda with a cheap receipt machine and say it is too expensive. Show them the whole business system and they will see its real value.
+
+### What is a POS?
+
+A **POS** (Point of Sale) is only the **till**: the place where a sale is made and paid for. A simple POS records the sale and prints a receipt. That is all.
+
+### What is an ERP?
+
+**ERP** means **Enterprise Resource Planning**. In simple words: **one system that runs the whole business, not just the counter.** Buying, stock, selling, staff, money, tax and the books all happen in one place and talk to each other.
+
+Big companies pay millions of shillings for ERP systems. **Zaroda gives a small Kenyan business the same power, on a phone, for a small monthly fee.**
+
+### What Zaroda does beyond the till
+
+| Part of the business | What Zaroda does |
+|---|---|
+| **Selling** | The till: cash, M-Pesa, card, receipts, returns, discounts approved by a supervisor, and the end-of-day cash count |
+| **Stock** | Counts every item as it is sold and received, stock counts, batches and expiry dates, waste, low-stock warnings, stock in each branch |
+| **Buying** | Suppliers, purchase orders, receiving goods, what the business owes each supplier and paying them |
+| **Customers** | Customer records, purchase history, loyalty points, the customer's KRA PIN on receipts, and **lipa polepole** (paying for goods in parts). For school suppliers: credit, invoices and who owes what |
+| **Staff** | Each worker with their own PIN and role, work rosters, and **payroll** with PAYE, NSSF, SHIF and Housing Levy worked out |
+| **Money** | Expenses, petty cash with vouchers, and **profit and loss** by day, week or month |
+| **The books** | A full set of accounts that **keep themselves**: balance sheet, trial balance, cash flow, the monthly **VAT return**, and what is owed to KRA |
+| **Tax** | KRA **eTIMS** on every sale, and supplier eTIMS invoices matched so VAT can be claimed |
+| **Branches** | Many shops under one owner, each with its own stock and reports, seen together |
+| **Online** | An online shop on the Zaroda marketplace, with delivery by riders |
+| **Your industry** | Extra screens for each type: kitchen and tables for a restaurant, rooms for a hotel, tailors for a uniform maker, schools for a supplier, production for a bakery (see part 6) |
+
+### One sale moves everything
+
+This is how to explain an ERP in one picture. When a cashier sells **one bag of sugar**:
+
+1. The **till** records the sale and prints the receipt.
+2. **M-Pesa** confirms the payment by itself.
+3. **Stock** goes down by one bag. If it is low, the owner is warned to order more.
+4. The sale goes to **KRA eTIMS**.
+5. **Profit** is worked out: the selling price minus what the bag cost.
+6. **The books** are updated: sales, VAT owed and cash, with no accountant typing anything.
+7. The **owner** sees it on their phone, wherever they are.
+
+With a simple POS, only step 1 happens. Everything else is done by hand in books and Excel, or not done at all.
+
+### Who uses which part
+
+- **The cashier** uses only the till, with their PIN.
+- **The manager** uses the back office: stock, suppliers, staff and reports.
+- **The owner** sees everything: profit, money, the books, and every branch.
+- **The accountant** reads the books, VAT return and statements, and does not need to type them.
+
+### How to explain it to an owner
+
+Say it simply:
+
+- "Zaroda is not just a till. It is the **office of your business** in your phone."
+- "You will not need one book for sales, another for stock, another for debts and an Excel for salaries. **It is all in one place, and it fills itself.**"
+- "Your accountant gets ready books. You pay them for advice, not for typing."
+
+### When the owner says "I already have a POS" or "I use Excel"
+
+| The owner says | You answer |
+|---|---|
+| "I already have a POS." | "Does it count your stock, pay your staff with PAYE and NSSF, keep your books and send to eTIMS? Zaroda does all of that in one system." |
+| "I use Excel and books." | "Excel only knows what someone types. Zaroda fills itself with every sale, so nothing is forgotten and nobody can change it quietly." |
+| "My accountant does my books." | "Good. Zaroda gives your accountant ready books every day, so they spend less time and you pay less for typing." |
+| "It is too expensive for a POS." | "It is not only a POS. It replaces your stock book, lipa polepole book, payroll, petty cash book and accounts. Add up what those cost you in time and losses." |
+
+**Remember in one sentence:** a POS records the sale; **Zaroda runs the whole business.**
+
+## 3. Words you will hear
 
 | Word | Meaning |
 |---|---|
@@ -30,18 +100,19 @@ The business pays Zaroda a small amount every month or every year. This is calle
 | **Till** | One phone, tablet or computer used to sell. A big shop may have 3 tills. |
 | **Stock / inventory** | The goods a shop has. Zaroda counts them as they are sold. |
 | **Back office** | The part of the app where the owner sees reports, stock, staff and settings. |
+| **ERP** | One system that runs the whole business: buying, stock, selling, staff, money, tax and the books. Zaroda is an ERP, not just a till. See part 2. |
 | **Owner** | The person who owns the business. Only they sign up and choose the password. |
 | **Free trial** | 14 days when the business uses Zaroda free before paying. |
 | **Subscription / plan** | What the business pays Zaroda. Basic, Standard and Business plans have different numbers of tills and branches. |
 | **Branch** | Another location of the same business. |
 | **M-Pesa** | Customers pay by M-Pesa and the payment shows in Zaroda by itself. |
 | **KRA** | Kenya Revenue Authority, the tax office. |
-| **eTIMS** | KRA's system for electronic receipts and invoices. See part 10. |
-| **VAT** | Value Added Tax. A tax only for businesses registered for it. **VAT is not eTIMS.** See part 10. |
+| **eTIMS** | KRA's system for electronic receipts and invoices. See part 11. |
+| **VAT** | Value Added Tax. A tax only for businesses registered for it. **VAT is not eTIMS.** See part 11. |
 | **Setup fee** | A one-off cash fee you may charge for setting a business up. It is yours. |
 | **Earnings** | The money Zaroda pays you from the businesses you brought in. |
 
-## 3. Your role as a team member
+## 4. Your role as a team member
 
 You are the face of Zaroda in your area. Business owners will trust Zaroda because they trust you.
 
@@ -68,7 +139,7 @@ Your team leader added you to the team and sent you your sign-in link and tempor
 - **Record every setup fee** in the Team app the same day and give the owner the receipt number.
 - **Be polite and patient**, even when the owner is rude. You are planting a seed.
 
-## 4. The problems Zaroda solves
+## 5. The problems Zaroda solves
 
 Business owners do not buy apps. They buy **solutions to their problems**. Learn these problems by heart. When an owner tells you one, you know how to answer.
 
@@ -79,7 +150,7 @@ Business owners do not buy apps. They buy **solutions to their problems**. Learn
 | "Goods run out and customers go to my neighbour." | Zaroda warns when stock is low so the owner orders in time. |
 | "I cannot leave my shop. If I travel, things go wrong." | The owner sees every sale on their own phone from anywhere. |
 | "M-Pesa payments are hard to match with sales." | M-Pesa payments show in Zaroda next to the sale. |
-| "Customers owe me and I forget who." | Zaroda keeps a list of who owes what and since when. |
+| "Customers pay for goods in parts and I forget who paid what." | **Lipa polepole** records every part-payment until the goods are fully paid and collected. |
 | "KRA wants eTIMS receipts and I do not know how." | Zaroda sends every sale to KRA eTIMS by itself and prints the eTIMS receipt. |
 | "Schools, hotels and companies will not buy from me without an eTIMS invoice." | With Zaroda the owner gives an eTIMS invoice on every sale, so they can sell to these big buyers. |
 | "The bank wants records before it gives me a loan." | Zaroda reports show real sales over months. |
@@ -88,7 +159,7 @@ Business owners do not buy apps. They buy **solutions to their problems**. Learn
 | (Farmer) "I do not know how much milk each cow gives or what feed costs." | ZARODA Shamba records milk, eggs, feed and costs per animal. |
 | (Contractor) "I lose money on projects and do not know where." | ZARODA Build tracks costs and payments on each project. |
 
-## 5. Each type of business, step by step
+## 6. Each type of business, step by step
 
 Every business does the same three things: **it gets goods or work ready, it sells, and it gets paid.** What changes is how. Before you practise on a training account, read the type you will practise and picture the business in your mind: who walks in, what they buy, how they pay, what the owner worries about.
 
@@ -378,7 +449,7 @@ There is a free plan for small farms.
 
 Open the training account for the type you just read and **walk through its flow from step 1 to the end**, as if you were the owner. When you can do the whole flow without looking at this guide, you are ready to show it to a real owner.
 
-## 6. Your first week, step by step
+## 7. Your first week, step by step
 
 ### Day 1: Get into the Team app
 
@@ -390,7 +461,7 @@ Open the training account for the type you just read and **walk through its flow
 
 ### Day 2: Practise with training accounts
 
-First read **part 5** for the business type you will practise, so you know its flow before you touch the app.
+First read **part 6** for the business type you will practise, so you know its flow before you touch the app.
 
 On your **Home** page there is a list of **training accounts**. These are pretend businesses (a shop, a restaurant, a salon, a school and more) with sample products and sales. The whole team shares them. They are never billed.
 
@@ -407,7 +478,7 @@ Pick the app that fits most businesses near you (for most people this is ZARODA 
 
 Go out on your own. Start with businesses near you, and with a type you have practised.
 
-1. Before each visit, read that type's flow in **part 5** again and open its training account on your phone.
+1. Before each visit, read that type's flow in **part 6** again and open its training account on your phone.
 2. After each visit, write down what the owner asked and what you could not answer.
 3. Call or message your team leader with those questions the same day. Next time you will have the answer.
 
@@ -415,14 +486,14 @@ Go out on your own. Start with businesses near you, and with a type you have pra
 
 Aim for 10 good conversations, not 10 sign-ups. Sign-ups will come.
 
-## 7. The workflow: from first visit to getting paid
+## 8. The workflow: from first visit to getting paid
 
 This is the path every business follows. Learn it in order.
 
 1. **Find.** Walk your area. Look for businesses that write in books or have no receipts.
 2. **Greet and listen.** "Good morning. I am [name] from Zaroda. How do you keep track of your sales and stock?" Then listen.
 3. **Find the pain.** Ask: "Do you ever lose goods or money? Do you know your profit last month? Do customers ask for eTIMS receipts?"
-4. **Show, do not tell.** Open the training account on your phone and show the exact thing that solves their pain. Keep it short.
+4. **Show, do not tell.** Open the training account on your phone and show the exact thing that solves their pain. Then show that it is **more than a till**: one sale moving stock, profit and the books (see part 2). Keep it short.
 5. **Agree the plan and price.** Show the plans in the sign-up form. For a monthly Basic plan you can agree a price within the range the form shows.
 6. **Sign up on the owner's device.** Open the Team app on **their** phone, go to **Shops → Sign up a shop** (contractors and farms: open your own Build or Shamba link from the Shops page instead), fill it in with them, let them type their own email and password, then **sign out of the Team app** on their phone.
 7. **Setup fee (if you charge one).** Collect it, then record it on **Setup fees** straight away. Give the owner the receipt number.
@@ -440,7 +511,7 @@ On the **Schools** page there is your own **sign-up link**. Send it to the schoo
 
 On the **Riders** page, sign up a rider with their name, phone and vehicle. Tell them their PIN (it is shown once). Zaroda approves them before they can take deliveries.
 
-## 8. How you earn
+## 9. How you earn
 
 - You earn a share of every subscription your businesses pay, for a number of months after they sign up.
 - You earn a share of the commission Zaroda collects when your shops sell online.
@@ -450,7 +521,7 @@ On the **Riders** page, sign up a rider with their name, phone and vehicle. Tell
 
 Your team's exact rates are on your **Home** page. Your money, month by month, is on the **Earnings** page.
 
-## 9. The Team app, screen by screen
+## 10. The Team app, screen by screen
 
 | Screen | What you use it for |
 |---|---|
@@ -463,7 +534,7 @@ Your team's exact rates are on your **Home** page. Your money, month by month, i
 | **Members** | Team leaders only: add and manage team members |
 | **Share** | Send the Team app link to someone by WhatsApp or SMS |
 
-## 10. eTIMS explained
+## 11. eTIMS explained
 
 This is the most important part for your field work. Many owners refuse a POS because they believe:
 
@@ -544,7 +615,7 @@ Her price did not change. Her customer pays the same. The only difference is tha
 
 In Kiswahili: **eTIMS ni risiti ya KRA, si kodi. POS haikulazimishi kutoza VAT.**
 
-## 11. Do and do not
+## 12. Do and do not
 
 | Do | Do not |
 |---|---|
@@ -557,13 +628,13 @@ In Kiswahili: **eTIMS ni risiti ya KRA, si kodi. POS haikulazimishi kutoza VAT.*
 | Say "I will check" when you do not know | Make up an answer or a promise |
 | Dress neat, arrive on time, smile | Argue with an owner who says no today |
 
-## 12. Getting help
+## 13. Getting help
 
 - **Your team leader** is your first call for anything: the app, a hard customer, your earnings.
 - **The app user guides** explain every screen of ZARODA Shop, Build, Shamba and Rentals step by step.
 - **Zaroda** on WhatsApp: 0781 230 805.
 
-## 13. Check yourself
+## 14. Check yourself
 
 Can you answer these without looking? If yes, you are ready to go out.
 
@@ -581,5 +652,7 @@ Can you answer these without looking? If yes, you are ready to go out.
 12. Why is a hotel room never sold twice?
 13. How does a school sign in and place an order with a school supplier or uniform maker?
 14. How do you sign up a contractor or a farm so that it is credited to you?
+15. What is the difference between a POS and an ERP? Name four things Zaroda does beyond the till.
+16. When one bag of sugar is sold, what happens in Zaroda besides printing the receipt?
 
 Welcome to the team. Learn a little every day, ask many questions, and help businesses grow. When they grow, you grow.
