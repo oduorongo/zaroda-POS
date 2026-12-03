@@ -60,7 +60,7 @@ export interface TeamShop {
   isActive: boolean;
   createdAt: string;
   onboardedBy: { id: string; fullName: string } | null;
-  subscription: { planName: string; monthlyPriceKes: number; extraTills: number; status: "TRIAL" | "ACTIVE" | "GRACE" | "SUSPENDED"; currentPeriodEnd: string; isTrial: boolean } | null;
+  subscription: { planName: string; monthlyPriceKes: number; extraTills: number; status: "TRIAL" | "ACTIVE" | "GRACE" | "SUSPENDED"; currentPeriodEnd: string; isTrial: boolean; free?: boolean } | null;
   onlineShop: { addonActive: boolean; isPublished: boolean };
   saleCount: number;
   lastSaleAt: string | null;

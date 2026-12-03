@@ -52,6 +52,7 @@ function ShopsBody({ me }: { me: TeamMe }) {
   const [billing, setBilling] = useState<Billing>("ANNUAL");
   const [price, setPrice] = useState("");
   const [extraTills, setExtraTills] = useState(0);
+  const [keepsPos, setKeepsPos] = useState(false);
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [created, setCreated] = useState<{ name: string; email: string; password: string | null } | null>(null);
@@ -70,7 +71,8 @@ function ShopsBody({ me }: { me: TeamMe }) {
   }, []);
 
   const school = SCHOOL_TYPES.has(industryType);
-  const picksPlan = !NO_DEVICE_PLAN.has(industryType) && !school;
+  const onlineOnly = keepsPos && industryType === "RETAIL";
+  const picksPlan = !NO_DEVICE_PLAN.has(industryType) && !school && !onlineOnly;
   const shopPlans = plans.filter((p) => ["BASIC", "STANDARD", "BUSINESS"].includes(p.tier));
   const plan = shopPlans.find((p) => p.tier === planTier);
   const seasonal = plans.find((p) => p.billingCycle === "SEASONAL");
@@ -102,6 +104,7 @@ function ShopsBody({ me }: { me: TeamMe }) {
         ...(county.trim() ? { county: county.trim() } : {}),
         ...(subCounty.trim() ? { subCounty: subCounty.trim() } : {}),
         ...(picksPlan ? { planTier, billingChoice: billing } : {}),
+        ...(onlineOnly ? { planTier: "ONLINE_ONLY" } : {}),
         ...(ranged && billing === "MONTHLY" ? { monthlyPriceKes: priceNum } : {}),
         ...(picksPlan && extraTills > 0 ? { extraTills } : {}),
       });
@@ -116,6 +119,7 @@ function ShopsBody({ me }: { me: TeamMe }) {
       setSubCounty("");
       setPrice("");
       setExtraTills(0);
+      setKeepsPos(false);
       setBilling("ANNUAL");
       setPlanTier("BASIC");
       await load();
@@ -203,6 +207,15 @@ function ShopsBody({ me }: { me: TeamMe }) {
               Sub-county / town
               <input className={inputClass} value={subCounty} onChange={(e) => setSubCounty(e.target.value)} />
             </label>
+            {industryType === "RETAIL" && (
+              <label className="flex items-start gap-2 text-sm sm:col-span-2">
+                <input type="checkbox" className="mt-1" checked={keepsPos} onChange={(e) => setKeepsPos(e.target.checked)} />
+                <span>
+                  <strong>Online shop only (free).</strong> The shop keeps selling in-store on its other POS and sells online with Zaroda: no tills, no monthly fee.
+                  Shoppers pay a 3% convenience fee on top.
+                </span>
+              </label>
+            )}
             {school && seasonal && (
               <p className="text-sm sm:col-span-2">
                 {seasonal.name} plan: {kes(Number(seasonal.annualPriceKes ?? seasonal.priceKes))} a year
@@ -277,7 +290,9 @@ function ShopsBody({ me }: { me: TeamMe }) {
             )}
           </div>
           <p className="text-xs text-secondary-500">
-            The shop is credited to you for good once it is signed up. It starts on a 14-day free trial. You earn a share of each plan payment it makes in your earning period, and the sign-up bonus on its second payment (or its first, if it pays yearly or by instalments).
+            {onlineOnly
+              ? "The shop is credited to you for good once it is signed up. Its online shop is on from the start, with no trial and no plan to pay. You earn a share of the convenience fees its shoppers pay in your earning period."
+              : "The shop is credited to you for good once it is signed up. It starts on a 14-day free trial. You earn a share of each plan payment it makes in your earning period, and the sign-up bonus on its second payment (or its first, if it pays yearly or by instalments)."}
           </p>
           <p className="text-sm font-semibold text-warning-700">Only sign up on the owner&apos;s device. If this is your own phone, stop and use theirs.</p>
           {formError && <p className="text-sm text-error-600">{formError}</p>}
@@ -313,12 +328,14 @@ function ShopsBody({ me }: { me: TeamMe }) {
               <div className="text-right text-sm text-secondary-500">
                 <p>{s.saleCount} sale{s.saleCount === 1 ? "" : "s"} so far</p>
                 <p>{s.lastSaleAt ? `Last sale ${new Date(s.lastSaleAt).toLocaleDateString("en-KE")}` : "No sales yet"}</p>
-                {s.subscription && (
+                {s.subscription?.free ? (
+                  <p>{s.subscription.planName} · free</p>
+                ) : s.subscription && (
                   <p>
                     {s.subscription.isTrial ? "Trial ends" : "Paid until"} {new Date(s.subscription.currentPeriodEnd).toLocaleDateString("en-KE")}
                   </p>
                 )}
-                {s.subscription && (
+                {s.subscription && !s.subscription.free && (
                   <p>
                     {s.subscription.planName}
                     {s.subscription.extraTills > 0 ? ` + ${s.subscription.extraTills} extra till${s.subscription.extraTills === 1 ? "" : "s"}` : ""} · {kes(s.subscription.monthlyPriceKes)} a month

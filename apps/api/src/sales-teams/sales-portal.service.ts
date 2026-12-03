@@ -4,7 +4,7 @@ import { generateTempPassword } from '../common/crypto/temp-password';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { OnboardTenantDto } from '../platform-admin/dto/onboard-tenant.dto';
 import { PlatformAdminService } from '../platform-admin/platform-admin.service';
-import { effectiveStatus, monthlyPrice, needsDeviceSubscription } from '../platform-admin/subscriptions.util';
+import { effectiveStatus, isFreePlan, monthlyPrice, needsDeviceSubscription, ONLINE_ONLY_TIER, ONLINE_ONLY_TYPES } from '../platform-admin/subscriptions.util';
 import { CreateShopRiderDto } from '../riders/dto/rider.dto';
 import { RidersService } from '../riders/riders.service';
 import { AddMemberDto, OnboardTenantByAgentDto } from './dto/sales-portal.dto';
@@ -92,7 +92,7 @@ export class SalesPortalService {
         createdAt: org.createdAt,
         onboardedBy: org.salesAgentId ? { id: org.salesAgentId, fullName: names.get(org.salesAgentId) ?? 'Unknown' } : null,
         subscription: sub
-          ? { planName: sub.plan.name, monthlyPriceKes: monthlyPrice(sub), extraTills: sub.extraTills, status: effectiveStatus(sub), currentPeriodEnd: sub.currentPeriodEnd, isTrial: sub.isTrial }
+          ? { planName: sub.plan.name, monthlyPriceKes: monthlyPrice(sub), extraTills: sub.extraTills, status: effectiveStatus(sub), currentPeriodEnd: sub.currentPeriodEnd, isTrial: sub.isTrial, free: isFreePlan(sub.plan) }
           : null,
         onlineShop: { addonActive: detail.store?.addonActive ?? false, isPublished: detail.store?.isPublished ?? false },
         saleCount: detail.saleCount,
@@ -104,8 +104,12 @@ export class SalesPortalService {
 
   async onboardTenant(agent: AuthenticatedAgent, dto: OnboardTenantByAgentDto) {
     const school = SCHOOL_TYPES.includes(dto.industryType);
+    const onlineOnly = dto.planTier === ONLINE_ONLY_TIER;
+    if (onlineOnly && !ONLINE_ONLY_TYPES.includes(dto.industryType)) {
+      throw new BadRequestException('The free online shop only plan is for retail shops that keep their other POS.');
+    }
     const planTier = school ? 'SEASONAL' : dto.planTier ?? 'BASIC';
-    if (needsDeviceSubscription(dto.industryType) && !school && dto.monthlyPriceKes == null) {
+    if (needsDeviceSubscription(dto.industryType) && !school && !onlineOnly && dto.monthlyPriceKes == null) {
       const plan = await this.prisma.plan.findUnique({ where: { tier: planTier }, select: { priceKes: true, minPriceKes: true } });
       if (plan?.minPriceKes != null && Number(plan.minPriceKes) < Number(plan.priceKes)) throw new BadRequestException('Choose the monthly price agreed with the business');
     }
@@ -117,7 +121,7 @@ export class SalesPortalService {
         ownerPassword,
         planTier,
         terminalCount: 1 + (school ? 0 : dto.extraTills ?? 0),
-        ...(school ? { extraTills: 0, monthlyPriceKes: undefined, billingChoice: undefined } : {}),
+        ...(school || onlineOnly ? { extraTills: 0, monthlyPriceKes: undefined, billingChoice: undefined } : {}),
       } as OnboardTenantDto,
       { attribution: { salesTeamId: agent.teamId, salesAgentId: agent.agentId }, trial: true },
     );

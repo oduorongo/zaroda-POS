@@ -85,6 +85,7 @@ Say it simply:
 | The owner says | You answer |
 |---|---|
 | "I already have a POS." | "Does it count your stock, pay your staff with PAYE and NSSF, keep your books and send to eTIMS? Zaroda does all of that in one system." |
+| "I already have a POS and I am happy with it." | "Keep it. Open a **Zaroda online shop for free** next to it: no tills, no monthly fee. Customers order and pay you by M-Pesa from your shop link." (See **Online shop only** in part 6.) |
 | "I use Excel and books." | "Excel only knows what someone types. Zaroda fills itself with every sale, so nothing is forgotten and nobody can change it quietly." |
 | "My accountant does my books." | "Good. Zaroda gives your accountant ready books every day, so they spend less time and you pay less for typing." |
 | "It is too expensive for a POS." | "It is not only a POS. It replaces your stock book, lipa polepole book, payroll, petty cash book and accounts. Add up what those cost you in time and losses." |
@@ -197,7 +198,10 @@ A **pharmacy** works the same way, and it also records **batches and expiry date
 
 ### Online shop (an add-on to a shop)
 
-**What they do:** a shop that already uses Zaroda also sells on the **Zaroda marketplace** and through its own link that it shares on WhatsApp and Facebook.
+**What they do:** a shop sells on the **Zaroda marketplace** and through its **own shop link** that it shares on WhatsApp and Facebook. There are two ways:
+
+- A shop that uses Zaroda at the till adds the online shop. It sells the same stock, and online sales show in the same reports.
+- **Online shop only (free):** a retail shop that already has **another POS** keeps it for in-store sales and uses Zaroda only to sell online. No tills, no monthly fee. The online shop is on from the day it signs up.
 
 **The flow:**
 
@@ -211,6 +215,59 @@ A **pharmacy** works the same way, and it also records **batches and expiry date
 **Show them:** the practice shop's link on your phone, an order, and the order arriving in Online orders. The practice shop pretends to pay, so no money moves.
 
 **Listen for:** "customers ask if I deliver", "I want to sell on WhatsApp", "the supermarket is taking my customers".
+
+### Businesses already selling on WhatsApp status and Facebook
+
+These are your **best customers for the online shop**. They already believe in selling online; they are just doing it the hard way. Find them by looking at the WhatsApp statuses of shops in your area, Facebook pages and Marketplace, and TikTok and Instagram shops.
+
+**How they sell today:**
+
+1. They post photos of goods on their WhatsApp status or Facebook page, one by one, every day.
+2. A customer sends a message: "How much? Is it still there? Do you have size 40?"
+3. The owner answers each message by hand, often late at night.
+4. The customer sends M-Pesa, and the owner checks messages to see whether the money really came. Some send fake M-Pesa messages.
+5. The owner arranges delivery by phone and remembers who paid for what.
+
+**The pains to listen for:**
+
+- "I spend the whole day answering the same questions."
+- "A status lasts 24 hours, then I post everything again."
+- "People ask the price and disappear."
+- "Someone sent a fake M-Pesa message." / "I sent goods and the money never came."
+- "I lose track of who ordered and who paid."
+- "Facebook shows my post to only a few people."
+
+**What changes with the Zaroda online shop:**
+
+| Today (WhatsApp and Facebook) | With their Zaroda shop link |
+|---|---|
+| Posting each photo again every day | Products, prices and photos stay in the shop. **Post one link** on the status and in the bio. |
+| Answering "how much?" again and again | The price, photos and whether it is in stock are all on the page |
+| Checking M-Pesa messages, fake messages | The customer pays with an **M-Pesa prompt** on their phone. The order only arrives when the money really came, straight to the owner's own account. |
+| Orders lost in chats | Every paid order is in **Online orders**, in one list |
+| Arranging delivery by phone | Pickup or delivery by the owner's riders or Zaroda's riders. The customer gives the rider a code only after receiving the goods. |
+| Only their followers see them | They also appear on the **Zaroda marketplace**, where nearby shoppers find them |
+
+**What it costs:** the shop pays **no commission**. The shopper pays a small **3% convenience fee** on top of the order. A shop that **already has another POS** can take the online shop **free**, with no monthly fee (Online shop only).
+
+**How to say it:**
+
+- "You already sell on WhatsApp. Keep doing it, but **post one link instead of fifty photos**."
+- "Your customers will pick, pay and order **without waiting for you to reply**, even at night."
+- "**No more fake M-Pesa messages.** The order only comes when the money is in your account."
+- "Keep your WhatsApp status and Facebook page. The link **makes them work harder**, it does not replace them."
+
+**Their objections:**
+
+| The owner says | You answer |
+|---|---|
+| "My customers are on WhatsApp." | "Good. Share the link on WhatsApp. They tap it, order and pay. You still chat with them when you want." |
+| "I don't want to pay a fee." | "You pay nothing. The shopper pays 3% for the easy, safe payment and you get your full price." |
+| "I already have a POS." | "Keep it. The online shop only is free: no tills, no monthly fee." |
+| "I don't have a Paybill." | "If you bank with Equity, connect TUMA and the money goes straight to your Equity account. Or apply for a Paybill." |
+| "I don't have time to set it up." | "We do it together now: your products, prices and photos. You start sharing your link today." |
+
+**Help them start the same day:** sign them up, connect M-Pesa (TUMA or their Paybill), add their best-selling products with clear photos, choose pickup or delivery, then **publish** and **share the link on their WhatsApp status with them**. Ask them to put the link in their WhatsApp Business profile and on their Facebook page.
 
 ### School supplier
 
@@ -441,7 +498,8 @@ There is a free plan for small farms.
 | Business | Where you sign it up |
 |---|---|
 | Retail shop, restaurant, hotel, salon, school supplier, uniform maker, production, service business, rentals | Team app → **Shops → Sign up a shop**, on the owner's device |
-| Online shop | Sign up the shop first; then ask your leader to have Zaroda switch on the online shop |
+| Online shop, for a shop using Zaroda at the till | Sign up the shop first; then ask your leader to have Zaroda switch on the online shop |
+| **Online shop only** (a retail shop that keeps its other POS) | Team app → **Shops → Sign up a shop**, choose **General retail** and tick **Online shop only (free)**. The online shop is on at once. |
 | School | Send your own link from Team app → **Schools** |
 | Rider | Team app → **Riders** |
 | Contractor (Build) | Your own **ZARODA Build link** (Team app → **Shops**): open it on the owner's phone or send it to them |
@@ -552,7 +610,7 @@ On the **Riders** page, sign up a rider with their name, phone and vehicle. Tell
 ## 9. How you earn
 
 - You earn a share of every subscription your businesses pay, for a number of months after they sign up.
-- You earn a share of the commission Zaroda collects when your shops sell online.
+- You earn a share of the convenience fees Zaroda collects when your shops sell online, including free **Online shop only** shops.
 - You get a bonus for each shop when it pays for a year, or on its second monthly payment.
 - You keep the setup fees you charge.
 - **Only money Zaroda has actually received counts.** A business on free trial has not paid yet.
@@ -695,5 +753,7 @@ Can you answer these without looking? If yes, you are ready to go out.
 16. When one bag of sugar is sold, what happens in Zaroda besides printing the receipt?
 17. A shop has no Paybill but banks with Equity. How will it get M-Pesa payments in Zaroda, and where does the money go?
 18. Who types the Daraja or TUMA keys, and on whose device?
+19. A boutique sells on WhatsApp status every day. Name three problems the Zaroda shop link solves for it.
+20. A shop already has another POS. What can you offer it, and what does it cost?
 
 Welcome to the team. Learn a little every day, ask many questions, and help businesses grow. When they grow, you grow.
