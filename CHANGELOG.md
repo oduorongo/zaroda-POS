@@ -1,5 +1,9 @@
 # Changelog
 
+## Vercel skip rule: never fails a deployment (2026-12-03)
+
+- When an app's last successful deployment was older than the history Vercel clones, `git diff` exited 128 and Vercel marked the deployment failed (marketing, platform-admin, terminal-pwa and storefront on the #248 merge). The skip rule now exits only 0 (skip) or 1 (build), building whenever it cannot tell. No DB step.
+
 ## Vercel: fewer builds per day (2026-12-03)
 
 - All five Vercel apps (backoffice, marketing, platform-admin, storefront, terminal-pwa): pushes to branches other than main no longer create a Vercel deployment at all (git.deploymentEnabled), instead of creating one that the skip rule then cancelled. Cancelled deployments still counted toward the daily limit.
