@@ -93,6 +93,18 @@ describe('SalesPortalService.onboardTenant', () => {
     await service.onboardTenant(member, { ...noPrice, industryType: 'SCHOOL_SUPPLIER', planTier: 'BASIC', extraTills: 2 });
     expect(platformAdmin.onboardTenant.mock.calls.at(-1)[0]).toMatchObject({ planTier: 'SEASONAL', extraTills: 0, terminalCount: 1 });
   });
+
+  it('signs a retail shop that keeps its other POS up on the free online shop only plan, credited to the member', async () => {
+    const { service, prisma, platformAdmin } = setup();
+    prisma.plan = { findUnique: jest.fn() };
+    const { monthlyPriceKes: _drop, ...noPrice } = dto;
+    await service.onboardTenant(member, { ...noPrice, planTier: 'ONLINE_ONLY', billingChoice: 'MONTHLY', extraTills: 3 });
+    const [sent, options] = platformAdmin.onboardTenant.mock.calls[0];
+    expect(sent).toMatchObject({ planTier: 'ONLINE_ONLY', extraTills: 0, monthlyPriceKes: undefined, billingChoice: undefined });
+    expect(options.attribution).toEqual({ salesTeamId: TEAM, salesAgentId: 'member-1' });
+    expect(prisma.plan.findUnique).not.toHaveBeenCalled();
+    await expect(service.onboardTenant(member, { ...noPrice, industryType: 'RESTAURANT', planTier: 'ONLINE_ONLY' })).rejects.toThrow(/retail/);
+  });
 });
 
 describe('SalesPortalService.createRider', () => {

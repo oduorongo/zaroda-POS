@@ -57,10 +57,10 @@ export class OnboardTenantByAgentDto {
   @Max(10)
   terminalCount?: number;
 
-  /** Basic, Standard or Business (school suppliers always go on the School Supplier plan). */
+  /** Basic, Standard or Business (school suppliers always go on the School Supplier plan), or ONLINE_ONLY: the free online shop for a retail shop that keeps its other POS. */
   @IsOptional()
-  @IsIn(['BASIC', 'STANDARD', 'BUSINESS'])
-  planTier?: 'BASIC' | 'STANDARD' | 'BUSINESS';
+  @IsIn(['BASIC', 'STANDARD', 'BUSINESS', 'ONLINE_ONLY'])
+  planTier?: 'BASIC' | 'STANDARD' | 'BUSINESS' | 'ONLINE_ONLY';
 
   /** How the shop will pay after the trial: monthly, the year at once, or the year in instalments. */
   @IsOptional()

@@ -1,5 +1,12 @@
 # Changelog
 
+## Team: selling the online shop to WhatsApp and Facebook sellers; Online shop only from the Team app (2026-12-03)
+
+- Team guide part 6: new section "Businesses already selling on WhatsApp status and Facebook": how they sell today, the pains to listen for, what changes with a shop link (table), what it costs, what to say, their objections and how to start them the same day. The online shop section now explains both ways (add-on for a Zaroda shop, and free Online shop only for a retail shop that keeps its other POS). "I already have a POS and I am happy with it" answer, sign-up table row, earnings line (convenience fees) and two self-check questions.
+- Team app, Shops → Sign up a shop: "Online shop only (free)" for General retail, so a shop with another POS can be signed up and credited to the member (before, only zarodashop.com/signup?plan=online offered it, credited to nobody). The shop list shows it as free instead of a "Paid until" date.
+- API: the Team onboarding takes planTier ONLINE_ONLY (retail only; no price, tills or billing choice), using the existing platform onboarding of that plan. Subscription view adds `free`. Test in sales-portal.spec.ts.
+- No DB step.
+
 ## Till M-Pesa goes to the business's own account (2026-12-03)
 
 - The till's STK push now goes through the business's OWN M-Pesa: its Tuma account (money straight to an Equity Bank account, for a business with no Paybill) or its own Paybill/Till through Safaricom Daraja. Before, every till push used Zaroda's single Daraja app from env.
