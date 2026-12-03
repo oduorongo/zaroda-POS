@@ -106,6 +106,10 @@ Say it simply:
 | **Subscription / plan** | What the business pays Zaroda. Basic, Standard and Business plans have different numbers of tills and branches. |
 | **Branch** | Another location of the same business. |
 | **M-Pesa** | Customers pay by M-Pesa and the payment shows in Zaroda by itself. |
+| **STK push** | The M-Pesa prompt that pops up on the customer's phone asking for their PIN. Zaroda sends it from the till. |
+| **Paybill** | A business M-Pesa number from Safaricom. Money paid to it goes to the business. |
+| **Daraja** | Safaricom's website where a business with a Paybill gets the keys that let Zaroda send STK push. |
+| **TUMA** | A payment service for a business with no Paybill but with an **Equity Bank** account. Customers pay by M-Pesa and the money goes straight to the Equity account. |
 | **KRA** | Kenya Revenue Authority, the tax office. |
 | **eTIMS** | KRA's system for electronic receipts and invoices. See part 11. |
 | **VAT** | Value Added Tax. A tax only for businesses registered for it. **VAT is not eTIMS.** See part 11. |
@@ -122,7 +126,7 @@ You are the face of Zaroda in your area. Business owners will trust Zaroda becau
 2. **Listen** to their problems before you talk about the app.
 3. **Show** them how Zaroda solves those problems, using a training account.
 4. **Sign them up** on the owner's own phone or computer.
-5. **Help them start**: add their products, make their first sale, connect M-Pesa.
+5. **Help them start**: add their products, set up M-Pesa STK push (part 8), make their first sale.
 6. **Follow up** during the 14-day free trial so they keep using it and pay.
 7. **Stay in touch** after they pay. A happy owner brings you other owners.
 
@@ -497,11 +501,45 @@ This is the path every business follows. Learn it in order.
 5. **Agree the plan and price.** Show the plans in the sign-up form. For a monthly Basic plan you can agree a price within the range the form shows.
 6. **Sign up on the owner's device.** Open the Team app on **their** phone, go to **Shops → Sign up a shop** (contractors and farms: open your own Build or Shamba link from the Shops page instead), fill it in with them, let them type their own email and password, then **sign out of the Team app** on their phone.
 7. **Setup fee (if you charge one).** Collect it, then record it on **Setup fees** straight away. Give the owner the receipt number.
-8. **Help them start the same day.** Add their main products, make one real sale together, show them the report.
+8. **Help them start the same day.** Add their main products, **set up M-Pesa STK push** with the owner (see below), make one real sale paid by M-Pesa together, show them the report.
 9. **Follow up during the trial.** Visit or call on day 2, day 7 and day 12. Answer questions. Check on **Shops** that they are making sales.
 10. **First payment.** Before the trial ends, remind them to pay. The **Shops** page shows "Trial ends" and later "Paid until".
 11. **Keep them happy.** Visit sometimes. Ask for names of other owners. A happy owner is your best salesperson.
 12. **Get paid.** Your earnings appear on the **Earnings** page when Zaroda receives the business's money.
+
+### Setting up M-Pesa STK push
+
+Setting up M-Pesa is part of setting up every business. Without it the till cannot send the M-Pesa prompt, and the owner loses the best part of Zaroda: payments that show next to the sale by themselves.
+
+**How it works:** at the till the cashier types the customer's phone number and taps **Send STK push**. The customer gets a prompt on their phone, types their M-Pesa PIN, and Zaroda marks the sale paid by itself. No more checking messages or typing codes.
+
+**Choose the way that fits the business:**
+
+| The business has | Set up | The money goes to |
+|---|---|---|
+| An M-Pesa **Paybill** (or Till) | **Safaricom Daraja** | The business's own Paybill or Till |
+| **No Paybill**, but an **Equity Bank** account | **TUMA** | Straight into the business's Equity account |
+| Neither | Help them open an Equity account or apply for a Paybill first. Until then they sell with cash. | |
+
+**Way 1: Paybill through Daraja**
+
+1. On the **owner's phone or computer**, the owner signs in to the **Safaricom Daraja** website with their own account (or creates one).
+2. They create an app, take **M-Pesa Express** live for their Paybill, and copy the **consumer key**, **consumer secret** and **passkey**. Safaricom may take a few days to approve going live.
+3. In the Zaroda back office the owner opens the M-Pesa payment settings, chooses **My own M-Pesa (Paybill or Till)**, and types the Paybill or Till number and the three keys.
+4. Zaroda checks the keys with Safaricom and keeps them locked away. They are never shown again.
+
+**Way 2: Equity account through TUMA**
+
+1. On the **owner's phone or computer**, the owner signs up at **tuma.co.ke** and links their **Equity Bank** account.
+2. In the TUMA merchant portal they open **Developer API** and copy their **API key**.
+3. In the Zaroda back office the owner opens the M-Pesa payment settings, chooses **TUMA**, and types their TUMA email and API key.
+4. Zaroda checks the key with TUMA and keeps it locked away.
+
+**Where in Zaroda:** for a shop, **Online shop settings → Payments**; for a landlord, **Rentals → M-Pesa settings**.
+
+**Everything happens on the owner's device.** The owner signs in to Daraja or TUMA and types the keys themselves. You show them where to tap. **The keys are like a password: never type them on your phone, never write them down, and never ask the owner to send them to you by WhatsApp or SMS.**
+
+**Test it:** make a small sale and send the STK push to the owner's own phone. When the owner pays and the sale shows paid in Zaroda, M-Pesa is ready.
 
 ### For schools
 
@@ -623,6 +661,7 @@ In Kiswahili: **eTIMS ni risiti ya KRA, si kodi. POS haikulazimishi kutoza VAT.*
 | Practise on training accounts every week | Practise on a real customer's business |
 | Sign up on the owner's own device | Sign up on your own phone |
 | Let the owner choose and keep their password | Ask for or write down their password or M-Pesa PIN |
+| Let the owner type their own Daraja or TUMA keys on their device | Type, copy or keep a business's M-Pesa or TUMA keys |
 | Record setup fees the same day | Collect money without recording it |
 | Follow up during the free trial | Disappear after the sign-up |
 | Say "I will check" when you do not know | Make up an answer or a promise |
@@ -654,5 +693,7 @@ Can you answer these without looking? If yes, you are ready to go out.
 14. How do you sign up a contractor or a farm so that it is credited to you?
 15. What is the difference between a POS and an ERP? Name four things Zaroda does beyond the till.
 16. When one bag of sugar is sold, what happens in Zaroda besides printing the receipt?
+17. A shop has no Paybill but banks with Equity. How will it get M-Pesa payments in Zaroda, and where does the money go?
+18. Who types the Daraja or TUMA keys, and on whose device?
 
 Welcome to the team. Learn a little every day, ask many questions, and help businesses grow. When they grow, you grow.

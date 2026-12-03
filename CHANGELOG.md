@@ -1,5 +1,10 @@
 # Changelog
 
+## Team guide: setting up M-Pesa STK push (2026-12-03)
+
+- /team/guide part 8 has a new section, "Setting up M-Pesa STK push": what an STK push is, which way fits the business (a Paybill through Safaricom Daraja, or TUMA straight to an Equity Bank account when there is no Paybill), the steps for each, where the settings are in Zaroda, that the owner types the keys on their own device, and a test sale. STK push, Paybill, Daraja and TUMA added to the word list; M-Pesa setup added to "Help them start", the do-and-do-not table and two self-check questions.
+- Text only. No DB step, no API change.
+
 ## Web pages brand Zaroda Shop as a POS & ERP (2026-12-03)
 
 - Marketing site (zarodashop.com): one name, "Zaroda Shop", described as a POS & ERP instead of "Zaroda POS". Site title, description, keywords and social cards; home page headline ("the POS & ERP that runs your whole business") and intro; the capability grid is now "More than a till: a full business system (ERP)" with three new cards (Buying & Suppliers, Staff & Payroll, Accounts That Keep Themselves); features page intro and three new sections for the same; industries page title and intro; nav, footer (now © Zaroda Solutions), "Choose your app", tools and pricing/sign-up page titles.
