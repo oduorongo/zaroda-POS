@@ -1,5 +1,10 @@
 # Changelog
 
+## Team guide: school online ordering, Build and Shamba sign-up (2026-12-03)
+
+- /team/guide part 5: school supplier now explains the school's side of online ordering (joining link and own PIN, sign in with phone and PIN, new order from the school price list with LPO, accepting quotations, following orders and confirming receipt, invoices and statement, tender adverts). Uniform maker points to the same flow for school orders of pieces and sets.
+- Build and Shamba are marked as separate apps on their own websites: recruits sign them up there on the owner's device and send their leader the business name and owner's email the same day so the business is credited to them. A table shows where each business type is signed up. Two more self-check questions. No DB step.
+
 ## Team guide: each type of business, step by step (2026-12-03)
 
 - /team/guide has a new part 5 explaining, in simple English, how each business type works before recruits practise on its training account: retail shop (and pharmacy), online shop, school supplier, uniform maker, restaurant, hotel, salon, production, service business, rentals, school, construction, farm and riders. Each has what the business does, its flow step by step with what Zaroda does at each step, what to show in a demo and the pains to listen for. Later parts renumbered; Day 2 of the first week points to part 5; four more self-check questions. No DB step.

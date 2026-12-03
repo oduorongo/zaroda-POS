@@ -153,7 +153,23 @@ A **pharmacy** works the same way, and it also records **batches and expiry date
 
 It also handles quotations, tenders, contracts and withholding tax. Suppliers can pay Zaroda once a term in three instalments.
 
-**Show them:** a school order becoming a delivery note and an invoice, then the list of who owes what.
+### School supplier: the school's side, ordering online
+
+Each supplier gets its own **online ordering page** for schools. The school never sees the supplier's back office. Here is what happens on the school's side:
+
+1. **Join:** the supplier shares its **joining link** by WhatsApp, SMS or email. The school fills in its name, contact person, phone, email and county, and **chooses its own PIN**. The supplier approves it and sets its credit days. (Or the supplier adds the school and gives it a PIN and the ordering link.)
+2. **Sign in:** the school opens the ordering link and signs in with its **phone number and PIN**. Only then can it see prices.
+3. **New order:** the school searches the supplier's **school price list**, picks items and quantities, types its **LPO number** and sends the order. The supplier gets an alert and an email.
+4. **Quotations:** if the supplier sent a quotation, the school can **accept** it there, and it becomes an order at the quoted prices.
+5. **My orders:** the school follows each order: waiting for the supplier, confirmed and on its way, part delivered, delivered. When the goods arrive, it taps **We received these goods** and types who received them.
+6. **Invoices and statement:** the school sees every invoice, credit note and payment receipt, and how much it owes. It can print its statement.
+7. **Tender adverts:** the school can post what it wants to buy, and suppliers on Zaroda get an email so they can bid.
+
+A school that buys from several suppliers on Zaroda uses the **same phone and email** with each one, and has a separate PIN, prices and credit terms with each.
+
+**Why owners love this:** no more phone calls and lost paper LPOs. Orders arrive written down, and the school can always check its own balance, so there are fewer arguments about money.
+
+**Show them:** a school order becoming a delivery note and an invoice, then the list of who owes what. Then open the ordering page on your phone as the school and place an order.
 
 **Listen for:** "schools take months to pay", "I lose delivery notes", "I don't know which school owes what".
 
@@ -168,9 +184,10 @@ It also handles quotations, tenders, contracts and withholding tax. Suppliers ca
 3. **Give a tailor a job:** for example, 50 shirts in size 12. The materials leave the store. Zaroda refuses the job if there are not enough materials.
 4. **Take in finished pieces:** good pieces go into stock, and the tailor earns their pay for each one. Rejected pieces earn nothing.
 5. **Pay tailors:** Zaroda shows what is owed to each tailor. Record each payment.
-6. **Sell:** to schools (order, delivery note, invoice, payment) or to parents at the till. **Lipa polepole** lets a parent pay in parts and collect when it is fully paid.
+6. **Sell to schools online:** schools order uniforms through the uniform maker's own **online ordering page**, exactly as described under **School supplier: the school's side, ordering online** above. They join with the joining link, sign in with their phone and PIN, and order **pieces** (shirt size 12) or whole **sets** (Form 1 boys full set) with their LPO number. The uniform maker confirms the order and delivers with a delivery note and invoice, and the school pays later.
+7. **Sell to parents** at the till by cash or M-Pesa. **Lipa polepole** lets a parent pay in parts and collect when it is fully paid.
 
-**Show them:** giving a tailor a job and the materials leaving the store, then what each tailor is owed.
+**Show them:** giving a tailor a job and the materials leaving the store, then what each tailor is owed. Then place an order for a uniform set on the school ordering page.
 
 **Listen for:** "fabric disappears", "I argue with tailors about pay", "I don't know what one uniform really costs me".
 
@@ -299,6 +316,8 @@ Schools pay once a year.
 
 ### Construction (ZARODA Build)
 
+**A separate app.** ZARODA Build has its **own website** (build.zarodasolutions.app). It is not part of the shop app, and you do not sign contractors up from the Shops page.
+
 **What they do:** contractors who build and repair buildings and roads. They run projects, buy materials, pay workers and get paid by clients in stages.
 
 **The flow:**
@@ -315,6 +334,8 @@ Schools pay once a year.
 **Listen for:** "materials disappear from site", "I don't know if this project makes money".
 
 ### Farm (ZARODA Shamba)
+
+**A separate app.** ZARODA Shamba has its **own website** (shamba.zarodasolutions.app). It is not part of the shop app, and you do not sign farms up from the Shops page.
 
 **What they do:** dairy, poultry, pigs, goats and crops.
 
@@ -342,7 +363,16 @@ There is a free plan for small farms.
 
 ### Which businesses you can sign up from the Team app
 
-On **Shops → Sign up a shop**, the "Type of business" list shows the types you can sign up there. **Schools** sign up through your link, and **riders** on the Riders page. For a contractor (Build) or a farm (Shamba), ask your team leader how to sign it up so that it is credited to you.
+| Business | Where you sign it up |
+|---|---|
+| Retail shop, restaurant, hotel, salon, school supplier, uniform maker, production, service business, rentals | Team app → **Shops → Sign up a shop**, on the owner's device |
+| Online shop | Sign up the shop first; then ask your leader to have Zaroda switch on the online shop |
+| School | Send your own link from Team app → **Schools** |
+| Rider | Team app → **Riders** |
+| Contractor (Build) | On the owner's device, at **build.zarodasolutions.app → Start free** |
+| Farm (Shamba) | On the owner's device, at **shamba.zarodasolutions.app → Start free** |
+
+**Contractors and farms sign up on their own websites**, not in the Team app, so the system cannot tell that you brought them. **The same day, send your team leader the business name and the owner's email**, so Zaroda can record the business as yours.
 
 ### Now practise
 
@@ -390,7 +420,7 @@ This is the path every business follows. Learn it in order.
 3. **Find the pain.** Ask: "Do you ever lose goods or money? Do you know your profit last month? Do customers ask for eTIMS receipts?"
 4. **Show, do not tell.** Open the training account on your phone and show the exact thing that solves their pain. Keep it short.
 5. **Agree the plan and price.** Show the plans in the sign-up form. For a monthly Basic plan you can agree a price within the range the form shows.
-6. **Sign up on the owner's device.** Open the Team app on **their** phone, go to **Shops → Sign up a shop**, fill it in with them, let them type their own email and password, then **sign out of the Team app** on their phone.
+6. **Sign up on the owner's device.** Open the Team app on **their** phone, go to **Shops → Sign up a shop** (contractors and farms sign up on their own websites: see part 5), fill it in with them, let them type their own email and password, then **sign out of the Team app** on their phone.
 7. **Setup fee (if you charge one).** Collect it, then record it on **Setup fees** straight away. Give the owner the receipt number.
 8. **Help them start the same day.** Add their main products, make one real sale together, show them the report.
 9. **Follow up during the trial.** Visit or call on day 2, day 7 and day 12. Answer questions. Check on **Shops** that they are making sales.
@@ -545,5 +575,7 @@ Can you answer these without looking? If yes, you are ready to go out.
 10. A school supplier delivers books today. When does the school pay, and what papers does Zaroda make?
 11. What happens to the materials when a uniform maker gives a tailor a job?
 12. Why is a hotel room never sold twice?
+13. How does a school sign in and place an order with a school supplier or uniform maker?
+14. Where do you sign up a contractor or a farm, and what must you send your team leader afterwards?
 
 Welcome to the team. Learn a little every day, ask many questions, and help businesses grow. When they grow, you grow.
