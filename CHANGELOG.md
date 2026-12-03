@@ -1,5 +1,9 @@
 # Changelog
 
+## Team guide: each type of business, step by step (2026-12-03)
+
+- /team/guide has a new part 5 explaining, in simple English, how each business type works before recruits practise on its training account: retail shop (and pharmacy), online shop, school supplier, uniform maker, restaurant, hotel, salon, production, service business, rentals, school, construction, farm and riders. Each has what the business does, its flow step by step with what Zaroda does at each step, what to show in a demo and the pains to listen for. Later parts renumbered; Day 2 of the first week points to part 5; four more self-check questions. No DB step.
+
 ## Vercel skip rule: never fails a deployment (2026-12-03)
 
 - When an app's last successful deployment was older than the history Vercel clones, `git diff` exited 128 and Vercel marked the deployment failed (marketing, platform-admin, terminal-pwa and storefront on the #248 merge). The skip rule now exits only 0 (skip) or 1 (build), building whenever it cannot tell. No DB step.

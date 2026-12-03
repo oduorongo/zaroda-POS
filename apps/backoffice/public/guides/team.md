@@ -36,8 +36,8 @@ The business pays Zaroda a small amount every month or every year. This is calle
 | **Branch** | Another location of the same business. |
 | **M-Pesa** | Customers pay by M-Pesa and the payment shows in Zaroda by itself. |
 | **KRA** | Kenya Revenue Authority, the tax office. |
-| **eTIMS** | KRA's system for electronic receipts and invoices. See part 9. |
-| **VAT** | Value Added Tax. A tax only for businesses registered for it. **VAT is not eTIMS.** See part 9. |
+| **eTIMS** | KRA's system for electronic receipts and invoices. See part 10. |
+| **VAT** | Value Added Tax. A tax only for businesses registered for it. **VAT is not eTIMS.** See part 10. |
 | **Setup fee** | A one-off cash fee you may charge for setting a business up. It is yours. |
 | **Earnings** | The money Zaroda pays you from the businesses you brought in. |
 
@@ -88,7 +88,267 @@ Business owners do not buy apps. They buy **solutions to their problems**. Learn
 | (Farmer) "I do not know how much milk each cow gives or what feed costs." | ZARODA Shamba records milk, eggs, feed and costs per animal. |
 | (Contractor) "I lose money on projects and do not know where." | ZARODA Build tracks costs and payments on each project. |
 
-## 5. Your first week, step by step
+## 5. Each type of business, step by step
+
+Every business does the same three things: **it gets goods or work ready, it sells, and it gets paid.** What changes is how. Before you practise on a training account, read the type you will practise and picture the business in your mind: who walks in, what they buy, how they pay, what the owner worries about.
+
+For each type below you will find:
+
+- **What they do**: the business in one or two sentences.
+- **The flow**: what happens, in order, and what Zaroda does at each step.
+- **Show them**: the 2 or 3 things to show in a demo.
+- **Listen for**: the pains that tell you this owner needs Zaroda.
+
+Every business also gets the things all Zaroda users get: reports, profit and loss, expenses, staff with their own PINs, M-Pesa, and KRA eTIMS.
+
+### Retail shop (physical)
+
+**What they do:** buy goods from suppliers and sell them over the counter. Examples: a duka, a minimart, a hardware shop, an electronics shop, a boutique, an agrovet.
+
+**The flow:**
+
+1. **Set up once:** add the products (name, price, cost, barcode if any), the staff with their PINs, and the opening stock.
+2. **Buy stock:** order from the supplier with a purchase order. When the goods arrive, receive them, and the stock goes up.
+3. **Open the till:** the cashier taps their PIN and enters the cash in the drawer at the start (the opening float).
+4. **Sell:** search or scan the item, add it to the cart, and take cash or M-Pesa. M-Pesa sends a prompt to the customer's phone. The stock goes down by itself and the sale goes to KRA eTIMS.
+5. **Close the till:** at the end of the day the cashier counts the cash. Zaroda shows what should be in the drawer and any shortage.
+6. **Check:** the owner sees sales, profit, best sellers and low stock on their phone, from anywhere.
+
+A **pharmacy** works the same way, and it also records **batches and expiry dates**, so medicines that are about to expire show up early.
+
+**Show them:** a sale paid by M-Pesa, the stock going down, and the end-of-day cash count.
+
+**Listen for:** "my workers steal", "I don't know my profit", "goods run out".
+
+### Online shop (an add-on to a shop)
+
+**What they do:** a shop that already uses Zaroda also sells on the **Zaroda marketplace** and through its own link that it shares on WhatsApp and Facebook.
+
+**The flow:**
+
+1. **Set up once:** Zaroda switches on the online shop. The owner chooses the shop link, connects their own M-Pesa (buyers pay the shop directly), drops a map pin, and chooses pickup or delivery and how far they deliver.
+2. **Choose products:** the owner ticks which products are online and adds photos.
+3. **A buyer orders:** they open the shop on their phone, pick items, type their M-Pesa number and pay. They need no account.
+4. **The shop accepts and prepares** the order on **Online orders**.
+5. **Hand over:** the buyer collects it, or a rider delivers it. The rider charges a delivery fee that the buyer accepts and pays on delivery.
+6. **The fee:** the buyer pays a small convenience fee (3%) at checkout. The shop sends the day's total of these fees to Zaroda. The shop itself pays no commission.
+
+**Show them:** the practice shop's link on your phone, an order, and the order arriving in Online orders. The practice shop pretends to pay, so no money moves.
+
+**Listen for:** "customers ask if I deliver", "I want to sell on WhatsApp", "the supermarket is taking my customers".
+
+### School supplier
+
+**What they do:** sell books, stationery, food or other supplies to **schools on credit**. The school orders, the supplier delivers, and the school pays later.
+
+**The flow:**
+
+1. **Add the school:** send it the joining link, or add it yourself. Set how many days it has to pay (the credit days).
+2. **School price list:** choose which products schools can order and at what price.
+3. **The school orders:** it signs in on the supplier's ordering page with its phone and PIN, and gives its own order number (the LPO).
+4. **Confirm the order,** after checking the LPO.
+5. **Deliver,** all at once or in parts. Each delivery makes a **delivery note** and an **invoice**, and the stock goes down.
+6. **Get paid:** record the cheque, bank transfer or M-Pesa. The payment clears the oldest invoice first, and a receipt is made.
+7. **Statement:** each school can see what it owes. Late payers show up in **Chasing**.
+
+It also handles quotations, tenders, contracts and withholding tax. Suppliers can pay Zaroda once a term in three instalments.
+
+**Show them:** a school order becoming a delivery note and an invoice, then the list of who owes what.
+
+**Listen for:** "schools take months to pay", "I lose delivery notes", "I don't know which school owes what".
+
+### Uniform maker
+
+**What they do:** make school uniforms with **tailors**, then sell them to schools (on credit, like a school supplier) and to parents (at the till).
+
+**The flow:**
+
+1. **Set up once:** add the materials (fabric by the metre, buttons, thread, labels) and the uniforms (shirt, shorts, sweater, each in sizes). For each uniform, record what one piece uses and what the tailor is paid per piece. Add the tailors.
+2. **Buy materials** in bulk from suppliers.
+3. **Give a tailor a job:** for example, 50 shirts in size 12. The materials leave the store. Zaroda refuses the job if there are not enough materials.
+4. **Take in finished pieces:** good pieces go into stock, and the tailor earns their pay for each one. Rejected pieces earn nothing.
+5. **Pay tailors:** Zaroda shows what is owed to each tailor. Record each payment.
+6. **Sell:** to schools (order, delivery note, invoice, payment) or to parents at the till. **Lipa polepole** lets a parent pay in parts and collect when it is fully paid.
+
+**Show them:** giving a tailor a job and the materials leaving the store, then what each tailor is owed.
+
+**Listen for:** "fabric disappears", "I argue with tailors about pay", "I don't know what one uniform really costs me".
+
+### Restaurant
+
+**What they do:** sell **dishes made from ingredients** at **tables**. Examples: a hotel kitchen, a café, a fast-food place, a nyama choma joint.
+
+**The flow:**
+
+1. **Set up once:** add the ingredients (with their cost) and the dishes. Each dish gets a **recipe**: how much of each ingredient one plate uses. Add the tables and the kitchen stations (kitchen, grill, bar).
+2. **Open a bill** for a table on the till and add dishes as they are ordered.
+3. **The kitchen screen** shows the order at once. The cook marks it ready and it is served.
+4. **Pay:** the whole bill, part of it, or **split** between the diners. Cash, M-Pesa or card.
+5. **Stock goes down by the ingredients** each dish used, not just the dish. So the owner knows the true cost of each plate.
+6. **Optional:** a QR code on each table lets diners order and pay from their own phones.
+
+Most restaurants need only one or two phones or tablets. No special machine is needed.
+
+**Show them:** an order reaching the kitchen screen, then a split bill.
+
+**Listen for:** "the kitchen wastes food", "waiters forget orders", "I don't know which dish makes money".
+
+### Hotel or lodge
+
+**What they do:** let **rooms** to guests, often with a restaurant and bar.
+
+**The flow:**
+
+1. **Set up once:** add the room types (single, double, suite) with prices and photos, the actual rooms (101, 102...), and the rules: season prices, meal plans and the cancellation policy.
+2. **Book:** at the front desk, or the guest books on the Zaroda marketplace and pays a deposit by M-Pesa. A room can never be sold twice.
+3. **Check in:** choose the room and record the guest's details in the guest register.
+4. **During the stay:** meals and drinks from the restaurant or bar are **charged to the room** and go on the guest's bill (the folio).
+5. **Check out:** the bill shows every night, charge and payment. The guest pays the balance.
+6. **Housekeeping:** the room shows as needing cleaning until it is marked clean.
+7. **Close the day:** every night Zaroda closes the day (the night audit), marks guests who never came as no-shows, and locks the day's figures.
+
+**Show them:** the room grid, a check-in, and a drink charged to the room.
+
+**Listen for:** "double bookings", "guests leave without paying the bar bill", "I can't see how full we are".
+
+### Salon or barber shop
+
+**What they do:** sell **services by appointment** (haircut, braiding, nails), and often products like shampoo or hair pieces.
+
+**The flow:**
+
+1. **Set up once:** add each service with its price, the products with their stock, and the stylists.
+2. **Book:** an appointment with the client, the service, the time and the stylist.
+3. **Do the service:** the booking moves from booked to in progress to done.
+4. **Pay at the till:** cash or M-Pesa. Add the client as a customer so they earn loyalty points.
+5. **Check:** the report shows what each stylist sold. This helps the owner pay commission fairly.
+
+**Show them:** a booking, the sale at the till, and sales by stylist.
+
+**Listen for:** "I don't know which stylist brings the money", "clients don't come back".
+
+### Production (bakery, juice maker, soap maker, tree nursery)
+
+**What they do:** **make** what they sell from raw materials: bread from flour, juice from fruit, seedlings from seed and soil.
+
+**The flow:**
+
+1. **Set up once:** add the raw materials (with cost) and the finished goods. Each finished good gets a **recipe**: how much of each raw material one unit uses.
+2. **Buy raw materials** from suppliers.
+3. **Production order:** "Make 200 loaves today". **Start** it when work begins.
+4. **Complete** it: the raw materials leave stock, and the finished goods enter stock at their true cost.
+5. **Sell** the finished goods at the till, or to shops and schools.
+6. **Waste:** spoiled goods (or seedlings that die) are recorded as waste, so profit stays true.
+
+**Show them:** a production order turning flour into bread, and the true cost of one loaf.
+
+**Listen for:** "I don't know what one loaf costs me", "flour finishes faster than it should".
+
+### Service business (garage, repairs, installations)
+
+**What they do:** do **jobs** for customers using their time and sometimes **parts** from stock. Examples: a garage, a phone repair shop, an electrician.
+
+**The flow:**
+
+1. **Set up once:** add the parts (with stock and cost) and the labour charges.
+2. **Open a job:** for example, "Toyota KDA 123X, change brake pads".
+3. **Move it along:** in progress, then waiting for parts if needed, then completed.
+4. **Invoice the job:** the parts used leave stock, and the parts and labour become one bill, paid by cash or M-Pesa.
+
+**Show them:** a job moving from open to invoiced, with the parts leaving stock.
+
+**Listen for:** "mechanics use parts and I never see the money", "I forget which jobs are unpaid".
+
+### Rentals (landlords and agents)
+
+**What they do:** let **houses, flats or shops** to tenants and collect rent every month. Uses **ZARODA Rentals**.
+
+**The flow:**
+
+1. **Set up once:** add the properties and their units (house 1, house 2...), then the tenants.
+2. **Start a lease:** the tenant, the unit, the rent and the deposit.
+3. **Rent invoices** are made every month by themselves.
+4. **Collect rent:** the tenant pays by M-Pesa. With automatic M-Pesa the payment is matched to the tenant and receipted by itself, and the money goes straight to the landlord. Cash and bank payments are recorded by hand.
+5. **Who owes what:** one screen shows every tenant's balance and who is late. Reminders go out by SMS or email.
+6. **Tenants** have their own rent account where they see what they owe, pay and report repairs.
+
+Landlords can start free for up to 5 occupied units.
+
+**Show them:** the list of who owes what, and a payment being recorded with its receipt.
+
+**Listen for:** "tenants say they paid and I can't prove it", "the caretaker collects cash", "I chase rent every month".
+
+### School (Zaroda School)
+
+**What they do:** run a school: learners, classes, fees, marks and report cards. Users are the head teacher, teachers, the bursar and parents.
+
+**The flow:**
+
+1. **Sign up** through **your own sign-up link** (Team app → **Schools**), so the school is credited to you. Start with one class; the rest of the school can join later.
+2. **Add learners** by uploading the admission list, or one by one.
+3. **Invite teachers,** each to their own classes. The timetable can be made automatically.
+4. **Fees:** set the fee structure and send invoices. Parents pay by M-Pesa and the payment is matched to the learner by itself.
+5. **Marks and report cards:** teachers enter marks, and CBC report cards are printed.
+6. **Parents** see fees, results and messages on their phones.
+
+Schools pay once a year.
+
+**Show them:** the practice school: a learner's fee balance and a report card.
+
+**Listen for:** "parents say they paid fees", "report cards take weeks", "we lose records".
+
+### Construction (ZARODA Build)
+
+**What they do:** contractors who build and repair buildings and roads. They run projects, buy materials, pay workers and get paid by clients in stages.
+
+**The flow:**
+
+1. **Project:** add the contract and its bill of quantities (the list of all the work and its prices).
+2. **Site work:** the site supervisor records the workers present (the muster), the site diary, photos and safety on a phone.
+3. **Materials:** request, approve and buy materials. The site store records what arrives and what is used.
+4. **Valuations:** the quantity surveyor values the work done, and the client pays in stages.
+5. **Wages:** the pay run for workers is prepared, then approved by a second person.
+6. **The director** sees every project's cost, profit and delays on one screen.
+
+**Show them:** the director's home screen, and the site screens on a phone.
+
+**Listen for:** "materials disappear from site", "I don't know if this project makes money".
+
+### Farm (ZARODA Shamba)
+
+**What they do:** dairy, poultry, pigs, goats and crops.
+
+**The flow:**
+
+1. **Set up once:** the farm's parts (sheds, fields, poultry houses), and the animals or flocks.
+2. **Daily records:** milk per cow, eggs per flock, feed given. Herdsmen record on their phones.
+3. **Health:** treatments and vaccines. Zaroda **blocks the sale** of milk or meat while a drug's withdrawal period is still running.
+4. **Crops:** planting, spraying and harvest for each field.
+5. **Sell** milk, eggs and produce at the till or to buyers on credit.
+6. **Workers:** wages, including casual workers.
+7. **Reports:** profit for each part of the farm, such as the dairy or the layers.
+
+There is a free plan for small farms.
+
+**Show them:** a cow's milk record, and the profit for the dairy.
+
+**Listen for:** "I don't know which cow pays", "feed costs are eating me".
+
+### Riders
+
+**What they do:** boda boda, tuk tuk and car riders who deliver orders from shops that sell online.
+
+**The flow:** sign the rider up on the **Riders** page and tell them their PIN. Zaroda approves them. They then sign in with their phone number and PIN, see delivery jobs, quote a delivery fee, and are paid cash on delivery.
+
+### Which businesses you can sign up from the Team app
+
+On **Shops → Sign up a shop**, the "Type of business" list shows the types you can sign up there. **Schools** sign up through your link, and **riders** on the Riders page. For a contractor (Build) or a farm (Shamba), ask your team leader how to sign it up so that it is credited to you.
+
+### Now practise
+
+Open the training account for the type you just read and **walk through its flow from step 1 to the end**, as if you were the owner. When you can do the whole flow without looking at this guide, you are ready to show it to a real owner.
+
+## 6. Your first week, step by step
 
 ### Day 1: Get into the Team app
 
@@ -99,6 +359,8 @@ Business owners do not buy apps. They buy **solutions to their problems**. Learn
 5. Look around: **Home, Shops, Schools, Riders, Earnings, Setup fees**. You cannot break anything by looking.
 
 ### Day 2: Practise with training accounts
+
+First read **part 5** for the business type you will practise, so you know its flow before you touch the app.
 
 On your **Home** page there is a list of **training accounts**. These are pretend businesses (a shop, a restaurant, a salon, a school and more) with sample products and sales. The whole team shares them. They are never billed.
 
@@ -119,7 +381,7 @@ Watch your leader visit businesses. Then you do one visit while your leader watc
 
 Aim for 10 good conversations, not 10 sign-ups. Sign-ups will come.
 
-## 6. The workflow: from first visit to getting paid
+## 7. The workflow: from first visit to getting paid
 
 This is the path every business follows. Learn it in order.
 
@@ -144,7 +406,7 @@ On the **Schools** page there is your own **sign-up link**. Send it to the schoo
 
 On the **Riders** page, sign up a rider with their name, phone and vehicle. Tell them their PIN (it is shown once). Zaroda approves them before they can take deliveries.
 
-## 7. How you earn
+## 8. How you earn
 
 - You earn a share of every subscription your businesses pay, for a number of months after they sign up.
 - You earn a share of the commission Zaroda collects when your shops sell online.
@@ -154,7 +416,7 @@ On the **Riders** page, sign up a rider with their name, phone and vehicle. Tell
 
 Your team's exact rates are on your **Home** page. Your money, month by month, is on the **Earnings** page.
 
-## 8. The Team app, screen by screen
+## 9. The Team app, screen by screen
 
 | Screen | What you use it for |
 |---|---|
@@ -167,7 +429,7 @@ Your team's exact rates are on your **Home** page. Your money, month by month, i
 | **Members** | Team leaders only: add and manage team members |
 | **Share** | Send the Team app link to someone by WhatsApp or SMS |
 
-## 9. eTIMS explained
+## 10. eTIMS explained
 
 This is the most important part for your field work. Many owners refuse a POS because they believe:
 
@@ -248,7 +510,7 @@ Her price did not change. Her customer pays the same. The only difference is tha
 
 In Kiswahili: **eTIMS ni risiti ya KRA, si kodi. POS haikulazimishi kutoza VAT.**
 
-## 10. Do and do not
+## 11. Do and do not
 
 | Do | Do not |
 |---|---|
@@ -261,13 +523,13 @@ In Kiswahili: **eTIMS ni risiti ya KRA, si kodi. POS haikulazimishi kutoza VAT.*
 | Say "I will check" when you do not know | Make up an answer or a promise |
 | Dress neat, arrive on time, smile | Argue with an owner who says no today |
 
-## 11. Getting help
+## 12. Getting help
 
 - **Your team leader** is your first call for anything: the app, a hard customer, your earnings.
 - **The app user guides** explain every screen of ZARODA Shop, Build, Shamba and Rentals step by step.
 - **Zaroda** on WhatsApp: 0781 230 805.
 
-## 12. Check yourself
+## 13. Check yourself
 
 Can you answer these without looking? If yes, you are ready to go out.
 
@@ -279,5 +541,9 @@ Can you answer these without looking? If yes, you are ready to go out.
 6. Why would a school prefer to buy from a shop that gives eTIMS invoices?
 7. Where in the Team app do you record a setup fee?
 8. When does money you earn show on the Earnings page?
+9. In a restaurant, why does selling one plate of food reduce several items in stock?
+10. A school supplier delivers books today. When does the school pay, and what papers does Zaroda make?
+11. What happens to the materials when a uniform maker gives a tailor a job?
+12. Why is a hotel room never sold twice?
 
 Welcome to the team. Learn a little every day, ask many questions, and help businesses grow. When they grow, you grow.
