@@ -160,6 +160,7 @@ model Organization {
   payrollRuns               PayrollRun[]
   rosterShifts              RosterShift[]
   mpesaStkRequests          MpesaStkRequest[]
+  posPaymentSettings        PosPaymentSettings?
   subscription              Subscription?
   onlineStore               OnlineStore?
   onlineOrders              OnlineOrder[]
@@ -1269,6 +1270,8 @@ model MpesaStkRequest {
   id                 String           @id @default(uuid())
   organizationId     String
   checkoutRequestId  String           @unique
+  // Whose M-Pesa the push went through: 'PLATFORM' (Zaroda's env Daraja app), or the business's own 'DARAJA' / 'TUMA'.
+  gateway            String           @default("PLATFORM")
   // The clientId the terminal will use for the eventual /sales POST -
   // lets the callback (and a supervisor debugging a stuck payment) trace
   // an STK request back to the sale it's for before that sale exists.
@@ -1285,6 +1288,29 @@ model MpesaStkRequest {
 
   @@index([organizationId])
   @@map("mpesa_stk_requests")
+}
+
+// The business's own M-Pesa for till STK pushes: its Tuma account (money straight to an Equity account) or its own
+// Paybill/Till through Daraja. Keys encrypted with SECRETS_ENCRYPTION_KEY, never returned to the browser.
+model PosPaymentSettings {
+  id                           String   @id @default(uuid())
+  organizationId               String   @unique
+  paymentGateway               String   @default("TUMA") // 'TUMA' | 'DARAJA'
+  tumaEmail                    String?
+  tumaApiKeyEncrypted          String?
+  mpesaAccountType             String? // 'PAYBILL' | 'TILL'
+  mpesaShortcode               String?
+  mpesaTillNumber              String?
+  mpesaConsumerKeyEncrypted    String?
+  mpesaConsumerSecretEncrypted String?
+  mpesaPasskeyEncrypted        String?
+  mpesaEnvironment             String   @default("production")
+  createdAt                    DateTime @default(now())
+  updatedAt                    DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@map("pos_payment_settings")
 }
 
 enum DiscountType {

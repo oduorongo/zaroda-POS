@@ -43,6 +43,14 @@ Sign in at **app.zarodashop.com** with your email and password: one sign-in for 
 4. **Staff**: everyone who will sell, with their role and PIN.
 5. **Inventory**: your opening stock in each branch.
 6. **The till**: set up each tablet or phone as a till (see **The till**).
+7. **M-Pesa payments** (Money menu): connect your own M-Pesa so the till's M-Pesa prompts pay straight into your account (see **M-Pesa payments** below).
+
+### M-Pesa payments
+The owner or a manager connects one of these, typing the keys themselves on their own device:
+- **Tuma**: for a business with no Paybill but an **Equity Bank** account. Sign up at tuma.co.ke with the Equity account, copy the **API key** from **Developer API** in the Tuma merchant portal, then in **M-Pesa payments** choose **Tuma** and enter the Tuma email and API key. Payments go straight to the Equity account.
+- **My own Paybill / Till**: on Safaricom **Daraja**, create an app, take **M-Pesa Express** live for your Paybill or Till, and copy the **consumer key**, **consumer secret** and **passkey**. In **M-Pesa payments** choose **My own Paybill / Till** and enter them with your Paybill (or store and Till) number.
+
+Zaroda checks the keys with Tuma or Safaricom before saving, stores them encrypted and never shows them again. If you have only connected M-Pesa for the **online shop**, the till uses that until you connect here. Test it with a small sale to your own phone.
 
 ---
 

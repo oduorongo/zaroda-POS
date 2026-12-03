@@ -26,9 +26,23 @@ const smallButton = "rounded border border-border px-2 py-1 text-xs hover:bg-bac
  * Paybill/Till through Safaricom. The keys are checked with the provider before saving, stored encrypted, and are
  * never shown again.
  */
-export function MpesaSettingsPanel({ onChange }: { onChange?: (s: MpesaSettings) => void }) {
+export function MpesaSettingsPanel({
+  onChange,
+  base = "/rental/mpesa",
+  what = "rent",
+  intro = "Tenants get an M-Pesa prompt on their phone and the rent is recorded the moment they pay. The money goes to YOUR account, never to Zaroda.",
+  notReady = "Not connected yet - you can still record payments by hand",
+  startOpen = false,
+}: {
+  onChange?: (s: MpesaSettings) => void;
+  base?: string;
+  what?: string;
+  intro?: string;
+  notReady?: string;
+  startOpen?: boolean;
+}) {
   const [settings, setSettings] = useState<MpesaSettings | null>(null);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   const [tab, setTab] = useState<"TUMA" | "DARAJA">("TUMA");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,7 +56,7 @@ export function MpesaSettingsPanel({ onChange }: { onChange?: (s: MpesaSettings)
   }
 
   useEffect(() => {
-    apiGet<MpesaSettings>("/rental/mpesa/settings")
+    apiGet<MpesaSettings>(`${base}/settings`)
       .then(apply)
       .catch((err) => setError(err instanceof ApiError ? err.message : "Could not load the M-Pesa settings."));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -64,7 +78,7 @@ export function MpesaSettingsPanel({ onChange }: { onChange?: (s: MpesaSettings)
   const connectTuma = (e: React.FormEvent) => {
     e.preventDefault();
     void run(
-      () => apiPost<MpesaSettings>("/rental/mpesa/tuma", { email: tuma.email.trim(), apiKey: tuma.apiKey.trim() }),
+      () => apiPost<MpesaSettings>(`${base}/tuma`, { email: tuma.email.trim(), apiKey: tuma.apiKey.trim() }),
       () => setTuma({ email: "", apiKey: "" }),
     );
   };
@@ -73,7 +87,7 @@ export function MpesaSettingsPanel({ onChange }: { onChange?: (s: MpesaSettings)
     e.preventDefault();
     void run(
       () =>
-        apiPost<MpesaSettings>("/rental/mpesa/daraja", {
+        apiPost<MpesaSettings>(`${base}/daraja`, {
           accountType: daraja.accountType,
           shortcode: daraja.shortcode.trim(),
           tillNumber: daraja.accountType === "TILL" ? daraja.tillNumber.trim() : undefined,
@@ -90,7 +104,7 @@ export function MpesaSettingsPanel({ onChange }: { onChange?: (s: MpesaSettings)
     ? "Loading..."
     : settings.ready
       ? `Connected: ${settings.paymentGateway === "DARAJA" ? `your own ${settings.mpesaAccountType === "TILL" ? "Till" : "Paybill"} ${settings.mpesaTillNumber ?? settings.mpesaShortcode}` : `Tuma (${settings.tumaEmail})`}`
-      : "Not connected yet - you can still record payments by hand";
+      : notReady;
 
   return (
     <div className="rounded-lg border border-border bg-surface p-3">
@@ -105,7 +119,7 @@ export function MpesaSettingsPanel({ onChange }: { onChange?: (s: MpesaSettings)
       {open && (
         <div className="mt-3 space-y-3">
           <p className="text-xs text-secondary-500">
-            Tenants get an M-Pesa prompt on their phone and the rent is recorded the moment they pay. The money goes to YOUR account, never to Zaroda.
+            {intro}
           </p>
           {error && <p className="rounded-md bg-red-950 p-2 text-sm text-red-300">{error}</p>}
           <div className="flex gap-2">
@@ -125,9 +139,9 @@ export function MpesaSettingsPanel({ onChange }: { onChange?: (s: MpesaSettings)
               {settings?.tumaConnected && (
                 <div className="flex flex-wrap items-center gap-2 sm:col-span-3">
                   {settings.paymentGateway !== "TUMA" && (
-                    <button type="button" className={smallButton} disabled={busy} onClick={() => void run(() => apiPost<MpesaSettings>("/rental/mpesa/gateway", { gateway: "TUMA" }))}>Use Tuma for rent</button>
+                    <button type="button" className={smallButton} disabled={busy} onClick={() => void run(() => apiPost<MpesaSettings>(`${base}/gateway`, { gateway: "TUMA" }))}>Use Tuma for {what}</button>
                   )}
-                  <button type="button" className={smallButton} disabled={busy} onClick={() => window.confirm("Disconnect Tuma?") && void run(() => apiDelete<MpesaSettings>("/rental/mpesa/tuma"))}>Disconnect</button>
+                  <button type="button" className={smallButton} disabled={busy} onClick={() => window.confirm("Disconnect Tuma?") && void run(() => apiDelete<MpesaSettings>(`${base}/tuma`))}>Disconnect</button>
                 </div>
               )}
             </form>
@@ -155,9 +169,9 @@ export function MpesaSettingsPanel({ onChange }: { onChange?: (s: MpesaSettings)
               {settings?.mpesaConnected && (
                 <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
                   {settings.paymentGateway !== "DARAJA" && (
-                    <button type="button" className={smallButton} disabled={busy} onClick={() => void run(() => apiPost<MpesaSettings>("/rental/mpesa/gateway", { gateway: "DARAJA" }))}>Use my Paybill / Till for rent</button>
+                    <button type="button" className={smallButton} disabled={busy} onClick={() => void run(() => apiPost<MpesaSettings>(`${base}/gateway`, { gateway: "DARAJA" }))}>Use my Paybill / Till for {what}</button>
                   )}
-                  <button type="button" className={smallButton} disabled={busy} onClick={() => window.confirm("Disconnect your Paybill / Till?") && void run(() => apiDelete<MpesaSettings>("/rental/mpesa/daraja"))}>Disconnect</button>
+                  <button type="button" className={smallButton} disabled={busy} onClick={() => window.confirm("Disconnect your Paybill / Till?") && void run(() => apiDelete<MpesaSettings>(`${base}/daraja`))}>Disconnect</button>
                 </div>
               )}
               <p className="text-xs text-secondary-500 sm:col-span-3">

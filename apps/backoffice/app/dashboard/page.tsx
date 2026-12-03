@@ -41,6 +41,7 @@ import {
   Tags,
   Shirt,
   Coins,
+  Smartphone,
 } from "lucide-react";
 import { getSession, clearSession, isBackofficeRole, homePath, type Session } from "../../lib/auth";
 import { useIdleLogout } from "../../hooks/use-idle-logout";
@@ -124,6 +125,13 @@ const MANAGER_TILES: Tile[] = [
     description: "A cash box for small costs: vouchers, top-ups, counts and the petty cash book.",
     icon: Coins,
     tone: "bg-rose-600",
+  },
+  {
+    href: "/settings/mpesa",
+    label: "M-Pesa payments",
+    description: "Connect your Paybill, Till or Equity account (Tuma) so till M-Pesa goes straight to you.",
+    icon: Smartphone,
+    tone: "bg-emerald-600",
   },
   {
     href: "/settings/tax",

@@ -525,17 +525,17 @@ Setting up M-Pesa is part of setting up every business. Without it the till cann
 
 1. On the **owner's phone or computer**, the owner signs in to the **Safaricom Daraja** website with their own account (or creates one).
 2. They create an app, take **M-Pesa Express** live for their Paybill, and copy the **consumer key**, **consumer secret** and **passkey**. Safaricom may take a few days to approve going live.
-3. In the Zaroda back office the owner opens the M-Pesa payment settings, chooses **My own M-Pesa (Paybill or Till)**, and types the Paybill or Till number and the three keys.
+3. In the Zaroda back office the owner opens **Money → M-Pesa payments**, chooses **My own Paybill / Till**, and types the Paybill (or store and Till) number and the three keys.
 4. Zaroda checks the keys with Safaricom and keeps them locked away. They are never shown again.
 
 **Way 2: Equity account through TUMA**
 
 1. On the **owner's phone or computer**, the owner signs up at **tuma.co.ke** and links their **Equity Bank** account.
 2. In the TUMA merchant portal they open **Developer API** and copy their **API key**.
-3. In the Zaroda back office the owner opens the M-Pesa payment settings, chooses **TUMA**, and types their TUMA email and API key.
+3. In the Zaroda back office the owner opens **Money → M-Pesa payments**, chooses **Tuma**, and types their TUMA email and API key.
 4. Zaroda checks the key with TUMA and keeps it locked away.
 
-**Where in Zaroda:** for a shop, **Online shop settings → Payments**; for a landlord, **Rentals → M-Pesa settings**.
+**Where in Zaroda:** for a shop's till, **Money → M-Pesa payments** (also on the dashboard). A shop with an online shop connects it there too, under **Online shop → Payments**; until the till has its own, it uses the online shop's. For a landlord, **Rentals → Rent → M-Pesa settings**.
 
 **Everything happens on the owner's device.** The owner signs in to Daraja or TUMA and types the keys themselves. You show them where to tap. **The keys are like a password: never type them on your phone, never write them down, and never ask the owner to send them to you by WhatsApp or SMS.**
 
