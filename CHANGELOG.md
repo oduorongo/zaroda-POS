@@ -1,5 +1,11 @@
 # Changelog
 
+## Vercel: fewer builds per day (2026-12-03)
+
+- All five Vercel apps (backoffice, marketing, platform-admin, storefront, terminal-pwa): pushes to branches other than main no longer create a Vercel deployment at all (git.deploymentEnabled), instead of creating one that the skip rule then cancelled. Cancelled deployments still counted toward the daily limit.
+- The skip rule on main now compares against the app's last successful deployment (VERCEL_GIT_PREVIOUS_SHA) instead of only the previous commit, so an app whose build was rate-limited or failed is rebuilt on the next push instead of being skipped while still out of date. If that commit is unknown, it builds.
+- No DB step.
+
 ## Team app new member guide (2026-12-02)
 
 - New /team/guide (public/guides/team.md), open before and after sign-in: what Zaroda is, words you will hear, a team member's role and golden rules, the problems each app solves, the first week step by step, the workflow from first visit to getting paid, how earnings work, the Team app screen by screen, a dedicated eTIMS explainer (eTIMS is not VAT, the VAT threshold, why eTIMS wins big buyers, answers to owners' objections, what never to say), do's and don'ts, help and a self-check quiz. Written in simple English for recruits who have never used a business system.
