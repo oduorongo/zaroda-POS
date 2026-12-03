@@ -12,7 +12,7 @@ const landing = (domain: string | undefined, local: string) => (host(domain) ? `
 const APPS = [
   {
     name: "Shop",
-    what: "Point of sale for shops, supermarkets, hotels, restaurants, salons and online shops.",
+    what: "POS & ERP for shops, supermarkets, hotels, restaurants, salons and online shops: the till, stock, buying, staff and payroll, and the books.",
     href: process.env.NEXT_PUBLIC_MARKETING_URL ?? "https://www.zarodashop.com",
   },
   {

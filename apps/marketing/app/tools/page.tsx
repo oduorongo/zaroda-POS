@@ -21,7 +21,7 @@ import {
 import { Card, CardContent, Badge } from "@zaroda/ui";
 
 export const metadata: Metadata = {
-  title: "Free Business Tools — Zaroda POS",
+  title: "Free Business Tools — Zaroda Shop",
   description: "Free, browser-based tools for Kenyan shops — barcode, QR & WiFi QR codes, invoices, receipts, price tags, business cards, purchase orders, and a profit margin calculator. No sign-up required.",
   alternates: { canonical: "https://zarodashop.com/tools" },
 };
@@ -219,7 +219,7 @@ export default function ToolsPage() {
       <section className="pt-8">
         <div className="mx-auto max-w-6xl px-6">
           <h2 className="text-lg font-semibold text-foreground">In your Zaroda account</h2>
-          <p className="mt-1 text-sm text-secondary-500">Already built into Zaroda POS for restaurants and shops.</p>
+          <p className="mt-1 text-sm text-secondary-500">Already built into Zaroda Shop, the POS & ERP for restaurants and shops.</p>
           <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
             {ACCOUNT_TOOLS.map((tool) => (
               <ToolCard key={tool.title} tool={tool} />
@@ -244,7 +244,7 @@ export default function ToolsPage() {
         <div className="mx-auto max-w-3xl px-6">
           <h2 className="text-2xl font-bold text-foreground">Want these built into your till?</h2>
           <p className="mt-2 text-secondary-500">
-            Zaroda POS handles barcodes, receipts, and reporting automatically at the point of sale.
+            Zaroda Shop handles barcodes, receipts, stock and the books automatically, from the point of sale to the accounts.
           </p>
           <Link href="/signup" className="mt-6 inline-block rounded-md bg-primary-600 px-6 py-3 font-semibold text-white hover:bg-primary-700">
             Start free trial

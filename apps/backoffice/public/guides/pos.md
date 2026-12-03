@@ -1,6 +1,6 @@
-# Zaroda POS: user guide
+# Zaroda Shop: user guide
 
-Zaroda POS runs a Kenyan business (a shop, restaurant, hotel, salon and more): the till, stock, suppliers, customers, staff, money, tax (including KRA eTIMS) and, if you want it, an online shop with delivery by riders.
+Zaroda Shop is a **POS and ERP**: one system that runs a Kenyan business (a shop, restaurant, hotel, salon and more), not just the counter: the till, stock, suppliers, customers, staff, money, tax (including KRA eTIMS) and, if you want it, an online shop with delivery by riders.
 It has three parts:
 - **The back office** (on a computer, tablet or phone): set up the shop, manage products and stock, see reports, run the books.
 - **The till** (on any tablet or phone at the counter): sell, take M-Pesa or cash, open and close shifts, do returns.
