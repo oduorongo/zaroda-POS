@@ -1,5 +1,20 @@
 # Changelog
 
+## Till M-Pesa goes to the business's own account (2026-12-03)
+
+- The till's STK push now goes through the business's OWN M-Pesa: its Tuma account (money straight to an Equity Bank account, for a business with no Paybill) or its own Paybill/Till through Safaricom Daraja. Before, every till push used Zaroda's single Daraja app from env.
+- Order: the till's own settings, else the online shop's connected M-Pesa, else Zaroda's env Daraja app as before (no change for anyone who has connected nothing).
+- New back office screen **Money → M-Pesa payments** (/settings/mpesa, owner/manager), with a dashboard tile; it reuses the rentals M-Pesa panel. API: GET /payments/mpesa/settings, POST/DELETE /payments/mpesa/tuma and /payments/mpesa/daraja, POST /payments/mpesa/gateway. Keys are checked with Tuma/Safaricom, stored encrypted, never returned.
+- Own Daraja pushes settle as before: the callback is only a hint and Safaricom's STK query (with the business's keys) decides. Tuma pushes call back on a secret per-request address and only a complete, matching success settles; otherwise a paid Tuma status check, at most twice per push.
+- When nothing is connected and Zaroda's env keys are missing, the till now says to connect M-Pesa in the back office instead of a server error.
+- Team guide and shop user guide point to Money → M-Pesa payments.
+- DB step BEFORE merge: `prisma migrate deploy` (20270128100000_pos_payment_settings: new `pos_payment_settings` table, `mpesa_stk_requests.gateway` defaulting to PLATFORM), then apply-rls (new table pos_payment_settings). Needs `PUBLIC_API_BASE_URL` and `SECRETS_ENCRYPTION_KEY` on the API (already used by the online shop and rentals).
+
+## Team guide: setting up M-Pesa STK push (2026-12-03)
+
+- /team/guide part 8 has a new section, "Setting up M-Pesa STK push": what an STK push is, which way fits the business (a Paybill through Safaricom Daraja, or TUMA straight to an Equity Bank account when there is no Paybill), the steps for each, where the settings are in Zaroda, that the owner types the keys on their own device, and a test sale. STK push, Paybill, Daraja and TUMA added to the word list; M-Pesa setup added to "Help them start", the do-and-do-not table and two self-check questions.
+- Text only. No DB step, no API change.
+
 ## Web pages brand Zaroda Shop as a POS & ERP (2026-12-03)
 
 - Marketing site (zarodashop.com): one name, "Zaroda Shop", described as a POS & ERP instead of "Zaroda POS". Site title, description, keywords and social cards; home page headline ("the POS & ERP that runs your whole business") and intro; the capability grid is now "More than a till: a full business system (ERP)" with three new cards (Buying & Suppliers, Staff & Payroll, Accounts That Keep Themselves); features page intro and three new sections for the same; industries page title and intro; nav, footer (now © Zaroda Solutions), "Choose your app", tools and pricing/sign-up page titles.

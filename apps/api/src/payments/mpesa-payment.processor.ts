@@ -1,4 +1,4 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import { Injectable, InternalServerErrorException, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
   PaymentInitiationResult,
@@ -39,8 +39,8 @@ export class MpesaPaymentProcessor implements PaymentProcessor {
   private requireConfig(key: string): string {
     const value = this.config.get<string>(key);
     if (!value) {
-      throw new InternalServerErrorException(
-        `M-Pesa is not configured (${key} missing) - STK push cannot be initiated until Daraja credentials are set.`,
+      throw new ServiceUnavailableException(
+        `M-Pesa is not set up for this business yet (${key} missing). The owner connects their Paybill, Till or Equity account (Tuma) in the back office: Money > M-Pesa payments.`,
       );
     }
     return value;
