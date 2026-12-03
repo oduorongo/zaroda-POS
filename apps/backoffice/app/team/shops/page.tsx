@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Badge, Button, EmptyState, LoadingState, PasswordInput } from "@zaroda/ui";
 import { ApiError } from "../../../lib/api";
 import { TeamShell } from "../../../components/team-shell";
+import { TeamProductLinks } from "../../../components/team-product-links";
 import { teamGet, teamPlans, teamPost, type TeamMe, type TeamPlan, type TeamShop } from "../../../lib/team-api";
 
 const STATUS: Record<NonNullable<TeamShop["subscription"]>["status"], { label: string; variant: "success" | "warning" | "error" | "neutral" }> = {
@@ -138,6 +139,8 @@ function ShopsBody({ me }: { me: TeamMe }) {
         <b>Sign-up is done only on the owner&apos;s own phone or computer, never on yours.</b> Open this page on their device, fill it in with them,
         let them choose their own password, then sign out of the Team app there.
       </p>
+
+      <TeamProductLinks agentId={me.agent.id} />
 
       {created && (
         <div className="rounded-lg border border-success-600/40 bg-success-50 p-4 text-sm">
@@ -295,6 +298,8 @@ function ShopsBody({ me }: { me: TeamMe }) {
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-semibold">{s.name}</span>
+                  {s.industryType === "CONSTRUCTION" && <Badge variant="neutral">ZARODA Build</Badge>}
+                  {s.industryType === "FARM" && <Badge variant="neutral">ZARODA Shamba</Badge>}
                   {s.subscription && <Badge variant={STATUS[s.subscription.status].variant}>{STATUS[s.subscription.status].label}</Badge>}
                   {!s.isActive && <Badge variant="error">Deactivated</Badge>}
                   {s.onlineShop.isPublished && <Badge variant="success">Selling online</Badge>}

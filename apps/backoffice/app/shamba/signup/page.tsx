@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { decodeRole, setSession } from "../../../lib/auth";
 import { openApp } from "../../../lib/product";
+import { SalesRefField, useSalesRef } from "../../../components/sales-ref-field";
 import { ShambaPublicFrame } from "../../../components/shamba/frame";
 import { SHAMBA_BRAND, SHAMBA_INK, inputClass } from "../../../lib/shamba";
 
@@ -14,6 +15,7 @@ const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:300
 export default function ShambaSignup() {
   const router = useRouter();
   const [f, setF] = useState({ organizationName: "", ownerFullName: "", ownerEmail: "", ownerPassword: "", county: "" });
+  const salesRef = useSalesRef();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
@@ -34,6 +36,7 @@ export default function ShambaSignup() {
           ownerEmail: f.ownerEmail.trim(),
           ownerPassword: f.ownerPassword,
           county: f.county || undefined,
+          salesRef: salesRef.value,
         }),
       });
       const json = await res.json().catch(() => ({}));
@@ -78,6 +81,7 @@ export default function ShambaSignup() {
               ))}
             </select>
           </label>
+          <SalesRefField salesRef={salesRef} inputClassName={inputClass} />
           {error && <p className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-red-800">{error}</p>}
           <button type="submit" disabled={busy} className="w-full rounded-lg p-3 font-semibold text-white disabled:opacity-50" style={{ background: SHAMBA_BRAND.orange }}>
             {busy ? "Setting up your farm..." : "Create my farm"}

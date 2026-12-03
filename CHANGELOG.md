@@ -1,5 +1,13 @@
 # Changelog
 
+## Build and Shamba sign-ups credited to the team member automatically (2026-12-03)
+
+- API: POST /auth/register takes an optional `salesRef` (a team member's id from their link, or their phone or email). The business is credited to that member if they are active; otherwise, or with no `salesRef`, to the self sign-up member as before. A typed phone or email that matches no member is refused with a clear message, so credit is never lost silently; a stale link just falls back. New `signupAgent` in sales-teams/self-signups.ts (tests in self-signups.spec.ts); `phoneKey` moved there and is still exported from school-sales.ts.
+- ZARODA Build and ZARODA Shamba sign-up pages read `?agent=` from the address. Without it they show an optional "ZARODA team member's phone or email" box.
+- Team app, Shops page: each member's own ZARODA Build and ZARODA Shamba sign-up links (Share, Copy link). Contractors and farms in the list are marked ZARODA Build / ZARODA Shamba.
+- Team guide: Build and Shamba are signed up with the member's own links and credited automatically; members visit businesses on their own (Day 4 and 5 rewritten; the leader no longer goes along on first visits).
+- No DB step: uses the existing organization sales team and member fields.
+
 ## Team guide: school online ordering, Build and Shamba sign-up (2026-12-03)
 
 - /team/guide part 5: school supplier now explains the school's side of online ordering (joining link and own PIN, sign in with phone and PIN, new order from the school price list with LPO, accepting quotations, following orders and confirming receipt, invoices and statement, tender adverts). Uniform maker points to the same flow for school orders of pieces and sets.

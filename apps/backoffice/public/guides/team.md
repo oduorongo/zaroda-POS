@@ -57,7 +57,7 @@ You are the face of Zaroda in your area. Business owners will trust Zaroda becau
 
 ### What your team leader does
 
-Your team leader added you to the team and sent you your sign-in link and temporary password. They train you, go with you on your first visits, answer your questions and see the work of the whole team. Ask them when you are stuck. That is their job.
+Your team leader added you to the team and sent you your sign-in link and temporary password. They train you, answer your questions and see the work of the whole team. **You visit businesses on your own**; your leader is a phone call away. Ask them when you are stuck. That is their job.
 
 ### Golden rules
 
@@ -316,7 +316,7 @@ Schools pay once a year.
 
 ### Construction (ZARODA Build)
 
-**A separate app.** ZARODA Build has its **own website** (build.zarodasolutions.app). It is not part of the shop app, and you do not sign contractors up from the Shops page.
+**A separate app.** ZARODA Build has its **own website** (build.zarodasolutions.app). It is not part of the shop app. You sign contractors up with **your own ZARODA Build link**, found on the Team app's **Shops** page.
 
 **What they do:** contractors who build and repair buildings and roads. They run projects, buy materials, pay workers and get paid by clients in stages.
 
@@ -335,7 +335,7 @@ Schools pay once a year.
 
 ### Farm (ZARODA Shamba)
 
-**A separate app.** ZARODA Shamba has its **own website** (shamba.zarodasolutions.app). It is not part of the shop app, and you do not sign farms up from the Shops page.
+**A separate app.** ZARODA Shamba has its **own website** (shamba.zarodasolutions.app). It is not part of the shop app. You sign farms up with **your own ZARODA Shamba link**, found on the Team app's **Shops** page.
 
 **What they do:** dairy, poultry, pigs, goats and crops.
 
@@ -369,10 +369,10 @@ There is a free plan for small farms.
 | Online shop | Sign up the shop first; then ask your leader to have Zaroda switch on the online shop |
 | School | Send your own link from Team app → **Schools** |
 | Rider | Team app → **Riders** |
-| Contractor (Build) | On the owner's device, at **build.zarodasolutions.app → Start free** |
-| Farm (Shamba) | On the owner's device, at **shamba.zarodasolutions.app → Start free** |
+| Contractor (Build) | Your own **ZARODA Build link** (Team app → **Shops**): open it on the owner's phone or send it to them |
+| Farm (Shamba) | Your own **ZARODA Shamba link** (Team app → **Shops**): open it on the owner's phone or send it to them |
 
-**Contractors and farms sign up on their own websites**, not in the Team app, so the system cannot tell that you brought them. **The same day, send your team leader the business name and the owner's email**, so Zaroda can record the business as yours.
+**Contractors and farms sign up on their own websites**, not in the Team app. Your own links on the **Shops** page carry your name, so a business that signs up through one is **credited to you automatically** and appears in your Shops list marked ZARODA Build or ZARODA Shamba. If the owner signs up without your link, they can type **your phone number or email** in the box "ZARODA team member's phone or email" on the sign-up form, and it is credited to you the same way.
 
 ### Now practise
 
@@ -403,9 +403,13 @@ On your **Home** page there is a list of **training accounts**. These are preten
 
 Pick the app that fits most businesses near you (for most people this is ZARODA Shop). Read its user guide and practise its demo until you can show it in 5 minutes.
 
-### Day 4 and 5: Go out with your leader
+### Day 4 and 5: Your first visits
 
-Watch your leader visit businesses. Then you do one visit while your leader watches. Ask for feedback after.
+Go out on your own. Start with businesses near you, and with a type you have practised.
+
+1. Before each visit, read that type's flow in **part 5** again and open its training account on your phone.
+2. After each visit, write down what the owner asked and what you could not answer.
+3. Call or message your team leader with those questions the same day. Next time you will have the answer.
 
 ### End of week 1
 
@@ -420,7 +424,7 @@ This is the path every business follows. Learn it in order.
 3. **Find the pain.** Ask: "Do you ever lose goods or money? Do you know your profit last month? Do customers ask for eTIMS receipts?"
 4. **Show, do not tell.** Open the training account on your phone and show the exact thing that solves their pain. Keep it short.
 5. **Agree the plan and price.** Show the plans in the sign-up form. For a monthly Basic plan you can agree a price within the range the form shows.
-6. **Sign up on the owner's device.** Open the Team app on **their** phone, go to **Shops → Sign up a shop** (contractors and farms sign up on their own websites: see part 5), fill it in with them, let them type their own email and password, then **sign out of the Team app** on their phone.
+6. **Sign up on the owner's device.** Open the Team app on **their** phone, go to **Shops → Sign up a shop** (contractors and farms: open your own Build or Shamba link from the Shops page instead), fill it in with them, let them type their own email and password, then **sign out of the Team app** on their phone.
 7. **Setup fee (if you charge one).** Collect it, then record it on **Setup fees** straight away. Give the owner the receipt number.
 8. **Help them start the same day.** Add their main products, make one real sale together, show them the report.
 9. **Follow up during the trial.** Visit or call on day 2, day 7 and day 12. Answer questions. Check on **Shops** that they are making sales.
@@ -576,6 +580,6 @@ Can you answer these without looking? If yes, you are ready to go out.
 11. What happens to the materials when a uniform maker gives a tailor a job?
 12. Why is a hotel room never sold twice?
 13. How does a school sign in and place an order with a school supplier or uniform maker?
-14. Where do you sign up a contractor or a farm, and what must you send your team leader afterwards?
+14. How do you sign up a contractor or a farm so that it is credited to you?
 
 Welcome to the team. Learn a little every day, ask many questions, and help businesses grow. When they grow, you grow.
