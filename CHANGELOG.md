@@ -1,5 +1,9 @@
 # Changelog
 
+## eTIMS guide: X and Z reports explained (2026-12-04)
+
+- /guide/etims part 7 has a new "X and Z reports" section: what each is (a table), "X looks, Z closes", that a Z cannot be undone and starts the next X from zero, how to use them in Zaroda (KRA eTIMS → X, Z and item reports), and the PLU and closing stock reports. The manager's row in "Who does what" includes the X and Z reports. Text only. No DB step, no API change.
+
 ## eTIMS explained, for owners and managers (2026-12-04)
 
 - New public page **/guide/etims** (public/guides/etims.md): the team guide's eTIMS part rewritten for owners and managers. What eTIMS is, who must use it, eTIMS vs VAT and the KES 5 million VAT threshold, an example, how it helps the business, asking suppliers for eTIMS invoices (and Purchases in Zaroda), setting up eTIMS in Zaroda step by step (OSCU, PIN, branch ID and device serial, KRA's lists, products, Send sales to KRA, test then live, online-shop-only), every day with eTIMS, who does what, common worries, what never to do, and the Kiswahili line.
