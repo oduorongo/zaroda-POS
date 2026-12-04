@@ -68,6 +68,7 @@ const POS: Def[] = [
   { group: "Money", href: "/subscription", label: "My subscription", icon: Receipt, roles: MGR, types: ["SCHOOL_SUPPLIER", "UNIFORM_MAKER"] },
 
   { group: "Help", href: "/guide", label: "Guide", icon: LifeBuoy, roles: ALL },
+  { group: "Help", href: "/guide/etims", label: "eTIMS explained", icon: FileText, roles: MGR },
 ];
 
 const RENTALS: Def[] = [

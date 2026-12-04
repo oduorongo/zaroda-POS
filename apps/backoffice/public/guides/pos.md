@@ -220,6 +220,8 @@ A wrong entry is **voided** with the reason, never changed; the books are correc
 
 ## KRA eTIMS
 
+New to eTIMS, or worried it means charging VAT? Read **eTIMS explained** (Help menu, or the button on the eTIMS screen). It is written for owners and managers.
+
 Under **Settings → eTIMS** (once your business has its eTIMS details from KRA):
 - **Connect** each branch to KRA.
 - **Products and KRA**: give each product its KRA item class and register it with KRA. A sale with an unregistered product waits until it is registered.

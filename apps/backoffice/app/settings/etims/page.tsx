@@ -154,6 +154,7 @@ export default function EtimsSettingsPage() {
             <Link href="/settings/etims/kra" className={ghost}>From KRA (notices, imports)</Link>
             <Link href="/settings/etims/purchases" className={ghost}>Purchases</Link>
             <Link href="/settings/tax" className={ghost}>Tax settings</Link>
+            <Link href="/guide/etims" className={ghost}>eTIMS explained</Link>
           </div>
         </div>
         {error && <p className="rounded-md bg-red-950 p-3 text-sm text-red-300">{error}</p>}

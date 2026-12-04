@@ -705,6 +705,10 @@ Her price did not change. Her customer pays the same. The only difference is tha
 - Never fill in an owner's KRA details or PIN for them on your own phone.
 - You are not a tax adviser. For hard questions say: "That one needs your accountant or KRA. I can show you where in the app the KRA settings are."
 
+### A guide you can show the owner
+
+Zaroda has a version of this part written for owners and managers: **eTIMS explained**, at **/guide/etims** on the back office address (in the back office: **Help → eTIMS explained**). It opens without signing in, so you can show it on the owner's phone or send them the link.
+
 ### Remember in one sentence
 
 **eTIMS is a receipt, not a tax. A POS does not make you charge VAT. Only selling over KES 5 million a year does.**
