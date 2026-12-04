@@ -66,6 +66,7 @@ const POS: Def[] = [
   { group: "Money", href: "/settings/mpesa", label: "M-Pesa payments", icon: Smartphone, roles: MGR },
   { group: "Money", href: "/settings/tax", label: "Tax Settings", icon: Receipt, roles: MGR },
   { group: "Money", href: "/settings/etims", label: "KRA eTIMS", icon: FileText },
+  { group: "Money", href: "/settings/quickbooks", label: "QuickBooks Online", icon: BookOpen },
   { group: "Money", href: "/subscription", label: "My subscription", icon: Receipt, roles: MGR, types: ["SCHOOL_SUPPLIER", "UNIFORM_MAKER"] },
 
   { group: "Help", href: "/guide", label: "Guide", icon: LifeBuoy, roles: ALL },

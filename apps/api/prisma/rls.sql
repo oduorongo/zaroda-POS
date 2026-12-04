@@ -2477,3 +2477,17 @@ DROP POLICY IF EXISTS tenant_isolation ON farm_fee_invoices;
 CREATE POLICY tenant_isolation ON farm_fee_invoices
   USING ("organizationId" = current_setting('app.current_tenant', true))
   WITH CHECK ("organizationId" = current_setting('app.current_tenant', true));
+
+ALTER TABLE qbo_connections ENABLE ROW LEVEL SECURITY;
+ALTER TABLE qbo_connections FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON qbo_connections;
+CREATE POLICY tenant_isolation ON qbo_connections
+  USING ("organizationId" = current_setting('app.current_tenant', true))
+  WITH CHECK ("organizationId" = current_setting('app.current_tenant', true));
+
+ALTER TABLE qbo_day_syncs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE qbo_day_syncs FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON qbo_day_syncs;
+CREATE POLICY tenant_isolation ON qbo_day_syncs
+  USING ("organizationId" = current_setting('app.current_tenant', true))
+  WITH CHECK ("organizationId" = current_setting('app.current_tenant', true));

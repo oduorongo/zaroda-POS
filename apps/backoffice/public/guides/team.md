@@ -86,11 +86,31 @@ Say it simply:
 |---|---|
 | "I already have a POS." | "Does it count your stock, pay your staff with PAYE and NSSF, keep your books and send to eTIMS? Zaroda does all of that in one system." |
 | "I already have a POS and I am happy with it." | "Keep it. Open a **Zaroda online shop for free** next to it: no tills, no monthly fee. Customers order and pay you by M-Pesa from your shop link." (See **Online shop only** in part 6.) |
+| "I use QuickBooks POS." | "Intuit stopped QuickBooks Desktop POS in 2023: no updates, no support, no payments, and no eTIMS. Zaroda brings your items, stock, suppliers and customers across in an afternoon, and can send your books to your accountant's QuickBooks Online every day." (See **Shops on QuickBooks** below.) |
 | "I use Excel and books." | "Excel only knows what someone types. Zaroda fills itself with every sale, so nothing is forgotten and nobody can change it quietly." |
 | "My accountant does my books." | "Good. Zaroda gives your accountant ready books every day, so they spend less time and you pay less for typing." |
 | "It is too expensive for a POS." | "It is not only a POS. It replaces your stock book, lipa polepole book, payroll, petty cash book and accounts. Add up what those cost you in time and losses." |
 
 **Remember in one sentence:** a POS records the sale; **Zaroda runs the whole business.**
+
+### Shops on QuickBooks
+
+Many shops still run **QuickBooks Desktop Point of Sale** on a shop computer, and many accountants use **QuickBooks Online**. These are two different products.
+
+**QuickBooks POS (the till on a Windows computer).** Intuit stopped it on 3 October 2023. It still opens, but it gets no updates, no support and no card payments, it can be hard to install again on a new computer, and it does not do KRA eTIMS. Shops using it are looking for a way out, even if they do not say so.
+
+**What to say:** "Keep your items, prices, stock, suppliers and customers. We bring them across from QuickBooks POS in an afternoon, and you get M-Pesa at the till, eTIMS, stock across branches and an online shop."
+
+**How the move works** (show them in a practice shop first):
+1. On their shop computer, export the **Vendor List**, **Item List** and **Customer List** from QuickBooks POS as CSV files. The shop user guide (**Coming from QuickBooks POS**) has the steps.
+2. In the back office, **Stock → Switch from QuickBooks**: suppliers, then products and stock, then customers. Zaroda checks each file and lists any problem before anything is saved.
+3. Count the items that showed a note (negative stock in QuickBooks starts at 0) and set up the tills.
+
+**Be honest about what does not come across:** customer balances and store credit (Zaroda shows the totals so the owner can follow them up) and old sales history (it stays in QuickBooks).
+
+**QuickBooks Online (the accountant's books).** If the owner says "my accountant uses QuickBooks", that is good news: Zaroda sends the day's books to their QuickBooks Online company every day (**Money → QuickBooks Online**), one journal entry per day, updated by itself if a day changes. The accountant keeps their tool and stops typing. The owner and the accountant match the accounts once; sit with them the first time.
+
+**Do not** promise that QuickBooks Online receives every single receipt: it receives each day's totals per account. The detail stays in Zaroda.
 
 ## 3. Words you will hear
 

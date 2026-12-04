@@ -52,6 +52,21 @@ The owner or a manager connects one of these, typing the keys themselves on thei
 
 Zaroda checks the keys with Tuma or Safaricom before saving, stores them encrypted and never shows them again. If you have only connected M-Pesa for the **online shop**, the till uses that until you connect here. Test it with a small sale to your own phone.
 
+<!-- not: HOTEL RESTAURANT SALON SERVICE -->
+### Coming from QuickBooks POS
+If your shop used **QuickBooks Desktop Point of Sale**, bring your lists across instead of typing them again: **Stock → Switch from QuickBooks** (owner or manager).
+1. **Get the files out of QuickBooks POS.** On the shop computer, export the **Vendor List**, **Item List** and **Customer List** (File → Utilities → Export, or Print/Export on the list; the menu names differ a little between versions). For the Item List, show the columns Item Number, Item Name, Attribute, Size, Department, UPC, Regular Price, Average Unit Cost, Tax Code and On-Hand Qty. If a file opens in Excel, save it straight away as **CSV (Comma delimited)**: Excel can spoil long barcodes if you edit them.
+2. **Import them in this order**: suppliers, then products and stock, then customers. Upload each file. Zaroda finds the columns by their QuickBooks names; if one was not found, pick it from the list. For products, choose the Zaroda **tax class** for each QuickBooks tax code (add the tax classes under **Tax Settings** first) and the branch that holds the stock.
+3. **Check, then import.** Zaroda checks the whole file first and lists every problem by row and column. Nothing is saved until you press **Import**, and then all of the file is saved or none of it.
+
+What to expect:
+- Items with the same name become **options** of one product (attribute and size name the option). The **quantity on hand** becomes opening stock in the branch you choose.
+- **Negative stock** in QuickBooks starts at 0 here, and **barcodes spoilt by Excel** (like 6.16E+12) are left out. Both are listed as notes: count those items after the import.
+- Customers and suppliers you already have are **skipped**, so you can import a file again safely. Phone numbers are saved in the 2547... form M-Pesa uses.
+- **Customer balances and store credit are not brought over.** Zaroda shows their totals: print the list from QuickBooks and follow them up.
+- **Sales history** stays in QuickBooks. Keep QuickBooks POS (or its reports) for looking up old sales.
+- One branch per items file. For your other branches, do a **Stock count** after the import.
+
 ---
 
 ## Products and categories
@@ -216,6 +231,22 @@ A wrong entry is **voided** with the reason, never changed; the books are correc
 - **What you owe**: VAT, PAYE, NSSF, SHIF, the Housing Levy and staff tips held; record each payment here.
 - **Journals** for opening balances and corrections, the **chart of accounts**, each **account's ledger**, and **closing a period** (owner only).
 
+### QuickBooks Online (for your accountant)
+If your accountant works in **QuickBooks Online**, Zaroda can send your books there every day: **Money → QuickBooks Online** (owner or manager; auditors can see it).
+1. **Connect.** Press **Connect to QuickBooks**, sign in to QuickBooks (Intuit) and choose your company. Zaroda never sees your QuickBooks password. The QuickBooks company must keep its books in **Kenya shillings (KES)**.
+2. **Choose the first day to send**: the day after the last day your accountant already has in QuickBooks, so nothing is entered twice.
+3. **Match your accounts** with your accountant. For each Zaroda account (Cash on hand, M-Pesa, Sales, VAT owed to KRA, Cost of goods sold, Stock...) choose the QuickBooks account it goes to. Zaroda fills in what it can guess; check every line. Only accounts of the same kind are offered (income to income, costs to costs). Accounts you never use can stay unmatched.
+4. Tick **Send each day's books to QuickBooks** and **Save**.
+
+What happens then:
+- Once a day is over, Zaroda sends it to QuickBooks within the hour as **one journal entry**, numbered **ZR-** and the date (ZR-20261203). It holds every account's total for that day: sales, VAT, cash and M-Pesa received, cost of goods sold, expenses, purchases, payroll and so on. Your accountant does not re-type anything.
+- If a day changes later in Zaroda (a sale voided, a late sale from an offline till, a corrected expense), its entry in QuickBooks is **updated**. A day that comes to nothing is removed.
+- **What was sent** lists every day: **Sent**, **Nothing to send**, **Waiting for accounts** (a day used an account with no match: match it and save, and the day is sent) or **Not sent** (QuickBooks refused it, with its reason). **Send now** sends straight away; **Send again** re-sends a day (for example if someone deleted its entry in QuickBooks).
+- QuickBooks needs a customer or supplier on lines to its Accounts Receivable and Accounts Payable accounts, so Zaroda puts **Zaroda POS customers** or **Zaroda POS suppliers** there. The details of each debtor and creditor stay in Zaroda (aged debtors and creditors).
+- For **VAT**, match **VAT owed to KRA** and **VAT paid on purchases** to ordinary liability and asset accounts in QuickBooks (for example ones your accountant names "VAT owed to KRA (Zaroda)"), not to QuickBooks' own VAT control account. File VAT from Zaroda's **VAT return** and eTIMS, as before.
+- Do not change Zaroda's entries in QuickBooks: correct the sale, expense or journal in Zaroda and the day is sent again.
+- **Disconnect** stops the sending; what was already sent stays in QuickBooks. If nothing has been sent for about 100 days, QuickBooks ends the connection: just press **Connect to QuickBooks** again.
+
 ---
 
 ## KRA eTIMS
@@ -321,5 +352,9 @@ Each plan covers a number of **tills (devices)** and **branches**. After the fre
 **Stock is wrong after a busy day.** Check **stock conflicts** on Inventory, then do a **Stock count** for the items in question.
 
 **A sale is not showing at KRA.** Open **Settings → eTIMS → Sales sent to KRA**: a sale waits if a product in it is not registered with KRA, and anything KRA refused shows its reason.
+
+**QuickBooks Online shows "Waiting for accounts" for a day.** That day used a Zaroda account with no QuickBooks account matched. Match it under **Money → QuickBooks Online** and save; the day is sent within the hour (or press **Send now**).
+
+**The totals in QuickBooks are not the same as Zaroda's.** Check that the first day to send was right, and that nobody changed Zaroda's ZR- entries in QuickBooks. Use **Send again** on a day to put Zaroda's figures back.
 
 **Where do I get help?** Contact Zaroda Solutions from zarodashop.com.
