@@ -18,6 +18,7 @@ import { RolesGuard } from './auth/roles.guard';
 import { TenantRateLimitGuard } from './common/tenant/tenant-rate-limit.guard';
 import { ModuleRegistryModule } from './module-registry/module-registry.module';
 import { CatalogModule } from './catalog/catalog.module';
+import { QbImportModule } from './qb-import/qb-import.module';
 import { InventoryModule } from './inventory/inventory.module';
 import { PaymentsModule } from './payments/payments.module';
 import { SalesModule } from './sales/sales.module';
@@ -124,6 +125,7 @@ import { DeliveryModule } from './delivery/delivery.module';
     ModuleRegistryModule,
     AuthModule,
     CatalogModule,
+    QbImportModule,
     InventoryModule,
     PaymentsModule,
     SalesModule,

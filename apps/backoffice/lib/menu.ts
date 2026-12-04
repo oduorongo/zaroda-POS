@@ -46,6 +46,7 @@ const POS: Def[] = [
   { group: "Stock", href: "/purchase-orders", label: "Purchase Orders", icon: ClipboardList },
   { group: "Stock", href: "/repackaging", label: "Repackaging", icon: PackageOpen, hideFor: ["HOTEL", "RESTAURANT", "SALON", "SERVICE"] },
   { group: "Stock", href: "/waste", label: "Waste", icon: Trash2, roles: ["OWNER", "MANAGER", "SUPERVISOR"] },
+  { group: "Stock", href: "/import/quickbooks", label: "Switch from QuickBooks", icon: FileText, roles: MGR, hideFor: ["HOTEL", "RESTAURANT", "SALON", "SERVICE"] },
   { group: "Stock", href: "/labels", label: "Barcode labels", icon: ScanBarcode, roles: MGR, hideFor: ["HOTEL", "SALON", "RESTAURANT"] },
 
   { group: "Customers", href: "/customers", label: "Customers", icon: UserRound, roles: SUP },
