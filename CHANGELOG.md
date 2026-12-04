@@ -1,5 +1,14 @@
 # Changelog
 
+## Switch from QuickBooks POS (2026-12-04)
+
+- New back office screen **Stock → Switch from QuickBooks** (/import/quickbooks, owner/manager) for shops moving off QuickBooks Desktop Point of Sale (discontinued by Intuit in 2023). Three steps, in order: Vendor List → suppliers, Item List → products with opening stock, Customer List → customers. Each file (CSV saved from QuickBooks or Excel) is checked first, with every problem listed by row and column, and an import saves all of its rows or none.
+- Columns are found by their QuickBooks names (Item Number, Item Name, Attribute, Size, Department, UPC, Regular Price, Average Unit Cost, Tax Code, On-Hand Qty, ...); any column can be picked by hand. Each QuickBooks tax code is matched to a Zaroda tax class.
+- Items go through the existing product import (same checks, one transaction, opening stock as stock movements). Same-named items become options of one product; attribute/size name the option. Negative QuickBooks stock starts at 0 and barcodes spoilt by Excel are left out, both with a note. A shop with one branch need not choose it.
+- Customers: Kenyan phones stored as 2547..., KRA PINs checked; customers and suppliers already here are skipped, so a file can be imported again. QuickBooks account balances and store credit are not brought over: their totals are shown (and kept in the audit log) so the shop can follow them up.
+- API: POST /imports/quickbooks-pos/items, /customers, /vendors (dryRun defaults to true). Audit log: catalog.import, customers.import.qbpos, suppliers.import.qbpos. Tests in qbpos-import.util.spec.ts.
+- No DB step.
+
 ## eTIMS guide: X and Z reports explained (2026-12-04)
 
 - /guide/etims part 7 has a new "X and Z reports" section: what each is (a table), "X looks, Z closes", that a Z cannot be undone and starts the next X from zero, how to use them in Zaroda (KRA eTIMS → X, Z and item reports), and the PLU and closing stock reports. The manager's row in "Who does what" includes the X and Z reports. Text only. No DB step, no API change.

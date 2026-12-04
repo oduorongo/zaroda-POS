@@ -21,5 +21,6 @@ import { ObjectStorageService } from '../common/storage/object-storage.service';
     ProductImagesService,
     ObjectStorageService,
   ],
+  exports: [CatalogImportService],
 })
 export class CatalogModule {}
