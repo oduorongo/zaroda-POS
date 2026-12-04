@@ -707,9 +707,7 @@ Her price did not change. Her customer pays the same. The only difference is tha
 
 ### The owner must register for eTIMS too
 
-Zaroda is going through KRA's certification as a system that sends invoices to eTIMS. **Even once KRA certifies Zaroda, that does not register the owner's business.** Every eTIMS invoice carries the business's **own KRA PIN**, so each business must apply for **OSCU** on the KRA eTIMS portal with its own PIN. KRA then gives a **branch ID** and **device serial number** for each branch, and the owner enters them in Zaroda under **KRA eTIMS**.
-
-**Today, KRA is still certifying Zaroda.** Businesses can connect only to KRA's **test** system to practise; live sending to KRA opens once certification is complete. Tell owners this honestly. **Never say Zaroda is already certified by KRA.**
+Every eTIMS invoice carries the business's **own KRA PIN**, so **each business must apply for OSCU** on the KRA eTIMS portal with its own PIN. Zaroda cannot do this for them. KRA then gives a **branch ID** and **device serial number** for each branch, and the owner enters them in Zaroda under **KRA eTIMS**.
 
 - Help the owner do this **on their own phone or computer**, with **their own KRA login**. Never use your phone, and never ask for or keep their KRA password.
 - Until KRA approves the business, the shop can use Zaroda normally, but its sales are not sent to KRA yet.

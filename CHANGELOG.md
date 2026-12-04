@@ -4,7 +4,7 @@
 
 - New public page **/guide/etims** (public/guides/etims.md): the team guide's eTIMS part rewritten for owners and managers. What eTIMS is, who must use it, eTIMS vs VAT and the KES 5 million VAT threshold, an example, how it helps the business, asking suppliers for eTIMS invoices (and Purchases in Zaroda), setting up eTIMS in Zaroda step by step (OSCU, PIN, branch ID and device serial, KRA's lists, products, Send sales to KRA, test then live, online-shop-only), every day with eTIMS, who does what, common worries, what never to do, and the Kiswahili line.
 - Linked from the Help menu (owners and managers), the KRA eTIMS screen ("eTIMS explained"), the shop user guide's KRA eTIMS section, and the team guide (so members can show owners the page without signing in).
-- Both guides say plainly that Zaroda's KRA certification (still in progress) does not register the business: each business applies for OSCU with its own KRA PIN, then enters its branch ID and device serial in Zaroda. Until certification is complete, businesses can connect only to KRA's test system.
+- Both guides say plainly that each business applies for OSCU with its own KRA PIN, then enters its branch ID and device serial in Zaroda.
 - Text and links only. No DB step, no API change.
 
 ## Team: selling the online shop to WhatsApp and Facebook sellers; Online shop only from the Team app (2026-12-03)

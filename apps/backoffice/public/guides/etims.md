@@ -71,9 +71,7 @@ eTIMS works both ways. Your suppliers must give **you** eTIMS invoices too.
 
 Do this once, as the owner or a manager, in the back office under **Money → KRA eTIMS**.
 
-**Zaroda's certification is not your registration.** Zaroda is going through KRA's certification as a system that sends invoices to eTIMS. Even once KRA certifies Zaroda, that does not register your business. Every eTIMS invoice is issued under **your own KRA PIN and branch**, so **your business must apply for OSCU itself**, with its own PIN. Until KRA approves your business, Zaroda cannot send your sales to KRA.
-
-**Today:** KRA is still certifying Zaroda, so businesses can connect only to KRA's **test** system to practise. Zaroda will open **live** KRA for businesses once certification is complete.
+**Your business registers itself.** Every eTIMS invoice is issued under **your own KRA PIN and branch**, so **your business must apply for OSCU itself**, with its own PIN. Until KRA approves your business, Zaroda cannot send your sales to KRA.
 
 1. **Get your eTIMS details from KRA.** On the KRA eTIMS portal, apply for **OSCU** (the online way of sending sales from a system like Zaroda). KRA approves a **branch ID** and a **device serial number** for each of your branches.
 2. Tick **Use eTIMS for this business**, type your business's **KRA PIN**, then tap **Save the PIN**.
