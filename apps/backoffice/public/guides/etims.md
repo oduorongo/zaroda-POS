@@ -93,15 +93,35 @@ If your shop sells in-store on another POS that already sends its sales to KRA, 
 - **Sell as normal.** The cashier does nothing extra. The sale goes to KRA and the receipt shows the KRA details.
 - **Print a KRA receipt** from any sale when a customer asks for it, for example a school or an office.
 - **Check Sales sent to KRA** now and then. It lists every sale sent and anything KRA refused, with the reason. Sending happens by itself every minute, and a sale that could not be sent (for example, no internet) is tried again by itself. For one KRA refused, fix the cause (most often a product not yet registered with KRA) and tap **Try again**.
-- **Reports:** the X and Z reports, items sold and closing stock, as KRA asks for, are under **X, Z and item reports**.
+- **Reports:** the X and Z reports, items sold and closing stock, as KRA asks for, are under **X, Z and item reports** (see below).
 - **From KRA:** notices from KRA, imported items, and checking a customer's KRA PIN.
+
+### X and Z reports
+
+These are end-of-day sales summaries for each branch. KRA asks eTIMS systems to make them.
+
+| | X report | Z report |
+|---|---|---|
+| What it is | Everything KRA has signed for the branch **since the last Z report**: sales, refunds (credit notes), tax and how customers paid | The same totals, **sealed** under a number (Z No. 1, 2, 3 ...) and kept as **the day's record** |
+| Does it change anything? | **No.** Print it as often as you like | **Yes.** After a Z, the next X starts again from zero |
+| When | Any time: at lunch, or when a cashier's shift ends | Once a day, at closing time |
+
+**Remember: X looks, Z closes.** Each sale is in exactly one Z report, so no sale is counted twice or left out. A Z report cannot be undone, so Zaroda asks you to confirm first.
+
+**In Zaroda:** open **KRA eTIMS → X, Z and item reports** and choose the branch.
+
+1. **X report:** see and print today's totals so far. Check them against the cash and M-Pesa you counted.
+2. **Close the day (make a Z report)** at closing time. Past Z reports are listed by number.
+3. The figures come only from sales KRA has signed, so they match KRA's. The X report also shows sales KRA has not accepted yet, and refunds that must be done by hand on the KRA portal.
+
+The same screen has the **PLU report** (every item sold between two dates, with the stock left) and **closing stock** (what was on hand on a date). Your accountant uses the numbered Z reports as the daily sales record for the books and tax returns.
 
 ## 8. Who does what
 
 | Person | What they do |
 |---|---|
 | **Owner** | Gets the eTIMS details from KRA, sets up eTIMS once, and keeps the KRA PIN and logins private |
-| **Manager** | Registers new products with KRA, checks Sales sent to KRA, and confirms suppliers' eTIMS invoices under Purchases |
+| **Manager** | Registers new products with KRA, checks Sales sent to KRA, prints the X report and makes the Z report at closing, and confirms suppliers' eTIMS invoices under Purchases |
 | **Cashier** | Sells as normal. Nothing extra to do |
 | **Accountant** | Reads the reports, the VAT return (if you are VAT-registered) and the books, without typing them |
 
