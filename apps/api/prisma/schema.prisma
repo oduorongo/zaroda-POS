@@ -161,6 +161,8 @@ model Organization {
   rosterShifts              RosterShift[]
   mpesaStkRequests          MpesaStkRequest[]
   posPaymentSettings        PosPaymentSettings?
+  qboConnection             QboConnection?
+  qboDaySyncs               QboDaySync[]
   subscription              Subscription?
   onlineStore               OnlineStore?
   onlineOrders              OnlineOrder[]
@@ -571,27 +573,27 @@ model TaxClass {
 }
 
 model Product {
-  id                String   @id @default(uuid())
+  id                String    @id @default(uuid())
   organizationId    String
   categoryId        String?
   taxClassId        String?
   name              String
-  baseUnit          String   @default("each")
+  baseUnit          String    @default("each")
   // Online Shop add-on: whether this product appears in the business's
   // public shop (only once the shop itself is live - see OnlineStore), and
   // the buyer-facing description shown there. Online price and stock are
   // NOT separate fields - they come from the variants' price and the
   // fulfilment branch's inventory, so the counter and the web never
   // disagree.
-  onlineVisible     Boolean  @default(false)
+  onlineVisible     Boolean   @default(false)
   onlineDescription String?
   /// A service (installation, fitting, labour): never counted as stock, sent to eTIMS as a service and kept apart from goods in the books.
-  isService         Boolean  @default(false)
+  isService         Boolean   @default(false)
   /// False once archived: hidden from the till, the table menu, the online shop and the school price list, but kept for reports and history.
-  isActive          Boolean  @default(true)
+  isActive          Boolean   @default(true)
   archivedAt        DateTime?
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 
   organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   category     Category?            @relation(fields: [categoryId], references: [id], onDelete: SetNull)
@@ -675,17 +677,16 @@ model ProductVariant {
   ingredientOfWaste      WasteIngredient[]
   productionOrders       ProductionOrder[]
   onlineOrderLines       OnlineOrderLine[]
+  schoolOrderLines       SchoolOrderLine[]
+  supplierInvoiceLines   SupplierInvoiceLine[]
+  conRequisitionLines    ConRequisitionLine[]
+  conMaterialIssues      ConMaterialIssue[]
+  conMaterialBudgets     ConMaterialBudget[]
+  tailorJobs             TailorJob[]
+  tailorJobMaterials     TailorJobMaterial[]
 
   @@unique([productId, sku])
   @@index([barcode])
-  schoolOrderLines   SchoolOrderLine[]
-  supplierInvoiceLines SupplierInvoiceLine[]
-  conRequisitionLines  ConRequisitionLine[]
-  conMaterialIssues    ConMaterialIssue[]
-  conMaterialBudgets   ConMaterialBudget[]
-  tailorJobs           TailorJob[]
-  tailorJobMaterials   TailorJobMaterial[]
-
   @@map("product_variants")
 }
 
@@ -1377,8 +1378,8 @@ model Expense {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch?               @relation(fields: [branchId], references: [id], onDelete: SetNull)
   etimsInvoice EtimsPurchaseInvoice? @relation(fields: [etimsInvoiceId], references: [id], onDelete: SetNull)
 
   @@index([organizationId, spentOn])
@@ -1620,16 +1621,16 @@ model RestaurantSaleTip {
 // kitchen prep area ("Grill", "Bar", "Cold") - entityExtensions, a new
 // first-class entity this module owns outright.
 model KitchenStation {
-  id             String   @id @default(uuid())
+  id             String    @id @default(uuid())
   organizationId String
   branchId       String
   name           String
   /// Set instead of deleting a station that has history; its dishes then go to the first station.
   archivedAt     DateTime?
-  createdAt      DateTime @default(now())
+  createdAt      DateTime  @default(now())
 
-  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  branch       Branch          @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch              @relation(fields: [branchId], references: [id], onDelete: Cascade)
   tickets      KitchenTicket[]
   dishes       RestaurantDish[]
   tabLines     RestaurantTabLine[]
@@ -1666,8 +1667,8 @@ model HotelRoomType {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  variant      ProductVariant?      @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  variant      ProductVariant?  @relation(fields: [variantId], references: [id], onDelete: SetNull)
   photos       HotelRoomPhoto[]
   bookings     RoomBooking[]
   rooms        HotelRoom[]
@@ -1704,34 +1705,34 @@ enum RoomBookingStatus {
 }
 
 model RoomBooking {
-  id             String            @id @default(uuid())
-  organizationId String
-  roomTypeId     String
+  id                  String            @id @default(uuid())
+  organizationId      String
+  roomTypeId          String
   /// Short code the guest quotes at the front desk, e.g. "ZB-7K3Q9P".
-  bookingNumber  String            @unique
-  status         RoomBookingStatus @default(PENDING_PAYMENT)
-  guestName      String
-  guestPhone     String
-  guestEmail     String?
-  guests         Int
-  rooms          Int               @default(1)
-  checkIn        DateTime          @db.Date
-  checkOut       DateTime          @db.Date
-  nights         Int
-  notes          String?
+  bookingNumber       String            @unique
+  status              RoomBookingStatus @default(PENDING_PAYMENT)
+  guestName           String
+  guestPhone          String
+  guestEmail          String?
+  guests              Int
+  rooms               Int               @default(1)
+  checkIn             DateTime          @db.Date
+  checkOut            DateTime          @db.Date
+  nights              Int
+  notes               String?
   // Snapshots, so the booking reads the same after the hotel renames or reprices a room.
-  hotelName      String
+  hotelName           String
   /// Null for a booking made at the front desk or by phone (no marketplace shop involved).
-  hotelSlug      String?
-  roomTypeName   String
-  pricePerNight  Decimal           @db.Decimal(12, 2)
-  total          Decimal           @db.Decimal(12, 2)
+  hotelSlug           String?
+  roomTypeName        String
+  pricePerNight       Decimal           @db.Decimal(12, 2)
+  total               Decimal           @db.Decimal(12, 2)
   /// What is paid online now; the balance (total - deposit) is paid at the hotel.
-  depositAmount  Int
-  commissionRate Decimal           @db.Decimal(5, 4)
+  depositAmount       Int
+  commissionRate      Decimal           @db.Decimal(5, 4)
   /// Recorded when the guest checks out: rate x the room price for the whole stay (NOT the deposit, which the hotel chooses),
   /// then rolled into the hotel's monthly commission invoice.
-  commissionAmount Decimal?        @db.Decimal(12, 2)
+  commissionAmount    Decimal?          @db.Decimal(12, 2)
   /// Set when this booking's commission is rolled into a monthly invoice - a booking can only ever be billed once.
   commissionInvoiceId String?
 
@@ -1746,30 +1747,30 @@ model RoomBooking {
   guestTokenHash        String?
 
   /// Who is staying: adults and children (the price can depend on it). Older bookings only know `guests`.
-  adults          Int?
-  children        Int               @default(0)
-  mealPlan        MealPlan          @default(ROOM_ONLY)
+  adults         Int?
+  children       Int      @default(0)
+  mealPlan       MealPlan @default(ROOM_ONLY)
   /// The guest-register entry this stay belongs to (a returning guest has one entry and many stays).
-  guestId         String?
+  guestId        String?
   /// The guest asked not to be texted (confirmation, reminder, thank-you).
-  smsOptOut       Boolean           @default(false)
+  smsOptOut      Boolean  @default(false)
   /// How a stay's price was made up (nights, rates, extras) - for the folio and for explaining a change.
-  priceBreakdown  Json?
+  priceBreakdown Json?
   /// What the hotel kept of the deposit when the booking was cancelled (its cancellation policy).
-  cancelFeeKept   Decimal?          @db.Decimal(12, 2)
+  cancelFeeKept  Decimal? @db.Decimal(12, 2)
 
   /// Where the booking came from. Commission is only ever charged on MARKETPLACE bookings.
-  source          RoomBookingSource @default(MARKETPLACE)
-  idNumber        String?
-  nationality     String?
+  source            RoomBookingSource @default(MARKETPLACE)
+  idNumber          String?
+  nationality       String?
   /// Set when someone other than the nightly price was agreed (Manager or Owner only; audit-logged).
-  rateOverriddenBy String?
-  earlyCheckInBy  String?
+  rateOverriddenBy  String?
+  earlyCheckInBy    String?
   /// Why a stay was checked out with money still owing (Manager or Owner).
   balanceLeftReason String?
-  createdById     String?
+  createdById       String?
   /// The core sale that recorded the room revenue when the stay was settled at check-out.
-  settlementSaleId String? @unique
+  settlementSaleId  String?           @unique
 
   checkedInAt  DateTime?
   checkedOutAt DateTime?
@@ -1778,11 +1779,11 @@ model RoomBooking {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  roomType          HotelRoomType      @relation(fields: [roomTypeId], references: [id])
-  commissionInvoice CommissionInvoice? @relation(fields: [commissionInvoiceId], references: [id])
-  settlementSale    Sale?              @relation(fields: [settlementSaleId], references: [id])
-  guest             HotelGuest?        @relation(fields: [guestId], references: [id], onDelete: SetNull)
+  organization      Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  roomType          HotelRoomType         @relation(fields: [roomTypeId], references: [id])
+  commissionInvoice CommissionInvoice?    @relation(fields: [commissionInvoiceId], references: [id])
+  settlementSale    Sale?                 @relation(fields: [settlementSaleId], references: [id])
+  guest             HotelGuest?           @relation(fields: [guestId], references: [id], onDelete: SetNull)
   notifications     HotelNotification[]
   folio             HotelFolio?
   assignments       HotelRoomAssignment[]
@@ -1876,15 +1877,15 @@ enum HotelNotificationKind {
 
 /// A guest's running account for a stay. Entries are only ever added; a correction is a new ADJUSTMENT by a manager.
 model HotelFolio {
-  id             String   @id @default(uuid())
+  id             String    @id @default(uuid())
   organizationId String
-  bookingId      String   @unique
+  bookingId      String    @unique
   /// Set when the nights of the stay were posted (at check-in), so they are posted exactly once.
   nightsPostedAt DateTime?
-  createdAt      DateTime @default(now())
+  createdAt      DateTime  @default(now())
 
-  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  booking      RoomBooking        @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  booking      RoomBooking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
   entries      HotelFolioEntry[]
 
   @@index([organizationId])
@@ -1892,27 +1893,27 @@ model HotelFolio {
 }
 
 model HotelFolioEntry {
-  id          String         @id @default(uuid())
-  folioId     String
-  type        FolioEntryType
+  id           String         @id @default(uuid())
+  folioId      String
+  type         FolioEntryType
   /// Always positive, except an ADJUSTMENT, which is signed (negative = a discount). A PAYMENT reduces what the guest owes;
   /// everything else adds to it.
-  amount      Decimal        @db.Decimal(12, 2)
+  amount       Decimal        @db.Decimal(12, 2)
   /// The tax inside a ROOM_NIGHT's amount, shown separately on the folio.
-  taxAmount   Decimal        @default(0) @db.Decimal(12, 2)
+  taxAmount    Decimal        @default(0) @db.Decimal(12, 2)
   /// That tax split by name ({ "VAT": 800, "Tourism levy": 100 }), when the hotel has set several.
   taxBreakdown Json?
-  description String
+  description  String
   /// The night a ROOM_NIGHT is for.
-  nightDate   DateTime?      @db.Date
+  nightDate    DateTime?      @db.Date
   /// How a PAYMENT or REFUND was made, and its receipt/slip number.
-  method      PaymentMethod?
-  reference   String?
+  method       PaymentMethod?
+  reference    String?
   /// The sale a CHARGE came from, or the settlement sale of the room nights.
-  saleId      String?
-  shiftId     String?
-  createdById String
-  createdAt   DateTime       @default(now())
+  saleId       String?
+  shiftId      String?
+  createdById  String
+  createdAt    DateTime       @default(now())
 
   folio HotelFolio @relation(fields: [folioId], references: [id], onDelete: Cascade)
   sale  Sale?      @relation(fields: [saleId], references: [id])
@@ -1924,20 +1925,20 @@ model HotelFolioEntry {
 
 /// A hotel's own rules, one row per business: its cancellation policy, when the night audit runs, which messages it sends.
 model HotelSetting {
-  id                   String   @id @default(uuid())
-  organizationId       String   @unique
+  id                String   @id @default(uuid())
+  organizationId    String   @unique
   /// A booking cancelled at least this many days before arrival gets its deposit back in full.
-  cancelFreeDays       Int      @default(2)
+  cancelFreeDays    Int      @default(2)
   /// Cancelled later than that, the hotel keeps this percent of the deposit (0 until the hotel sets a policy, so nothing changes for it).
-  cancelKeepPercent    Int      @default(0)
+  cancelKeepPercent Int      @default(0)
   /// The night audit runs by itself at this hour (Kenya time) for the day that has just ended.
-  nightAuditHour       Int      @default(3)
+  nightAuditHour    Int      @default(3)
   /// An unpaid arrival is marked a no-show by the night audit once this hour of the arrival day has passed.
-  noShowCutoffHour     Int      @default(18)
-  confirmationSms      Boolean  @default(true)
-  reminderSms          Boolean  @default(true)
-  thankYouSms          Boolean  @default(true)
-  updatedAt            DateTime @updatedAt
+  noShowCutoffHour  Int      @default(18)
+  confirmationSms   Boolean  @default(true)
+  reminderSms       Boolean  @default(true)
+  thankYouSms       Boolean  @default(true)
+  updatedAt         DateTime @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
@@ -2138,7 +2139,7 @@ model TableReservation {
   createdAt         DateTime               @default(now())
   updatedAt         DateTime               @updatedAt
 
-  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   table        RestaurantTable? @relation(fields: [tableId], references: [id], onDelete: SetNull)
 
   @@index([organizationId, date])
@@ -2183,7 +2184,7 @@ model KitchenTicket {
 }
 
 model KitchenTicketLine {
-  id        String  @id @default(uuid())
+  id        String    @id @default(uuid())
   ticketId  String
   variantId String
   quantity  Int
@@ -2229,9 +2230,9 @@ model RestaurantTab {
   createdAt      DateTime            @default(now())
   updatedAt      DateTime            @updatedAt
 
-  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  branch       Branch               @relation(fields: [branchId], references: [id], onDelete: Cascade)
-  table        RestaurantTable      @relation(fields: [tableId], references: [id])
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch              @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  table        RestaurantTable     @relation(fields: [tableId], references: [id])
   lines        RestaurantTabLine[]
   tabSales     RestaurantTabSale[]
   tickets      KitchenTicket[]
@@ -2524,18 +2525,18 @@ model ServiceJobSale {
 // actually has" on top of that same receiving path, not a replacement path.
 
 model Supplier {
-  id             String   @id @default(uuid())
-  organizationId String
-  name           String
-  phone          String?
-  email          String?
-  notes          String?
+  id               String   @id @default(uuid())
+  organizationId   String
+  name             String
+  phone            String?
+  email            String?
+  notes            String?
   /// Days after a bill's date that it falls due (30 unless set).
-  paymentTermsDays Int    @default(30)
+  paymentTermsDays Int      @default(30)
   /// The supplier's KRA PIN, so their eTIMS invoices to us can be matched.
-  kraPin         String?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  kraPin           String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
   organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   purchaseOrders PurchaseOrder[]
@@ -2656,33 +2657,33 @@ model PlatformAuditLog {
 // billing tables" comment.
 
 model Plan {
-  id                String   @id @default(uuid())
+  id                 String   @id @default(uuid())
   // "BASIC" | "STANDARD" | "PREMIUM" - a string, not an enum, so a new
   // tier doesn't need a migration (same reasoning as Organization.industryType).
-  tier              String   @unique
-  name              String
-  priceKes          Decimal  @db.Decimal(12, 2)
-  billingPeriodDays Int      @default(30)
+  tier               String   @unique
+  name               String
+  priceKes           Decimal  @db.Decimal(12, 2)
+  billingPeriodDays  Int      @default(30)
   /// MONTHLY (priceKes every billingPeriodDays) or SEASONAL (annualPriceKes in school-term instalments, see seasonal_terms).
-  billingCycle      String   @default("MONTHLY")
-  annualPriceKes    Decimal? @db.Decimal(12, 2)
-  maxDevices        Int
-  maxBranches       Int
+  billingCycle       String   @default("MONTHLY")
+  annualPriceKes     Decimal? @db.Decimal(12, 2)
+  maxDevices         Int
+  maxBranches        Int
   /// Lowest monthly price ZARODA may agree with a business on this plan (null = fixed at priceKes). Basic: 1000-2500 per device.
-  minPriceKes       Decimal? @db.Decimal(12, 2)
+  minPriceKes        Decimal? @db.Decimal(12, 2)
   /// Extra tills a business on this plan may add, each billed at its agreed price (Basic: 1).
-  maxExtraTills     Int      @default(0)
+  maxExtraTills      Int      @default(0)
   /// Paying the year in instalments: how many, and each one (Basic: 3 x 3,500). null = no instalment option.
-  instalmentCount   Int?
-  instalmentKes     Decimal? @db.Decimal(12, 2)
+  instalmentCount    Int?
+  instalmentKes      Decimal? @db.Decimal(12, 2)
   /// What an extra till costs on this plan, a month and a year.
   extraTillKes       Decimal  @default(500) @db.Decimal(12, 2)
   extraTillAnnualKes Decimal  @default(5000) @db.Decimal(12, 2)
   // Retiring a plan without deleting it - existing subscriptions on a
   // retired plan keep working, it just can't be assigned to a new tenant.
-  active            Boolean  @default(true)
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  active             Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
 
   subscriptions Subscription[]
 
@@ -2720,8 +2721,8 @@ model Subscription {
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
-  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  plan         Plan                  @relation(fields: [planId], references: [id])
+  organization Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  plan         Plan                     @relation(fields: [planId], references: [id])
   payments     SubscriptionPayment[]
   instalments  SubscriptionInstalment[]
 
@@ -2742,7 +2743,7 @@ model SubscriptionPayment {
   /// Whether a sales team earns its share on this payment. Monthly: always. Seasonal: only the first payment and January renewals.
   commissionable            Boolean  @default(true)
 
-  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  subscription Subscription             @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
   instalments  SubscriptionInstalment[]
 
   @@index([subscriptionId])
@@ -2768,14 +2769,14 @@ model SubscriptionPayment {
 // bills commission monthly instead. The TUMA API key is stored encrypted
 // (common/crypto/secret-box.ts) and is never returned by any endpoint.
 model OnlineStore {
-  id                           String   @id @default(uuid())
-  organizationId               String   @unique
-  addonActive                  Boolean  @default(false)
+  id                           String    @id @default(uuid())
+  organizationId               String    @unique
+  addonActive                  Boolean   @default(false)
   // Fraction, e.g. 0.0300 = 3%. Null = the platform default
   // (DEFAULT_COMMISSION_RATE in online-store.constants.ts) - a per-tenant
   // override for a negotiated rate, not a copy of the default.
-  commissionRate               Decimal? @db.Decimal(5, 4)
-  isPublished                  Boolean  @default(false)
+  commissionRate               Decimal?  @db.Decimal(5, 4)
+  isPublished                  Boolean   @default(false)
   /// Set by ZARODA to take this business's hotel rooms off the marketplace (complaints, abuse). Existing bookings are untouched;
   /// while set the hotel cannot list rooms or take new bookings.
   hotelBlockedReason           String?
@@ -2784,11 +2785,11 @@ model OnlineStore {
   tableOrderingBlockedReason   String?
   tableOrderingBlockedAt       DateTime?
   /// The restaurant takes table reservation requests from the marketplace (it opts in).
-  reservationsEnabled          Boolean  @default(false)
+  reservationsEnabled          Boolean   @default(false)
   // The business's own shop link, e.g. /s/mama-mboga. Globally unique
   // across tenants - enforced by this index, since RLS hides every other
   // tenant's row from an application-level pre-check.
-  slug                         String?  @unique
+  slug                         String?   @unique
   displayName                  String?
   description                  String?
   contactPhone                 String?
@@ -2796,19 +2797,19 @@ model OnlineStore {
   // happens. SetNull if that branch is deleted - OnlineStoreService then
   // treats the shop as not ready (see isReadyToPublish).
   fulfilmentBranchId           String?
-  pickupEnabled                Boolean  @default(true)
-  deliveryEnabled              Boolean  @default(false)
+  pickupEnabled                Boolean   @default(true)
+  deliveryEnabled              Boolean   @default(false)
   // Units held back online, so an item stops selling online before the shop's other POS sells the last one.
-  onlineStockBuffer            Int      @default(0)
+  onlineStockBuffer            Int       @default(0)
   /// Counties this shop delivers to. Empty = just the county of its fulfilment branch. Pickup, hotel and rental bookings are never limited by distance.
-  deliveryCounties             String[] @default([])
+  deliveryCounties             String[]  @default([])
   /// The shopping centre or estate the shop is in, as shoppers know it ("Kondele Market, Kisumu").
   locationArea                 String?
   /// Where the shop stands (map pin), so distance to a shopper can be measured.
   latitude                     Float?
   longitude                    Float?
   /// How far it delivers: COUNTIES (deliveryCounties, the default), RADIUS (within deliveryRadiusKm of the pin) or KENYA (anywhere, e.g. hardware by vehicle).
-  deliveryReach                String   @default("COUNTIES")
+  deliveryReach                String    @default("COUNTIES")
   deliveryRadiusKm             Int?
   tumaEmail                    String?
   tumaApiKeyEncrypted          String?
@@ -2816,7 +2817,7 @@ model OnlineStore {
   // business's OWN Safaricom Daraja app, collecting straight into its own
   // Paybill or Till (the same choice school tenants have). One is active at a
   // time; the other's details may stay saved so the business can switch back.
-  paymentGateway               String   @default("TUMA")
+  paymentGateway               String    @default("TUMA")
   mpesaAccountType             String? // 'PAYBILL' | 'TILL'
   // The shortcode Daraja signs with: the Paybill number, or for a Till the
   // store (head office) number. A Till's own number goes in mpesaTillNumber.
@@ -2825,9 +2826,9 @@ model OnlineStore {
   mpesaConsumerKeyEncrypted    String?
   mpesaConsumerSecretEncrypted String?
   mpesaPasskeyEncrypted        String?
-  mpesaEnvironment             String   @default("production")
-  createdAt                    DateTime @default(now())
-  updatedAt                    DateTime @updatedAt
+  mpesaEnvironment             String    @default("production")
+  createdAt                    DateTime  @default(now())
+  updatedAt                    DateTime  @updatedAt
 
   organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   fulfilmentBranch Branch?      @relation(fields: [fulfilmentBranchId], references: [id], onDelete: SetNull)
@@ -2866,20 +2867,20 @@ model ProductImage {
 // login. Identified by phone (verified with an SMS code - BuyerOtp), since
 // that's also how they pay (M-Pesa).
 model Buyer {
-  id        String   @id @default(uuid())
+  id             String    @id @default(uuid())
   // A shopper signs in with an EMAIL code (the default - free, no SMS needed) or an SMS code
   // to their phone, so either may be what created the account. Lowercased.
-  email     String?  @unique
+  email          String?   @unique
   // Normalized 2547XXXXXXXX / 2541XXXXXXXX - see normalizeKenyanPhone(). Set by an SMS sign-in,
   // or remembered from the M-Pesa number given at checkout.
-  phone     String?  @unique
-  name      String?
+  phone          String?   @unique
+  name           String?
   // Phone + PIN sign-in, which works on every network (texts only reach some numbers). Only a salted hash is kept.
   pinHash        String?
   pinFailCount   Int       @default(0)
   pinLockedUntil DateTime?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
   orders OnlineOrder[]
 
@@ -2971,7 +2972,7 @@ model OnlineOrder {
   amountDue           Int
   /// The convenience fee the shopper paid on top of the items (whole shillings; part of amountDue). The shop collects it and
   /// sends it to Zaroda at the end of the day - see CommissionInvoice kind DAILY_FEE. 0 on older orders and on table orders.
-  convenienceFee      Int      @default(0)
+  convenienceFee      Int               @default(0)
   /// A tip the diner added (table orders). Already part of amountDue; kept apart because it is the staff's, so it earns no
   /// commission and is not part of the sale.
   tipAmount           Int               @default(0)
@@ -3336,12 +3337,12 @@ model SalesTeam {
   createdAt             DateTime        @default(now())
   updatedAt             DateTime        @updatedAt
 
-  agents        SalesAgent[]
-  organizations Organization[]
-  riders        Rider[]
-  earnings      SalesEarning[]
-  setupFees     SalesSetupFee[]
-  schools       SalesSchool[]
+  agents           SalesAgent[]
+  organizations    Organization[]
+  riders           Rider[]
+  earnings         SalesEarning[]
+  setupFees        SalesSetupFee[]
+  schools          SalesSchool[]
   trainingAccounts SalesTeamTrainingAccount[]
 
   @@map("sales_teams")
@@ -3384,7 +3385,7 @@ model SalesAgent {
   createdAt          DateTime         @default(now())
   updatedAt          DateTime         @updatedAt
 
-  team          SalesTeam      @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  team          SalesTeam       @relation(fields: [teamId], references: [id], onDelete: Cascade)
   organizations Organization[]
   riders        Rider[]
   earnings      SalesEarning[]
@@ -3475,20 +3476,20 @@ model SalesEarning {
 // the earnings engine treats a school like a business: same team rates, window, cap and bonus.
 // id = the school's tenant id in Zaroda School.
 model SalesSchool {
-  id         String   @id
-  name       String
-  teamId     String
-  agentId    String
+  id            String    @id
+  name          String
+  teamId        String
+  agentId       String
   // The marketer reference the school signed up with (agent id, email or phone), as sent.
-  agentRef   String
-  signedUpAt DateTime
-  assignedAt DateTime @default(now())
+  agentRef      String
+  signedUpAt    DateTime
+  assignedAt    DateTime  @default(now())
   // False while the school is suspended in Zaroda School: what it pays then earns nothing.
-  active     Boolean  @default(true)
+  active        Boolean   @default(true)
   // Set when the platform admin moves the school to another member: the new member earns only from then.
   transferredAt DateTime?
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   team     SalesTeam            @relation(fields: [teamId], references: [id], onDelete: Cascade)
   agent    SalesAgent           @relation(fields: [agentId], references: [id], onDelete: Cascade)
@@ -3657,30 +3658,30 @@ model RentalUnit {
 /// contact details (prefilled from the unit, editable) so the public pages never read the unit/property tables and
 /// never expose a building's real address or its tenants. Shown only while isActive and confirmed in the last 30 days.
 model RentalListing {
-  id             String   @id @default(uuid())
+  id             String    @id @default(uuid())
   organizationId String
-  unitId         String   @unique
+  unitId         String    @unique
   title          String
   unitType       String // BEDSITTER | SINGLE_ROOM | ONE_BEDROOM | TWO_BEDROOM | THREE_BEDROOM | SHOP | OFFICE | OTHER
   area           String // estate / town shown to the public, e.g. "Kasarani, Nairobi"
-  monthlyRent    Decimal  @db.Decimal(12, 2)
-  depositAmount  Decimal  @default(0) @db.Decimal(12, 2)
+  monthlyRent    Decimal   @db.Decimal(12, 2)
+  depositAmount  Decimal   @default(0) @db.Decimal(12, 2)
   description    String?
   contactName    String?
   contactPhone   String
-  isActive       Boolean  @default(true)
+  isActive       Boolean   @default(true)
   /// When the advert was last paid for / refreshed - used to order the public list, newest first.
-  confirmedAt    DateTime @default(now())
+  confirmedAt    DateTime  @default(now())
   /// The advert is public until this moment. Each KES 100 payment pushes it 30 days on; null = never paid yet.
   paidUntil      DateTime?
   /// Set when ZARODA takes the advert down (abuse, fake listing...). While set the landlord cannot switch it back on.
   blockedReason  String?
   blockedAt      DateTime?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
-  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  unit         RentalUnit           @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  unit         RentalUnit             @relation(fields: [unitId], references: [id], onDelete: Cascade)
   photos       RentalListingPhoto[]
   payments     RentalListingPayment[]
 
@@ -3695,7 +3696,7 @@ model RentalListingPayment {
   organizationId        String
   listingId             String // the first advert paid for (kept for the foreign key)
   /// Every advert this one payment covers - a landlord can pay once for several units (KES 100 each).
-  listingIds            String[] @default([])
+  listingIds            String[]  @default([])
   amount                Int
   phone                 String
   status                String    @default("PENDING") // PENDING | PAID | FAILED
@@ -3752,21 +3753,21 @@ model RentalTenant {
 // One unit has at most one ACTIVE lease at a time - enforced by a partial
 // unique index in the migration (Prisma cannot express it).
 model RentalLease {
-  id              String            @id @default(uuid())
-  organizationId  String
-  unitId          String
-  tenantId        String
-  startDate       DateTime          @db.Date
-  endDate         DateTime?         @db.Date // planned end; null = open-ended
-  endedAt         DateTime?         @db.Date // when it actually ended
-  monthlyRent     Decimal           @db.Decimal(12, 2) // agreed rent, copied from the unit but editable per lease
-  depositAmount   Decimal           @default(0) @db.Decimal(12, 2)
-  dueDay          Int               @default(1) // day of the month rent falls due, 1-28
-  depositRefunded Decimal           @default(0) @db.Decimal(12, 2) // handed back to the tenant when the lease ended
+  id                  String            @id @default(uuid())
+  organizationId      String
+  unitId              String
+  tenantId            String
+  startDate           DateTime          @db.Date
+  endDate             DateTime?         @db.Date // planned end; null = open-ended
+  endedAt             DateTime?         @db.Date // when it actually ended
+  monthlyRent         Decimal           @db.Decimal(12, 2) // agreed rent, copied from the unit but editable per lease
+  depositAmount       Decimal           @default(0) @db.Decimal(12, 2)
+  dueDay              Int               @default(1) // day of the month rent falls due, 1-28
+  depositRefunded     Decimal           @default(0) @db.Decimal(12, 2) // handed back to the tenant when the lease ended
   depositRefundMethod String? // how it was handed back: CASH, BANK or MPESA (for the books)
-  status          RentalLeaseStatus @default(ACTIVE)
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @updatedAt
+  status              RentalLeaseStatus @default(ACTIVE)
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
 
   organization  Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   unit          RentalUnit             @relation(fields: [unitId], references: [id], onDelete: Restrict)
@@ -4220,31 +4221,31 @@ model RentalStayUnit {
 }
 
 model RentalStay {
-  id                   String           @id @default(uuid())
-  organizationId       String
-  unitId               String
-  code                 String
-  source               RentalStaySource @default(DIRECT)
-  externalRef          String? // the Airbnb / Booking.com confirmation code
-  guestName            String
-  guestPhone           String?
-  guestEmail           String?
-  guests               Int              @default(1)
-  checkIn              DateTime         @db.Date
-  checkOut             DateTime         @db.Date // the day they leave: not a night
-  nights               Int
-  accommodation        Decimal          @db.Decimal(12, 2)
-  cleaningFee          Decimal          @default(0) @db.Decimal(12, 2)
-  channelFee           Decimal          @default(0) @db.Decimal(12, 2) // what Airbnb / Booking.com keeps
-  total                Decimal          @db.Decimal(12, 2) // accommodation + cleaning fee: what the guest owes
-  status               RentalStayStatus @default(CONFIRMED)
-  notes                String?
-  checkedInAt          DateTime?
-  checkedOutAt         DateTime?
-  cancelledAt          DateTime?
-  cancelReason         String?
-  createdAt            DateTime         @default(now())
-  updatedAt            DateTime         @updatedAt
+  id             String           @id @default(uuid())
+  organizationId String
+  unitId         String
+  code           String
+  source         RentalStaySource @default(DIRECT)
+  externalRef    String? // the Airbnb / Booking.com confirmation code
+  guestName      String
+  guestPhone     String?
+  guestEmail     String?
+  guests         Int              @default(1)
+  checkIn        DateTime         @db.Date
+  checkOut       DateTime         @db.Date // the day they leave: not a night
+  nights         Int
+  accommodation  Decimal          @db.Decimal(12, 2)
+  cleaningFee    Decimal          @default(0) @db.Decimal(12, 2)
+  channelFee     Decimal          @default(0) @db.Decimal(12, 2) // what Airbnb / Booking.com keeps
+  total          Decimal          @db.Decimal(12, 2) // accommodation + cleaning fee: what the guest owes
+  status         RentalStayStatus @default(CONFIRMED)
+  notes          String?
+  checkedInAt    DateTime?
+  checkedOutAt   DateTime?
+  cancelledAt    DateTime?
+  cancelReason   String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
 
   stayUnit      RentalStayUnit           @relation(fields: [unitId], references: [unitId], onDelete: Cascade)
   payments      RentalStayPayment[]
@@ -4479,24 +4480,24 @@ enum TenderNoticeState {
 /// A school (or other institution) that posts tender adverts for suppliers to see. Not a customer of any one supplier, so it is not
 /// tenant-scoped (like buyers and riders): it signs in by phone + PIN and can only ever touch its own adverts.
 model TenderBuyer {
-  id             String            @id @default(uuid())
-  name           String
-  contactName    String
+  id               String            @id @default(uuid())
+  name             String
+  contactName      String
   /// Normalized 2547XXXXXXXX / 2541XXXXXXXX. One account per number.
-  phone          String            @unique
-  email          String?
-  county         String
-  pinHash        String
-  pinFailCount   Int               @default(0)
-  pinLockedUntil DateTime?
-  status         TenderBuyerStatus @default(PENDING)
-  statusNote     String?
+  phone            String            @unique
+  email            String?
+  county           String
+  pinHash          String
+  pinFailCount     Int               @default(0)
+  pinLockedUntil   DateTime?
+  status           TenderBuyerStatus @default(PENDING)
+  statusNote       String?
   /// Set when the account was made from a supplier's school portal (the supplier's school it stands for, and the supplier). Such an
   /// account never signs in on the tender page: the school posts through its portal sign-in.
-  supplierSchoolId String? @unique
+  supplierSchoolId String?           @unique
   supplierOrgId    String?
-  lastLoginAt    DateTime?
-  createdAt      DateTime          @default(now())
+  lastLoginAt      DateTime?
+  createdAt        DateTime          @default(now())
 
   adverts TenderAdvert[]
 
@@ -4576,8 +4577,8 @@ model SchoolTender {
   createdAt      DateTime           @default(now())
   updatedAt      DateTime           @updatedAt
 
-  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  school       SupplierSchool?    @relation(fields: [schoolId], references: [id])
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  school       SupplierSchool?     @relation(fields: [schoolId], references: [id])
   checklist    SchoolTenderCheck[]
   lines        SchoolTenderLine[]
   contract     SchoolContract?
@@ -4588,12 +4589,12 @@ model SchoolTender {
 }
 
 model SchoolTenderCheck {
-  id        String       @id @default(uuid())
+  id        String    @id @default(uuid())
   tenderId  String
   title     String
-  done      Boolean      @default(false)
+  done      Boolean   @default(false)
   doneAt    DateTime?
-  sortOrder Int          @default(0)
+  sortOrder Int       @default(0)
 
   tender SchoolTender @relation(fields: [tenderId], references: [id], onDelete: Cascade)
 
@@ -4603,16 +4604,16 @@ model SchoolTenderCheck {
 
 /// One line of the bid: what is offered, what it costs the business and what it is priced at (before VAT).
 model SchoolTenderLine {
-  id          String   @id @default(uuid())
+  id          String  @id @default(uuid())
   tenderId    String
   variantId   String?
   description String
-  quantity    Decimal  @db.Decimal(14, 3)
-  unitCost    Decimal  @default(0) @db.Decimal(12, 2)
-  unitPrice   Decimal  @db.Decimal(12, 2)
+  quantity    Decimal @db.Decimal(14, 3)
+  unitCost    Decimal @default(0) @db.Decimal(12, 2)
+  unitPrice   Decimal @db.Decimal(12, 2)
   /// VAT as a fraction (0.16), 0 when exempt.
-  taxRate     Decimal  @default(0) @db.Decimal(6, 4)
-  sortOrder   Int      @default(0)
+  taxRate     Decimal @default(0) @db.Decimal(6, 4)
+  sortOrder   Int     @default(0)
 
   tender  SchoolTender    @relation(fields: [tenderId], references: [id], onDelete: Cascade)
   variant ProductVariant? @relation(fields: [variantId], references: [id])
@@ -4642,29 +4643,29 @@ model SchoolComplianceDoc {
 
 /// An agreement to supply a school (usually from a won tender): its value, period, the orders and invoices charged to it.
 model SchoolContract {
-  id             String               @id @default(uuid())
-  organizationId String
-  schoolId       String
-  tenderId       String?              @unique
+  id                   String               @id @default(uuid())
+  organizationId       String
+  schoolId             String
+  tenderId             String?              @unique
   /// "CT-2026-0001"
-  contractNumber String               
+  contractNumber       String
   /// The institution's own contract reference.
-  reference      String?
-  title          String
-  status         SchoolContractStatus @default(ACTIVE)
-  startDate      DateTime             @db.Date
-  endDate        DateTime             @db.Date
+  reference            String?
+  title                String
+  status               SchoolContractStatus @default(ACTIVE)
+  startDate            DateTime             @db.Date
+  endDate              DateTime             @db.Date
   /// The value agreed, VAT included. Variations change what it stands at.
-  value          Decimal              @db.Decimal(14, 2)
+  value                Decimal              @db.Decimal(14, 2)
   /// A share of each invoice charged to this contract that the school holds back, and how many days after the invoice it is released.
-  retentionPercent     Decimal @default(0) @db.Decimal(5, 2)
-  retentionReleaseDays Int     @default(0)
-  notes          String?
-  closedAt       DateTime?
-  closedNote     String?
-  createdById    String?
-  createdAt      DateTime             @default(now())
-  updatedAt      DateTime             @updatedAt
+  retentionPercent     Decimal              @default(0) @db.Decimal(5, 2)
+  retentionReleaseDays Int                  @default(0)
+  notes                String?
+  closedAt             DateTime?
+  closedNote           String?
+  createdById          String?
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @updatedAt
 
   organization Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   school       SupplierSchool            @relation(fields: [schoolId], references: [id])
@@ -4673,21 +4674,21 @@ model SchoolContract {
   orders       SchoolOrder[]
   invoices     SupplierInvoice[]
 
+  @@unique([organizationId, contractNumber])
   @@index([organizationId, status])
   @@index([schoolId])
-  @@unique([organizationId, contractNumber])
   @@map("school_contracts")
 }
 
 /// A change to a contract's value (more goods asked for, a price change, a reduction), signed.
 model SchoolContractVariation {
-  id         String   @id @default(uuid())
-  contractId String
-  date       DateTime @db.Date
-  amount     Decimal  @db.Decimal(14, 2)
-  reason     String
+  id          String   @id @default(uuid())
+  contractId  String
+  date        DateTime @db.Date
+  amount      Decimal  @db.Decimal(14, 2)
+  reason      String
   createdById String?
-  createdAt  DateTime @default(now())
+  createdAt   DateTime @default(now())
 
   contract SchoolContract @relation(fields: [contractId], references: [id], onDelete: Cascade)
 
@@ -4701,7 +4702,7 @@ model SchoolQuote {
   organizationId String
   schoolId       String
   /// "QT-2026-0001", given when the quotation is issued (a draft has none).
-  quoteNumber    String?           
+  quoteNumber    String?
   status         SchoolQuoteStatus @default(DRAFT)
   validUntil     DateTime?         @db.Date
   terms          String?
@@ -4719,16 +4720,16 @@ model SchoolQuote {
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
 
-  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  school       SupplierSchool  @relation(fields: [schoolId], references: [id])
-  revisionOf   SchoolQuote?    @relation("QuoteRevisions", fields: [revisionOfId], references: [id])
-  revisions    SchoolQuote[]   @relation("QuoteRevisions")
-  order        SchoolOrder?    @relation(fields: [orderId], references: [id])
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  school       SupplierSchool    @relation(fields: [schoolId], references: [id])
+  revisionOf   SchoolQuote?      @relation("QuoteRevisions", fields: [revisionOfId], references: [id])
+  revisions    SchoolQuote[]     @relation("QuoteRevisions")
+  order        SchoolOrder?      @relation(fields: [orderId], references: [id])
   lines        SchoolQuoteLine[]
 
+  @@unique([organizationId, quoteNumber])
   @@index([organizationId, status])
   @@index([schoolId])
-  @@unique([organizationId, quoteNumber])
   @@map("school_quotes")
 }
 
@@ -4770,32 +4771,32 @@ model SchoolPortal {
 
 /// A school the supplier sells to. The supplier creates it and gives the school's contact person a phone number and PIN.
 model SupplierSchool {
-  id             String       @id @default(uuid())
-  organizationId String
-  name           String
-  contactName    String?
+  id                   String       @id @default(uuid())
+  organizationId       String
+  name                 String
+  contactName          String?
   /// Normalized 2547XXXXXXXX - the contact person's sign-in on the school portal.
-  phone          String
-  email          String?
-  address        String?
-  county         String?
+  phone                String
+  email                String?
+  address              String?
+  county               String?
   /// What the school may owe at once; an order that would take it past this is flagged for the supplier (not refused).
-  creditLimit    Decimal?     @db.Decimal(12, 2)
+  creditLimit          Decimal?     @db.Decimal(12, 2)
   /// Days after an invoice is issued that it is due.
-  creditDays     Int          @default(30)
+  creditDays           Int          @default(30)
   /// A share of each invoice the school holds back until it is released (0 = none), and how many days after the invoice that is. A contract can set its own.
-  retentionPercent     Decimal @default(0) @db.Decimal(5, 2)
-  retentionReleaseDays Int     @default(0)
-  status         SchoolStatus @default(ACTIVE)
-  pinHash        String?
-  pinFailCount   Int          @default(0)
-  pinLockedUntil DateTime?
-  lastLoginAt    DateTime?
-  notes          String?
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
+  retentionPercent     Decimal      @default(0) @db.Decimal(5, 2)
+  retentionReleaseDays Int          @default(0)
+  status               SchoolStatus @default(ACTIVE)
+  pinHash              String?
+  pinFailCount         Int          @default(0)
+  pinLockedUntil       DateTime?
+  lastLoginAt          DateTime?
+  notes                String?
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
 
-  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   orders       SchoolOrder[]
   invoices     SupplierInvoice[]
   payments     SupplierPayment[]
@@ -4810,41 +4811,41 @@ model SupplierSchool {
 }
 
 model SchoolOrder {
-  id               String            @id @default(uuid())
-  organizationId   String
-  schoolId         String
+  id                 String            @id @default(uuid())
+  organizationId     String
+  schoolId           String
   /// "SO-2026-0001": the supplier's own number, quoted by both sides.
-  orderNumber      String            
+  orderNumber        String
   /// The school's own order number (LPO), if it has one.
-  lpoNumber        String?
+  lpoNumber          String?
   /// The school's LPO was received and checked against its signed copy (who, and when).
-  lpoVerifiedAt    DateTime?
-  lpoVerifiedByName String?
+  lpoVerifiedAt      DateTime?
+  lpoVerifiedByName  String?
   /// The contract this order is supplied under (its deliveries and invoices are charged to it).
-  contractId       String?
-  status           SchoolOrderStatus @default(SUBMITTED)
-  notes            String?
-  deliveryAddress  String?
-  requestedDate    DateTime?         @db.Date
+  contractId         String?
+  status             SchoolOrderStatus @default(SUBMITTED)
+  notes              String?
+  deliveryAddress    String?
+  requestedDate      DateTime?         @db.Date
   /// True when this order, on top of what the school already owes, goes past its credit limit.
-  overCreditLimit  Boolean           @default(false)
-  submittedAt      DateTime          @default(now())
-  confirmedAt      DateTime?
-  confirmationNote String?
-  deliveredAt      DateTime?
+  overCreditLimit    Boolean           @default(false)
+  submittedAt        DateTime          @default(now())
+  confirmedAt        DateTime?
+  confirmationNote   String?
+  deliveredAt        DateTime?
   /// "DN-2026-0001": the delivery note's number.
-  deliveryNoteNumber String?         @unique
-  receivedByName   String?
-  deliveryNotes    String?
-  deliveredById    String?
+  deliveryNoteNumber String?           @unique
+  receivedByName     String?
+  deliveryNotes      String?
+  deliveredById      String?
   /// Set when the supplier closed the order with some of it never delivered (the balance is dropped).
-  balanceClosedAt  DateTime?
-  balanceClosedNote String?
-  cancelledAt      DateTime?
-  cancelledBy      String? // SCHOOL | SUPPLIER
-  cancelReason     String?
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
+  balanceClosedAt    DateTime?
+  balanceClosedNote  String?
+  cancelledAt        DateTime?
+  cancelledBy        String? // SCHOOL | SUPPLIER
+  cancelReason       String?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
 
   organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   school       SupplierSchool    @relation(fields: [schoolId], references: [id])
@@ -4852,33 +4853,33 @@ model SchoolOrder {
   deliveries   SchoolDelivery[]
   invoices     SupplierInvoice[]
   quote        SchoolQuote?
-  contract     SchoolContract? @relation(fields: [contractId], references: [id])
+  contract     SchoolContract?   @relation(fields: [contractId], references: [id])
 
+  @@unique([organizationId, orderNumber])
   @@index([organizationId, status])
   @@index([schoolId])
   @@index([contractId])
-  @@unique([organizationId, orderNumber])
   @@map("school_orders")
 }
 
 model SchoolOrderLine {
-  id                String  @id @default(uuid())
+  id                String   @id @default(uuid())
   orderId           String
   variantId         String
   /// Written down when the order is placed, so the order reads the same later whatever happens to the product.
   productName       String
   variantSku        String
-  unitPrice         Decimal @db.Decimal(12, 2)
+  unitPrice         Decimal  @db.Decimal(12, 2)
   /// VAT as a fraction (0.16), 0 when exempt.
-  taxRate           Decimal @default(0) @db.Decimal(6, 4)
-  quantityOrdered   Decimal @db.Decimal(14, 3)
+  taxRate           Decimal  @default(0) @db.Decimal(6, 4)
+  quantityOrdered   Decimal  @db.Decimal(14, 3)
   quantityConfirmed Decimal? @db.Decimal(14, 3)
   /// Everything delivered so far, over all the deliveries of the order.
   quantityDelivered Decimal? @db.Decimal(14, 3)
 
-  order           SchoolOrder          @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  variant         ProductVariant       @relation(fields: [variantId], references: [id])
-  deliveryLines   SchoolDeliveryLine[]
+  order         SchoolOrder          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variant       ProductVariant       @relation(fields: [variantId], references: [id])
+  deliveryLines SchoolDeliveryLine[]
 
   @@index([orderId])
   @@map("school_order_lines")
@@ -4892,7 +4893,7 @@ model SchoolDelivery {
   /// 1, 2, 3... within the order.
   sequence           Int
   /// "DN-2026-0001"
-  deliveryNoteNumber String    
+  deliveryNoteNumber String
   deliveredAt        DateTime
   branchId           String?
   receivedByName     String
@@ -4910,8 +4911,8 @@ model SchoolDelivery {
   invoice      SupplierInvoice?
 
   @@unique([orderId, sequence])
-  @@index([organizationId])
   @@unique([organizationId, deliveryNoteNumber])
+  @@index([organizationId])
   @@map("school_deliveries")
 }
 
@@ -4930,88 +4931,88 @@ model SchoolDeliveryLine {
 }
 
 model SupplierInvoice {
-  id             String                @id @default(uuid())
-  organizationId String
-  schoolId       String
-  orderId        String?
+  id                   String                @id @default(uuid())
+  organizationId       String
+  schoolId             String
+  orderId              String?
   /// The delivery this invoice is for (one invoice per delivery).
-  deliveryId     String?               @unique
+  deliveryId           String?               @unique
   /// The ordinary sale this invoice was also recorded as, so it appears in Sales and the reports.
-  saleId         String?               @unique
+  saleId               String?               @unique
   /// The contract it is charged to (taken from the order when the goods were delivered).
-  contractId     String?
+  contractId           String?
   /// Retention: the share of this invoice the school holds back (what was held at the start, and what is still held), when it is
   /// expected to be released, and the follow-up: a release asked for, a dispute, a note. Held retention is not yet due.
-  retentionAmount      Decimal   @default(0) @db.Decimal(12, 2)
-  retentionHeld        Decimal   @default(0) @db.Decimal(12, 2)
-  retentionReleaseDate DateTime? @db.Date
+  retentionAmount      Decimal               @default(0) @db.Decimal(12, 2)
+  retentionHeld        Decimal               @default(0) @db.Decimal(12, 2)
+  retentionReleaseDate DateTime?             @db.Date
   retentionRequestedAt DateTime?
-  retentionDisputed    Boolean   @default(false)
+  retentionDisputed    Boolean               @default(false)
   retentionDisputeNote String?
   retentionNote        String?
   /// What has been written off as a bad debt (taken off what is owed).
-  writtenOffAmount     Decimal   @default(0) @db.Decimal(12, 2)
+  writtenOffAmount     Decimal               @default(0) @db.Decimal(12, 2)
   /// "INV-2026-0001"
-  invoiceNumber  String                
-  issueDate      DateTime              @db.Date
-  dueDate        DateTime              @db.Date
-  subtotal       Decimal               @db.Decimal(12, 2)
-  taxAmount      Decimal               @db.Decimal(12, 2)
-  total          Decimal               @db.Decimal(12, 2)
-  amountPaid     Decimal               @default(0) @db.Decimal(12, 2)
+  invoiceNumber        String
+  issueDate            DateTime              @db.Date
+  dueDate              DateTime              @db.Date
+  subtotal             Decimal               @db.Decimal(12, 2)
+  taxAmount            Decimal               @db.Decimal(12, 2)
+  total                Decimal               @db.Decimal(12, 2)
+  amountPaid           Decimal               @default(0) @db.Decimal(12, 2)
   /// Taken off what is owed by credit notes (goods returned, a short delivery, a price correction). Owed = total - credits - paid.
-  creditAmount   Decimal               @default(0) @db.Decimal(12, 2)
-  status         SupplierInvoiceStatus @default(ISSUED)
+  creditAmount         Decimal               @default(0) @db.Decimal(12, 2)
+  status               SupplierInvoiceStatus @default(ISSUED)
   /// Chasing an unpaid invoice: when the school promised to pay, whether it disputes the invoice (and why), who is following it up, and notes.
-  expectedPaymentDate DateTime?         @db.Date
-  disputed       Boolean               @default(false)
-  disputeNote    String?
-  followUpNote   String?
+  expectedPaymentDate  DateTime?             @db.Date
+  disputed             Boolean               @default(false)
+  disputeNote          String?
+  followUpNote         String?
   /// The member of staff chasing it (an OrgUser id).
-  responsibleId  String?
-  followUpUpdatedAt DateTime?
-  notes          String?
-  voidedAt       DateTime?
-  voidReason     String?
-  createdById    String?
-  createdAt      DateTime              @default(now())
-  updatedAt      DateTime              @updatedAt
+  responsibleId        String?
+  followUpUpdatedAt    DateTime?
+  notes                String?
+  voidedAt             DateTime?
+  voidReason           String?
+  createdById          String?
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
 
-  organization Organization                @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  school       SupplierSchool              @relation(fields: [schoolId], references: [id])
-  order        SchoolOrder?                @relation(fields: [orderId], references: [id])
-  delivery     SchoolDelivery?             @relation(fields: [deliveryId], references: [id])
-  contract     SchoolContract?             @relation(fields: [contractId], references: [id])
+  organization    Organization                @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  school          SupplierSchool              @relation(fields: [schoolId], references: [id])
+  order           SchoolOrder?                @relation(fields: [orderId], references: [id])
+  delivery        SchoolDelivery?             @relation(fields: [deliveryId], references: [id])
+  contract        SchoolContract?             @relation(fields: [contractId], references: [id])
   retentionEvents SupplierRetentionEvent[]
   writeOffs       SchoolWriteOff[]
-  lines        SupplierInvoiceLine[]
-  allocations  SupplierPaymentAllocation[]
-  creditNotes  SupplierCreditNote[]
+  lines           SupplierInvoiceLine[]
+  allocations     SupplierPaymentAllocation[]
+  creditNotes     SupplierCreditNote[]
 
+  @@unique([organizationId, invoiceNumber])
   @@index([organizationId, status])
   @@index([schoolId])
   @@index([orderId])
   @@index([contractId])
-  @@unique([organizationId, invoiceNumber])
   @@map("supplier_invoices")
 }
 
 model SupplierInvoiceLine {
-  id          String  @id @default(uuid())
+  id          String   @id @default(uuid())
   invoiceId   String
   variantId   String?
   description String
-  quantity    Decimal @db.Decimal(14, 3)
-  unitPrice   Decimal @db.Decimal(12, 2)
-  taxRate     Decimal @default(0) @db.Decimal(6, 4)
+  quantity    Decimal  @db.Decimal(14, 3)
+  unitPrice   Decimal  @db.Decimal(12, 2)
+  taxRate     Decimal  @default(0) @db.Decimal(6, 4)
   /// quantity x unitPrice, before VAT.
-  lineTotal   Decimal @db.Decimal(12, 2)
-  taxAmount   Decimal @db.Decimal(12, 2)
+  lineTotal   Decimal  @db.Decimal(12, 2)
+  taxAmount   Decimal  @db.Decimal(12, 2)
   /// What the goods cost the supplier when delivered, for the profit report (null = no cost known).
   unitCost    Decimal? @db.Decimal(12, 2)
 
-  invoice     SupplierInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
-  variant     ProductVariant? @relation(fields: [variantId], references: [id])
+  invoice     SupplierInvoice          @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  variant     ProductVariant?          @relation(fields: [variantId], references: [id])
   creditLines SupplierCreditNoteLine[]
 
   @@index([invoiceId])
@@ -5091,24 +5092,24 @@ model SchoolBadDebtSettings {
 
 /// A debt written off. Asked for by one person, approved by another (or by an owner on their own, with the reason kept).
 model SchoolWriteOff {
-  id               String         @id @default(uuid())
-  organizationId   String
-  invoiceId        String
-  amount           Decimal        @db.Decimal(12, 2)
-  reason           String
-  status           WriteOffStatus
-  requestedById    String
-  requestedByName  String?
-  requestedAt      DateTime       @default(now())
-  decidedById      String?
-  decidedByName    String?
-  decidedAt        DateTime?
-  decisionNote     String?
+  id              String         @id @default(uuid())
+  organizationId  String
+  invoiceId       String
+  amount          Decimal        @db.Decimal(12, 2)
+  reason          String
+  status          WriteOffStatus
+  requestedById   String
+  requestedByName String?
+  requestedAt     DateTime       @default(now())
+  decidedById     String?
+  decidedByName   String?
+  decidedAt       DateTime?
+  decisionNote    String?
   /// Set when the person who asked also approved it: why nobody else could.
-  overrideReason   String?
-  reversedAt       DateTime?
-  reversedByName   String?
-  reversalReason   String?
+  overrideReason  String?
+  reversedAt      DateTime?
+  reversedByName  String?
+  reversalReason  String?
 
   organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   invoice      SupplierInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
@@ -5172,7 +5173,7 @@ model SupplierCreditNote {
   schoolId       String
   invoiceId      String
   /// "CN-2026-0001"
-  creditNumber   String             
+  creditNumber   String
   issueDate      DateTime           @db.Date
   reason         SchoolCreditReason
   note           String?
@@ -5189,27 +5190,27 @@ model SupplierCreditNote {
   invoice      SupplierInvoice          @relation(fields: [invoiceId], references: [id])
   lines        SupplierCreditNoteLine[]
 
+  @@unique([organizationId, creditNumber])
   @@index([organizationId, issueDate])
   @@index([schoolId])
   @@index([invoiceId])
-  @@unique([organizationId, creditNumber])
   @@map("supplier_credit_notes")
 }
 
 model SupplierCreditNoteLine {
-  id            String  @id @default(uuid())
-  creditNoteId  String
-  invoiceLineId String
-  description   String
-  quantity      Decimal @db.Decimal(14, 3)
-  unitPrice     Decimal @db.Decimal(12, 2)
-  taxRate       Decimal @default(0) @db.Decimal(6, 4)
-  lineTotal     Decimal @db.Decimal(12, 2)
-  taxAmount     Decimal @db.Decimal(12, 2)
+  id                String  @id @default(uuid())
+  creditNoteId      String
+  invoiceLineId     String
+  description       String
+  quantity          Decimal @db.Decimal(14, 3)
+  unitPrice         Decimal @db.Decimal(12, 2)
+  taxRate           Decimal @default(0) @db.Decimal(6, 4)
+  lineTotal         Decimal @db.Decimal(12, 2)
+  taxAmount         Decimal @db.Decimal(12, 2)
   /// How much of this quantity physically came back into stock.
   quantityRestocked Decimal @default(0) @db.Decimal(14, 3)
 
-  creditNote  SupplierCreditNote @relation(fields: [creditNoteId], references: [id], onDelete: Cascade)
+  creditNote  SupplierCreditNote  @relation(fields: [creditNoteId], references: [id], onDelete: Cascade)
   invoiceLine SupplierInvoiceLine @relation(fields: [invoiceLineId], references: [id])
 
   @@index([creditNoteId])
@@ -5219,35 +5220,35 @@ model SupplierCreditNoteLine {
 
 /// Money received from a school (a cheque, a bank transfer...), with the receipt number the school is given.
 model SupplierPayment {
-  id             String                @id @default(uuid())
-  organizationId String
-  schoolId       String
+  id                       String                @id @default(uuid())
+  organizationId           String
+  schoolId                 String
   /// "RC-2026-0001"
-  receiptNumber  String                
-  amount         Decimal               @db.Decimal(12, 2)
-  method         SupplierPaymentMethod
+  receiptNumber            String
+  amount                   Decimal               @db.Decimal(12, 2)
+  method                   SupplierPaymentMethod
   /// The cheque number, bank reference or M-Pesa code.
-  reference      String?
-  bankName       String?
-  chequeDate     DateTime?             @db.Date
-  receivedOn     DateTime              @db.Date
-  status         SupplierPaymentStatus @default(RECEIVED)
-  bouncedAt      DateTime?
-  bounceReason   String?
-  notes          String?
-  recordedById   String?
+  reference                String?
+  bankName                 String?
+  chequeDate               DateTime?             @db.Date
+  receivedOn               DateTime              @db.Date
+  status                   SupplierPaymentStatus @default(RECEIVED)
+  bouncedAt                DateTime?
+  bounceReason             String?
+  notes                    String?
+  recordedById             String?
   /// For tax withheld by the school: the certificate it issues (number, and the day it reached us). Missing until we have it.
   whtCertificateNumber     String?
-  whtCertificateReceivedOn DateTime? @db.Date
-  createdAt      DateTime              @default(now())
+  whtCertificateReceivedOn DateTime?             @db.Date
+  createdAt                DateTime              @default(now())
 
   organization Organization                @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   school       SupplierSchool              @relation(fields: [schoolId], references: [id])
   allocations  SupplierPaymentAllocation[]
 
+  @@unique([organizationId, receiptNumber])
   @@index([organizationId, receivedOn])
   @@index([schoolId])
-  @@unique([organizationId, receiptNumber])
   @@map("supplier_payments")
 }
 
@@ -5314,18 +5315,18 @@ model GoodsReceipt {
 }
 
 model GoodsReceiptLine {
-  id                String  @id @default(uuid())
-  receiptId         String
-  variantId         String
+  id                  String   @id @default(uuid())
+  receiptId           String
+  variantId           String
   purchaseOrderLineId String?
   /// What was good and went into stock.
-  quantityAccepted  Decimal @db.Decimal(14, 3)
+  quantityAccepted    Decimal  @db.Decimal(14, 3)
   /// What arrived broken, expired or wrong: NOT put into stock, kept here for a claim on the supplier.
-  quantityDamaged   Decimal @default(0) @db.Decimal(14, 3)
-  damagedNote       String?
+  quantityDamaged     Decimal  @default(0) @db.Decimal(14, 3)
+  damagedNote         String?
   /// What was paid per unit.
-  unitCost          Decimal? @db.Decimal(12, 2)
-  batchId           String?
+  unitCost            Decimal? @db.Decimal(12, 2)
+  batchId             String?
 
   receipt GoodsReceipt   @relation(fields: [receiptId], references: [id], onDelete: Cascade)
   variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
@@ -5378,11 +5379,11 @@ model SupplierBill {
   voidReason      String?
   updatedAt       DateTime           @default(now()) @updatedAt
 
-  organization  Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization  Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   etimsInvoice  EtimsPurchaseInvoice? @relation(fields: [etimsInvoiceId], references: [id], onDelete: SetNull)
-  supplier      Supplier          @relation(fields: [supplierId], references: [id], onDelete: Restrict)
-  purchaseOrder PurchaseOrder?    @relation(fields: [purchaseOrderId], references: [id], onDelete: SetNull)
-  receipt       GoodsReceipt?     @relation(fields: [goodsReceiptId], references: [id], onDelete: SetNull)
+  supplier      Supplier              @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  purchaseOrder PurchaseOrder?        @relation(fields: [purchaseOrderId], references: [id], onDelete: SetNull)
+  receipt       GoodsReceipt?         @relation(fields: [goodsReceiptId], references: [id], onDelete: SetNull)
   payments      SupplierBillPayment[]
   credits       SupplierBillCredit[]
 
@@ -5394,17 +5395,17 @@ model SupplierBill {
 
 /// Money paid to a supplier against a bill (only ever added; a mistake is a note, not an edit).
 model SupplierBillPayment {
-  id             String                @id @default(uuid())
+  id             String            @id @default(uuid())
   organizationId String
   billId         String
-  amount         Decimal               @db.Decimal(12, 2)
+  amount         Decimal           @db.Decimal(12, 2)
   method         BillPaymentMethod
   /// M-Pesa code, bank reference or cheque number. The same reference cannot be recorded twice for one method.
   reference      String?
   note           String?
-  paidAt         DateTime              @default(now())
+  paidAt         DateTime          @default(now())
   createdById    String
-  createdAt      DateTime              @default(now())
+  createdAt      DateTime          @default(now())
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   bill         SupplierBill @relation(fields: [billId], references: [id], onDelete: Cascade)
@@ -5450,32 +5451,32 @@ enum EtimsDeviceStatus {
 
 /// A business's eTIMS switch and its taxpayer details. Off until the owner turns it on; nothing about selling changes while it is off.
 model EtimsSetting {
-  id             String           @id @default(uuid())
-  organizationId String           @unique
-  enabled        Boolean          @default(false)
-  environment    EtimsEnvironment @default(SANDBOX)
+  id              String           @id @default(uuid())
+  organizationId  String           @unique
+  enabled         Boolean          @default(false)
+  environment     EtimsEnvironment @default(SANDBOX)
   /// The business's KRA PIN, as KRA knows it (11 characters).
-  tin            String?
+  tin             String?
   /// The name KRA returned when the first device was connected.
-  taxpayerName   String?
+  taxpayerName    String?
   /// The last number used in an item code (KE2NTBA0000012 ends in a 7-digit counter); each new item takes the next.
-  itemSeq        Int              @default(0)
+  itemSeq         Int              @default(0)
   /// Whether this business sends its sales to KRA. Off until the owner turns it on; only sales made after that moment are ever sent.
-  sendSales      Boolean          @default(false)
-  salesStartAt   DateTime?
+  sendSales       Boolean          @default(false)
+  salesStartAt    DateTime?
   /// Send only the online shop's sales, without stock reports: for a business whose shop runs on another till system that already reports its own sales and stock.
-  onlineSalesOnly Boolean         @default(false)
+  onlineSalesOnly Boolean          @default(false)
   /// "Last request" stamps KRA wants back so it only sends what is new: notices, and imported items.
   noticesSyncedAt String?
   importsSyncedAt String?
   /// The last customer number used when customers with a KRA PIN were sent to KRA (a 9-digit running number).
-  custSeq        Int              @default(0)
+  custSeq         Int              @default(0)
   /// How far the scan for stock movements (adjustments, waste, transfers...) to report has got.
-  stockScannedAt DateTime?
+  stockScannedAt  DateTime?
   /// Set by the platform admin once KRA has certified ZARODA for this business: only then can it switch to live eTIMS.
-  liveApprovedAt DateTime?
-  liveApprovedBy String?
-  updatedAt      DateTime         @updatedAt
+  liveApprovedAt  DateTime?
+  liveApprovedBy  String?
+  updatedAt       DateTime         @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
@@ -5499,29 +5500,29 @@ model EtimsGateway {
 
 /// One OSCU "device" per branch: the branch's KRA branch ID and the device serial KRA approved, plus the key KRA hands back (kept encrypted).
 model EtimsDevice {
-  id             String            @id @default(uuid())
-  organizationId String
-  branchId       String            @unique
+  id                String            @id @default(uuid())
+  organizationId    String
+  branchId          String            @unique
   /// KRA's two-character branch ID ("00" is the head office).
-  bhfId          String
+  bhfId             String
   /// The serial number registered with KRA for this device.
-  dvcSrlNo       String
-  status         EtimsDeviceStatus @default(NOT_CONNECTED)
+  dvcSrlNo          String
+  status            EtimsDeviceStatus @default(NOT_CONNECTED)
   /// The communication key from KRA, encrypted. Never sent to a screen.
-  cmcKeyEnc      String?
-  dvcId          String?
-  sdcId          String?
-  mrcNo          String?
-  bhfNm          String?
-  connectedAt    DateTime?
-  lastError      String?
+  cmcKeyEnc         String?
+  dvcId             String?
+  sdcId             String?
+  mrcNo             String?
+  bhfNm             String?
+  connectedAt       DateTime?
+  lastError         String?
   /// The last invoice number and stock-movement number used on this branch's device (KRA wants each to be a running number).
-  invcSeq        Int               @default(0)
-  sarSeq         Int               @default(0)
+  invcSeq           Int               @default(0)
+  sarSeq            Int               @default(0)
   /// The last number used for a purchase reported to KRA, and where the download of suppliers' invoices to this branch has got to (KRA's own timestamp).
-  pchsSeq        Int               @default(0)
+  pchsSeq           Int               @default(0)
   purchasesSyncedAt String?
-  updatedAt      DateTime          @updatedAt
+  updatedAt         DateTime          @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
@@ -5651,36 +5652,36 @@ model EtimsNotice {
 /// An imported item KRA's customs system declared under the business's PIN. The business matches it to a product and approves it
 /// (or cancels it); KRA is told either way.
 model EtimsImport {
-  id             String   @id @default(uuid())
-  organizationId String
-  taskCd         String
-  declDate       String
-  itemSeq        Int
-  declNo         String?
-  hsCd           String?
-  itemName       String
-  originCd       String?
-  exportCd       String?
-  pkg            Decimal? @db.Decimal(13, 2)
-  pkgUnitCd      String?
-  qty            Decimal? @db.Decimal(13, 2)
-  qtyUnitCd      String?
-  grossWeight    Decimal? @db.Decimal(13, 2)
-  netWeight      Decimal? @db.Decimal(13, 2)
-  supplierName   String?
-  agentName      String?
-  invoiceAmount  Decimal? @db.Decimal(18, 2)
+  id              String    @id @default(uuid())
+  organizationId  String
+  taskCd          String
+  declDate        String
+  itemSeq         Int
+  declNo          String?
+  hsCd            String?
+  itemName        String
+  originCd        String?
+  exportCd        String?
+  pkg             Decimal?  @db.Decimal(13, 2)
+  pkgUnitCd       String?
+  qty             Decimal?  @db.Decimal(13, 2)
+  qtyUnitCd       String?
+  grossWeight     Decimal?  @db.Decimal(13, 2)
+  netWeight       Decimal?  @db.Decimal(13, 2)
+  supplierName    String?
+  agentName       String?
+  invoiceAmount   Decimal?  @db.Decimal(18, 2)
   invoiceCurrency String?
-  invoiceRate    Decimal? @db.Decimal(18, 2)
+  invoiceRate     Decimal?  @db.Decimal(18, 2)
   /// KRA's status: 1 unsent, 2 waiting, 3 approved, 4 cancelled.
-  statusCd       String   @default("2")
+  statusCd        String    @default("2")
   /// The product it was matched to when approved.
-  variantId      String?
-  remark         String?
-  decidedAt      DateTime?
-  lastError      String?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  variantId       String?
+  remark          String?
+  decidedAt       DateTime?
+  lastError       String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
@@ -5703,40 +5704,40 @@ enum EtimsDocStatus {
 /// stock balance of each item - in that order, because KRA refuses stock for a sale it has not got. Each step is remembered, so a retry
 /// carries on where it stopped and nothing is ever sent twice.
 model EtimsDocument {
-  id             String         @id @default(uuid())
-  organizationId String
-  branchId       String
-  kind           EtimsDocKind
-  saleId         String?
-  refundId       String?
+  id                String         @id @default(uuid())
+  organizationId    String
+  branchId          String
+  kind              EtimsDocKind
+  saleId            String?
+  refundId          String?
   /// For a purchase: the supplier invoice it confirms, or the goods-received note it reports.
   purchaseInvoiceId String?
-  receiptId      String?
+  receiptId         String?
   /// "SALE:<id>", "CREDIT:<id>", "PURCHASE:<id>", "STOCK:<...>": one document per thing, ever.
-  sourceKey      String
-  status         EtimsDocStatus @default(PENDING)
+  sourceKey         String
+  status            EtimsDocStatus @default(PENDING)
   /// The running numbers KRA was sent (made on the first attempt and kept for every retry).
-  invcNo         Int?
-  sarNo          Int?
-  saleDone       Boolean        @default(false)
-  stockDone      Boolean        @default(false)
-  masterDone     Boolean        @default(false)
+  invcNo            Int?
+  sarNo             Int?
+  saleDone          Boolean        @default(false)
+  stockDone         Boolean        @default(false)
+  masterDone        Boolean        @default(false)
   /// What KRA answered when it took the sale: its receipt number, signature and internal data (these belong on the receipt).
-  curRcptNo      Int?
-  totRcptNo      Int?
-  intrlData      String?
-  rcptSign       String?
-  sdcDateTime    String?
+  curRcptNo         Int?
+  totRcptNo         Int?
+  intrlData         String?
+  rcptSign          String?
+  sdcDateTime       String?
   /// The Z report that closed this document's day (null until one is made): a document is in exactly one Z report.
-  zReportId      String?
+  zReportId         String?
   /// The sale as it was sent (without the key), so a credit note can repeat its lines and the screen can show what KRA was told.
-  payload        Json?
-  attempts       Int            @default(0)
-  nextAttemptAt  DateTime?
-  lastError      String?
-  sentAt         DateTime?
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
+  payload           Json?
+  attempts          Int            @default(0)
+  nextAttemptAt     DateTime?
+  lastError         String?
+  sentAt            DateTime?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
@@ -5749,16 +5750,16 @@ model EtimsDocument {
 
 /// A Z report: the summary of everything KRA signed on one branch since the previous Z report. Kept as made (it is an accounting record).
 model EtimsZReport {
-  id            String   @id @default(uuid())
+  id             String   @id @default(uuid())
   organizationId String
-  branchId      String
+  branchId       String
   /// 1, 2, 3... per branch, with no gaps.
-  number        Int
-  fromAt        DateTime
-  toAt          DateTime
-  totals        Json
-  createdByName String?
-  createdAt     DateTime @default(now())
+  number         Int
+  fromAt         DateTime
+  toAt           DateTime
+  totals         Json
+  createdByName  String?
+  createdAt      DateTime @default(now())
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
@@ -5935,17 +5936,17 @@ model PlatformLedgerAccount {
 }
 
 model PlatformLedgerSettings {
-  id           String    @id @default("default")
-  startDate    DateTime  @db.Date
-  lockDate     DateTime? @db.Date
+  id             String    @id @default("default")
+  startDate      DateTime  @db.Date
+  lockDate       DateTime? @db.Date
   /// Share of the profit after tax set aside as tithe before the net profit (percent).
-  titheRate    Decimal   @default(20) @db.Decimal(5, 2)
+  titheRate      Decimal   @default(20) @db.Decimal(5, 2)
   /// ZARODA's petty cash float: what the box is topped back up to.
-  pettyCashFloat Decimal @default(0) @db.Decimal(12, 2)
-  lastPassAt   DateTime?
-  lastPassNote String?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  pettyCashFloat Decimal   @default(0) @db.Decimal(12, 2)
+  lastPassAt     DateTime?
+  lastPassNote   String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
   @@map("platform_ledger_settings")
 }
@@ -6139,16 +6140,16 @@ model ConSubscription {
 
 /// A payment for the construction plan: an M-Pesa prompt (Tuma) or money a platform admin recorded by hand.
 model ConSubscriptionPayment {
-  id                        String           @id @default(uuid())
+  id                        String            @id @default(uuid())
   organizationId            String
   planCode                  String
   cycle                     ConBillingCycle
   months                    Int
-  amount                    Decimal          @db.Decimal(14, 2)
-  discount                  Decimal          @default(0) @db.Decimal(14, 2)
+  amount                    Decimal           @db.Decimal(14, 2)
+  discount                  Decimal           @default(0) @db.Decimal(14, 2)
   couponCode                String?
-  status                    ConPaymentStatus @default(PENDING)
-  method                    String           @default("MPESA")
+  status                    ConPaymentStatus  @default(PENDING)
+  method                    String            @default("MPESA")
   phone                     String?
   tumaMerchantRequestId     String?
   receipt                   String?
@@ -6160,8 +6161,8 @@ model ConSubscriptionPayment {
   purpose                   ConPaymentPurpose @default(PLAN)
   details                   Json?
   createdBy                 String?
-  createdAt                 DateTime         @default(now())
-  updatedAt                 DateTime         @updatedAt
+  createdAt                 DateTime          @default(now())
+  updatedAt                 DateTime          @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
@@ -6418,8 +6419,8 @@ model ConParty {
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 
-  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  clientProjects ConProject[]      @relation("ConProjectClient")
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  clientProjects ConProject[]         @relation("ConProjectClient")
   projectLinks   ConProjectParty[]
   instructions   ConSiteInstruction[]
   subcontracts   ConSubcontract[]
@@ -6490,9 +6491,9 @@ model ConProject {
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
 
-  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  client       ConParty?          @relation("ConProjectClient", fields: [clientId], references: [id], onDelete: SetNull)
-  tender       ConTender?         @relation(fields: [tenderId], references: [id], onDelete: SetNull)
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  client       ConParty?            @relation("ConProjectClient", fields: [clientId], references: [id], onDelete: SetNull)
+  tender       ConTender?           @relation(fields: [tenderId], references: [id], onDelete: SetNull)
   parties      ConProjectParty[]
   members      ConProjectMember[]
   permits      ConProjectPermit[]
@@ -6520,8 +6521,8 @@ model ConProject {
   subcontracts ConSubcontract[]
   payrollRuns  ConPayrollRun[]
   portalAccess ConPortalAccess[]
-  office       ConOffice?         @relation(fields: [officeId], references: [id], onDelete: SetNull)
-  siteBranch   Branch?            @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  office       ConOffice?           @relation(fields: [officeId], references: [id], onDelete: SetNull)
+  siteBranch   Branch?              @relation(fields: [branchId], references: [id], onDelete: SetNull)
 
   @@unique([organizationId, code])
   @@index([organizationId, status])
@@ -6573,15 +6574,15 @@ model ConProjectPermit {
 }
 
 model ConMilestone {
-  id              String    @id @default(uuid())
+  id              String   @id @default(uuid())
   organizationId  String
   projectId       String
   name            String
-  startDate       DateTime  @db.Date
-  endDate         DateTime  @db.Date
-  percentComplete Int       @default(0)
-  sortOrder       Int       @default(0)
-  updatedAt       DateTime  @updatedAt
+  startDate       DateTime @db.Date
+  endDate         DateTime @db.Date
+  percentComplete Int      @default(0)
+  sortOrder       Int      @default(0)
+  updatedAt       DateTime @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   project      ConProject   @relation(fields: [projectId], references: [id], onDelete: Cascade)
@@ -6623,9 +6624,9 @@ model ConBqItem {
   sortOrder      Int      @default(0)
   updatedAt      DateTime @updatedAt
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  project      ConProject   @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  section      ConBqSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  organization     Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project          ConProject           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  section          ConBqSection         @relation(fields: [sectionId], references: [id], onDelete: Cascade)
   requisitionLines ConRequisitionLine[]
   issues           ConMaterialIssue[]
   valuationLines   ConValuationLine[]
@@ -6707,18 +6708,18 @@ model ConSiteDiary {
 
 /// Site photos (private files), geo-tagged when the phone allows.
 model ConSitePhoto {
-  id             String    @id @default(uuid())
+  id             String   @id @default(uuid())
   organizationId String
   projectId      String
   diaryId        String?
   fileKey        String
   fileType       String
   caption        String?
-  lat            Decimal?  @db.Decimal(9, 6)
-  lng            Decimal?  @db.Decimal(9, 6)
+  lat            Decimal? @db.Decimal(9, 6)
+  lng            Decimal? @db.Decimal(9, 6)
   takenAt        DateTime
   uploadedBy     String?
-  createdAt      DateTime  @default(now())
+  createdAt      DateTime @default(now())
 
   organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   project      ConProject    @relation(fields: [projectId], references: [id], onDelete: Cascade)
@@ -6774,8 +6775,8 @@ model ConWorker {
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
-  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  project      ConProject?   @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project      ConProject?      @relation(fields: [projectId], references: [id], onDelete: SetNull)
   muster       ConMuster[]
   ppeIssues    ConPpeIssue[]
   incidents    ConIncident[]
@@ -6964,11 +6965,11 @@ model ConRequisition {
 }
 
 model ConRequisitionLine {
-  id             String   @id @default(uuid())
+  id             String  @id @default(uuid())
   organizationId String
   requisitionId  String
   variantId      String
-  qty            Decimal  @db.Decimal(14, 3)
+  qty            Decimal @db.Decimal(14, 3)
   bqItemId       String?
   note           String?
 
@@ -7165,8 +7166,8 @@ model ConVariation {
   createdAt      DateTime           @default(now())
   updatedAt      DateTime           @updatedAt
 
-  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  project      ConProject          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project      ConProject         @relation(fields: [projectId], references: [id], onDelete: Cascade)
   lines        ConValuationLine[]
 
   @@unique([projectId, ref])
@@ -7310,9 +7311,9 @@ model ConSubcontract {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  project      ConProject          @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  party        ConParty            @relation(fields: [partyId], references: [id], onDelete: Restrict)
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project      ConProject        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  party        ConParty          @relation(fields: [partyId], references: [id], onDelete: Restrict)
   valuations   ConSubValuation[]
 
   @@unique([projectId, ref])
@@ -7704,7 +7705,7 @@ model EtimsPurchaseInvoice {
   decidedAt      DateTime?
   createdAt      DateTime            @default(now())
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   bill         SupplierBill?
   expense      Expense?
 
@@ -8446,38 +8447,38 @@ model FarmPlan {
 
 /// A farm's Shamba plan. New farms start on a 14-day trial of Farmer (FARM_FARMER).
 model FarmSubscription {
-  id               String                 @id @default(uuid())
-  organizationId   String                 @unique
-  planCode         String
-  status           FarmSubscriptionStatus @default(TRIAL)
-  currentPeriodEnd DateTime
-  graceDays        Int                    @default(7)
+  id                String                 @id @default(uuid())
+  organizationId    String                 @unique
+  planCode          String
+  status            FarmSubscriptionStatus @default(TRIAL)
+  currentPeriodEnd  DateTime
+  graceDays         Int                    @default(7)
   /// MONTHLY or ANNUAL: how the plan was last paid.
-  cycle            String                 @default("MONTHLY")
+  cycle             String                 @default("MONTHLY")
   /// Texts left for payslips and reminders; bundles are bought from ZARODA.
-  smsCredits       Int                    @default(50)
-  paidPaymentsCount Int                   @default(0)
-  createdAt        DateTime               @default(now())
-  updatedAt        DateTime               @updatedAt
+  smsCredits        Int                    @default(50)
+  paidPaymentsCount Int                    @default(0)
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
 
   @@map("farm_subscriptions")
 }
 
 model FarmSettings {
-  id             String   @id @default(uuid())
-  organizationId String   @unique
-  farmName       String
-  county         String?
-  subCounty      String?
-  ward           String?
-  areaUnit       String   @default("ACRE")
+  id                       String   @id @default(uuid())
+  organizationId           String   @unique
+  farmName                 String
+  county                   String?
+  subCounty                String?
+  ward                     String?
+  areaUnit                 String   @default("ACRE")
   /// Valuation: the margin on cost to date (0.20 = 20%) and how many days of recent milk or eggs a buyer pays for.
-  valuationMarginRate     Decimal @default(0.20) @db.Decimal(5, 4)
-  valuationProductionDays Int     @default(90)
+  valuationMarginRate      Decimal  @default(0.20) @db.Decimal(5, 4)
+  valuationProductionDays  Int      @default(90)
   /// Costs to sell an animal (transport, commission, market fees) as a share of its market value.
-  valuationSellingCostRate Decimal @default(0.05) @db.Decimal(5, 4)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  valuationSellingCostRate Decimal  @default(0.05) @db.Decimal(5, 4)
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
 
   @@map("farm_settings")
 }
@@ -8848,14 +8849,14 @@ enum FarmMilkUse {
 
 /// Which POS products milk and eggs go into as stock, and the branch that receives them.
 model FarmProduceSettings {
-  id              String   @id @default(uuid())
-  organizationId  String   @unique
-  milkVariantId   String?
-  eggVariantId    String?
+  id             String   @id @default(uuid())
+  organizationId String   @unique
+  milkVariantId  String?
+  eggVariantId   String?
   /// Eggs in one unit of the egg product (30 = a tray, 1 = single eggs).
-  eggsPerUnit     Int      @default(30)
-  branchId        String?
-  updatedAt       DateTime @updatedAt
+  eggsPerUnit    Int      @default(30)
+  branchId       String?
+  updatedAt      DateTime @updatedAt
 
   @@map("farm_produce_settings")
 }
@@ -9461,4 +9462,63 @@ model Installation {
 
   @@index([organizationId, status])
   @@map("installations")
+}
+
+/// A business's link to its QuickBooks Online company: Intuit's tokens (encrypted), which Zaroda account goes to which
+/// QuickBooks account, and from which day each day's books are sent there as one journal entry.
+model QboConnection {
+  organizationId        String    @id
+  realmId               String?
+  companyName           String?
+  homeCurrency          String?
+  refreshTokenEncrypted String?
+  accessTokenEncrypted  String?
+  accessExpiresAt       DateTime?
+  refreshExpiresAt      DateTime?
+  /// The pending "Connect to QuickBooks" request: a hash of its state, so only this business can finish it.
+  stateHash             String?
+  stateExpiresAt        DateTime?
+  startDate             DateTime? @db.Date
+  enabled               Boolean   @default(false)
+  /// Zaroda ledger account id -> { id, name, type } of the QuickBooks account.
+  accountMap            Json      @default("{}")
+  /// The QuickBooks customer and vendor put on debtor and creditor lines (QuickBooks needs one there).
+  customerRef           String?
+  vendorRef             String?
+  /// Journal entries made after this were not yet looked at: their days are checked again.
+  watermark             DateTime?
+  /// One sender at a time.
+  lockedUntil           DateTime?
+  lastRunAt             DateTime?
+  lastError             String?
+  connectedAt           DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@map("qbo_connections")
+}
+
+/// What was sent to QuickBooks for one day: SENT, EMPTY (nothing in the books), BLOCKED (accounts not matched) or FAILED.
+model QboDaySync {
+  id             String    @id @default(uuid())
+  organizationId String
+  day            DateTime  @db.Date
+  status         String
+  fingerprint    String?
+  qboEntryId     String?
+  syncToken      String?
+  total          Decimal?  @db.Decimal(14, 2)
+  message        String?
+  attempts       Int       @default(0)
+  sentAt         DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, day])
+  @@index([organizationId, status])
+  @@map("qbo_day_syncs")
 }

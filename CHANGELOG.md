@@ -1,5 +1,14 @@
 # Changelog
 
+## QuickBooks Online link; QuickBooks guides (2026-12-04)
+
+- New back office screen **Money → QuickBooks Online** (/settings/quickbooks; owner/manager set it up, auditors can see it). The business connects its QuickBooks Online company with Intuit's sign-in (OAuth 2.0; Zaroda never sees the password), chooses the first day to send, and matches each Zaroda ledger account to a QuickBooks account (Zaroda guesses by name and kind; only accounts of the same kind can be chosen).
+- Each closed day of the Zaroda books (every account's debits less credits, from journal_lines) goes to QuickBooks as one journal entry, ZR-YYYYMMDD, within the hour. A day whose books change later is updated in QuickBooks (re-read and retried if it was edited there, made again if it was deleted); a day that comes to nothing is removed. Days using an unmatched account wait ("Waiting for accounts") and go once it is matched. Debtor and creditor lines carry the QuickBooks customer "Zaroda POS customers" / vendor "Zaroda POS suppliers", made on first use. Only a company that keeps its books in KES can receive. "What was sent" lists each day; Send now and Send again.
+- API: GET /quickbooks, POST /quickbooks/connect/start, POST/DELETE /quickbooks/connect, GET /quickbooks/accounts, PUT /quickbooks/settings, POST /quickbooks/sync, POST /quickbooks/days/:day/resend. Hourly sender in the API process (QBO_SCHEDULER=off turns it off); one sender per business at a time. Tokens encrypted with SECRETS_ENCRYPTION_KEY. Audit log: quickbooks.connect, .disconnect, .settings, .day.sent, .day.updated, .day.removed, .day.resend. Tests in qbo.util.spec.ts.
+- Needs QBO_CLIENT_ID, QBO_CLIENT_SECRET and QBO_REDIRECT_URI (Zaroda's Intuit app; see .env.example). Without them the screen says the link is not switched on.
+- Guides: the shop user guide has **Coming from QuickBooks POS** (Getting started) and **QuickBooks Online (for your accountant)** (Money and reports), plus two common questions. The team guide has a QuickBooks POS answer in "I already have a POS" and a new **Shops on QuickBooks** section.
+- DB step BEFORE merge: `prisma migrate deploy` (20270129100000_quickbooks_online: new tables qbo_connections and qbo_day_syncs), then apply-rls (both new tables have FORCE ROW LEVEL SECURITY in rls.sql).
+
 ## Switch from QuickBooks POS (2026-12-04)
 
 - New back office screen **Stock → Switch from QuickBooks** (/import/quickbooks, owner/manager) for shops moving off QuickBooks Desktop Point of Sale (discontinued by Intuit in 2023). Three steps, in order: Vendor List → suppliers, Item List → products with opening stock, Customer List → customers. Each file (CSV saved from QuickBooks or Excel) is checked first, with every problem listed by row and column, and an import saves all of its rows or none.
