@@ -78,6 +78,7 @@ model Organization {
   schoolTenderNotices       SchoolTenderNotice[]
   etimsZReports             EtimsZReport[]
   etimsReceiptPrints        EtimsReceiptPrint[]
+  etimsKraAppInvoices       EtimsKraAppInvoice[]
   etimsNotices              EtimsNotice[]
   etimsImports              EtimsImport[]
   ledgerAccounts            LedgerAccount[]
@@ -5480,6 +5481,8 @@ model EtimsSetting {
   /// Set by the platform admin once KRA has certified ZARODA for this business: only then can it switch to live eTIMS.
   liveApprovedAt  DateTime?
   liveApprovedBy  String?
+  /// Until the direct link is approved: invoices a customer asks for are issued by hand on KRA's own eTIMS app or website, and ZARODA keeps the KRA invoice number.
+  kraAppMode      Boolean          @default(false)
   updatedAt       DateTime         @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -5770,6 +5773,29 @@ model EtimsZReport {
   @@unique([branchId, number])
   @@index([organizationId, branchId, createdAt])
   @@map("etims_z_reports")
+}
+
+/// A sale whose eTIMS invoice is issued by hand on KRA's own eTIMS app or website (the business's KRA-app mode). Keyed by the
+/// sale's clientId so the till can ask for one before an offline sale has reached the server.
+model EtimsKraAppInvoice {
+  id             String    @id @default(uuid())
+  organizationId String
+  saleClientId   String
+  /// WAITING (asked for, not yet issued on KRA) or ISSUED (KRA's invoice number recorded).
+  status         String    @default("WAITING")
+  buyerPin       String?
+  buyerName      String?
+  kraInvoiceNo   String?
+  issuedAt       DateTime?
+  issuedByName   String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, saleClientId])
+  @@index([organizationId, status, createdAt])
+  @@map("etims_kra_app_invoices")
 }
 
 /// A receipt printed again as a COPY (the daily reports count them).

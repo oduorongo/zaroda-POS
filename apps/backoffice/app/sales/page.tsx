@@ -22,6 +22,7 @@ export default function SalesListPage() {
   const [sales, setSales] = useState<SaleSummary[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [etimsWaiting, setEtimsWaiting] = useState<number | null>(null);
 
   useEffect(() => {
     const s = getSession();
@@ -39,6 +40,8 @@ export default function SalesListPage() {
       try {
         const result = await apiGet<SaleSummary[]>("/sales");
         setSales([...result].sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
+        const mode = await apiGet<{ on: boolean }>("/etims/kra-app/status").catch(() => ({ on: false }));
+        if (mode.on) setEtimsWaiting((await apiGet<unknown[]>("/etims/kra-app").catch(() => [])).length);
       } catch (err) {
         setError(err instanceof ApiError ? err.message : "Could not load sales.");
       } finally {
@@ -54,7 +57,14 @@ export default function SalesListPage() {
       <Nav session={session} />
       <PageHeader />
       <main className="mx-auto max-w-5xl p-6">
-        <h1 className="mb-4 text-xl font-bold">Sales</h1>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-xl font-bold">Sales</h1>
+          {etimsWaiting !== null && (
+            <Link href="/settings/etims/kra-app" className="rounded-md border border-border px-3 py-2 text-sm hover:bg-surface">
+              eTIMS invoices waiting: <strong>{etimsWaiting}</strong>
+            </Link>
+          )}
+        </div>
         {error && <p className="mb-4 rounded-md bg-red-950 p-3 text-sm text-red-300">{error}</p>}
         {loading && <p className="text-secondary-500">Loading...</p>}
         {!loading && sales.length === 0 && !error && <p className="text-secondary-500">No sales yet.</p>}

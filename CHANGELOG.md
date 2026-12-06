@@ -1,5 +1,13 @@
 # Changelog
 
+## eTIMS invoices on KRA's own app while the direct link waits for approval (2026-12-06)
+
+- Settings > KRA eTIMS has a new switch, **Issue eTIMS invoices on KRA's app or website**. It cannot be on while sales are sent to KRA from ZARODA, so no sale reaches KRA twice.
+- Till: when it is on, the receipt screen has **Customer wants an eTIMS invoice** (customer's KRA PIN and name). It is saved against the sale's till reference, so it works even before an offline sale has uploaded.
+- Back office: each sale has an **eTIMS invoice (KRA's app)** page, built for phones: the customer, then every item with quantity, VAT-inclusive unit price, discount and KRA tax type (A-E) with Copy buttons, and the totals KRA's should match. Type KRA's invoice number to record it, then WhatsApp or text it to the customer. Changing a recorded number is for owners and managers; a number can only be on one sale.
+- Sales shows **eTIMS invoices waiting**, opening a Waiting / Issued list. Every request, issue and correction is in the audit log.
+- Database: migration `20270202100000_etims_kra_app` (new table `etims_kra_app_invoices`, column `etims_settings.kraAppMode`), then `apply-rls`.
+
 ## Salon booking poster: phone number and "nothing to book" warning (2026-12-06)
 
 - The salon booking poster now shows "Call <business phone>" beside the booking link, like the menu, hotel and pharmacy posters.

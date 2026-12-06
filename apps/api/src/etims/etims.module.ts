@@ -11,6 +11,7 @@ import { EtimsReportsService } from './etims-reports.service';
 import { EtimsPurchasesService } from './etims-purchases.service';
 import { EtimsSettingsService } from './etims-settings.service';
 import { EtimsPlatformService } from './etims-platform.service';
+import { EtimsKraAppService } from './etims-kra-app.service';
 
 /**
  * KRA eTIMS (OSCU) integration. Phase 1 is the foundation: a business's switch and PIN, one connected device per branch, and KRA's
@@ -31,6 +32,7 @@ import { EtimsPlatformService } from './etims-platform.service';
     EtimsPurchasesService,
     EtimsSchedulerService,
     EtimsPlatformService,
+    EtimsKraAppService,
   ],
   exports: [EtimsSettingsService, EtimsClient, EtimsPlatformService],
 })

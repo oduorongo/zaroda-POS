@@ -25,6 +25,7 @@ interface Overview {
   sendSales: boolean;
   salesStartAt: string | null;
   onlineSalesOnly: boolean;
+  kraAppMode: boolean;
   onlineShop: boolean;
   unsentOnlineSales: number;
   productionAvailable: boolean;
@@ -170,6 +171,21 @@ export default function EtimsSettingsPage() {
 
         {data && (
           <>
+            <section className="space-y-3 rounded-xl border border-border bg-surface p-4">
+              <h2 className="font-semibold">Issue invoices on KRA&apos;s eTIMS app</h2>
+              <p className="text-sm text-secondary-500">
+                While the direct link waits for KRA&apos;s approval, issue eTIMS invoices yourself on KRA&apos;s own eTIMS app or website
+                for customers who ask for one. ZARODA shows exactly what to type for each sale and keeps the invoice number KRA gives,
+                so the sale carries it and no request is forgotten.
+              </p>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" disabled={!canWrite || busy !== null || data.sendSales} checked={data.kraAppMode} onChange={(e) => void run("kra-app", () => apiPut("/etims/settings", { kraAppMode: e.target.checked }), e.target.checked ? "On: the till now asks whether a customer wants an eTIMS invoice." : "Off.")} />
+                Issue eTIMS invoices on KRA&apos;s app or website
+              </label>
+              {data.sendSales && <p className="text-xs text-secondary-500">Sales are already sent to KRA from ZARODA, so this is not needed.</p>}
+              {data.kraAppMode && <Link href="/settings/etims/kra-app" className={`${ghost} inline-block`}>eTIMS invoices waiting</Link>}
+            </section>
+
             <section className="space-y-3 rounded-xl border border-border bg-surface p-4">
               <h2 className="font-semibold">Your business</h2>
               <label className="block text-sm">KRA PIN

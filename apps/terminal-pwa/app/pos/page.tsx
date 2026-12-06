@@ -114,6 +114,52 @@ export default function PosPage() {
   const [tendered, setTendered] = useState("");
   const [toast, setToast] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
+  // eTIMS invoices issued by hand on KRA's own app: the cashier marks a sale whose customer wants one
+  const [kraAppOn, setKraAppOn] = useState(false);
+  const [etimsOpen, setEtimsOpen] = useState(false);
+  const [etimsPin, setEtimsPin] = useState("");
+  const [etimsName, setEtimsName] = useState("");
+  const [etimsBusy, setEtimsBusy] = useState(false);
+  const [etimsMsg, setEtimsMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!session) return;
+    apiGet<{ on: boolean }>("/etims/kra-app/status", session.accessToken)
+      .then((r) => setKraAppOn(r.on))
+      .catch(() => undefined);
+  }, [session]);
+
+  useEffect(() => {
+    setEtimsOpen(false);
+    setEtimsPin("");
+    setEtimsName("");
+    setEtimsMsg(null);
+  }, [receipt]);
+
+  async function askForEtims() {
+    if (!session || !receipt) return;
+    setEtimsBusy(true);
+    setEtimsMsg(null);
+    try {
+      await apiPost(
+        "/etims/kra-app/requests",
+        { saleClientId: receipt.clientId, buyerPin: etimsPin || undefined, buyerName: etimsName || undefined },
+        session.accessToken,
+      );
+      setEtimsMsg("Marked. Issue it on KRA's eTIMS app from Sales > eTIMS invoices waiting in the back office.");
+      setEtimsOpen(false);
+    } catch (err) {
+      setEtimsMsg(
+        err instanceof OfflineError
+          ? "Offline. Mark it later from the sale in the back office."
+          : err instanceof ApiError
+            ? err.message
+            : "Could not mark it.",
+      );
+    } finally {
+      setEtimsBusy(false);
+    }
+  }
 
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [customerModalOpen, setCustomerModalOpen] = useState(false);
@@ -1499,6 +1545,25 @@ export default function PosPage() {
             </div>
 
             <PoweredByFootnote className="mt-3 pt-2" />
+
+            {kraAppOn && (
+              <div className="mt-4 space-y-2 rounded-md border border-secondary-200 p-3 text-sm print:hidden">
+                {!etimsOpen ? (
+                  <button onClick={() => setEtimsOpen(true)} className="w-full rounded-md border border-secondary-300 px-3 py-2 font-semibold">
+                    Customer wants an eTIMS invoice
+                  </button>
+                ) : (
+                  <>
+                    <input value={etimsPin} onChange={(e) => setEtimsPin(e.target.value.toUpperCase().replace(/\s/g, ""))} placeholder="Customer's KRA PIN (e.g. P051234567X)" className="w-full rounded-md border border-secondary-300 p-2 font-mono" />
+                    <input value={etimsName} onChange={(e) => setEtimsName(e.target.value)} placeholder="Customer or business name" className="w-full rounded-md border border-secondary-300 p-2" />
+                    <Button onClick={() => void askForEtims()} disabled={etimsBusy} variant="primary" size="touch" className="w-full">
+                      {etimsBusy ? "Saving..." : "Mark for eTIMS invoice"}
+                    </Button>
+                  </>
+                )}
+                {etimsMsg && <p className="text-xs text-secondary-500">{etimsMsg}</p>}
+              </div>
+            )}
 
             <div className="mt-5 flex gap-3 print:hidden">
               <Button onClick={() => setReceipt(null)} variant="secondary" size="touch" className="flex-1">

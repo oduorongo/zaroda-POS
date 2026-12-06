@@ -117,6 +117,7 @@ export class EtimsSettingsService {
         sendSales: setting?.sendSales ?? false,
         salesStartAt: setting?.salesStartAt ?? null,
         onlineSalesOnly: setting?.onlineSalesOnly ?? false,
+        kraAppMode: setting?.kraAppMode ?? false,
         onlineShop: store?.addonActive ?? false,
         unsentOnlineSales,
         tin: setting?.tin ?? null,
@@ -171,12 +172,20 @@ export class EtimsSettingsService {
         );
       if (dto.sendSales === true && !((dto.enabled ?? before?.enabled) === true))
         throw new BadRequestException('Turn eTIMS on before sending sales to KRA.');
+      // a sale must never reach KRA twice: once by hand on KRA's app and once sent from here
+      if ((dto.kraAppMode ?? before?.kraAppMode) === true && (dto.sendSales ?? before?.sendSales) === true)
+        throw new BadRequestException(
+          dto.kraAppMode
+            ? "Sales are already sent to KRA from ZARODA. Stop sending sales before issuing invoices on KRA's app."
+            : "Invoices are issued on KRA's app. Turn that off before sending sales to KRA from ZARODA.",
+        );
       const data = {
         ...(dto.enabled !== undefined ? { enabled: dto.enabled } : {}),
         // switching sending on starts the clock: only sales made from now on are ever sent
         ...(dto.sendSales !== undefined ? { sendSales: dto.sendSales } : {}),
         ...(dto.sendSales === true && !before?.sendSales ? { salesStartAt: new Date(), stockScannedAt: null } : {}),
         ...(dto.onlineSalesOnly !== undefined ? { onlineSalesOnly: dto.onlineSalesOnly } : {}),
+        ...(dto.kraAppMode !== undefined ? { kraAppMode: dto.kraAppMode } : {}),
         // back to sending everything: stock changes are reported from now on, not those made while only online sales were sent
         ...(dto.onlineSalesOnly === false && before?.onlineSalesOnly ? { stockScannedAt: new Date() } : {}),
         ...(tin !== undefined ? { tin } : {}),
@@ -197,6 +206,7 @@ export class EtimsSettingsService {
           environment: before?.environment ?? 'SANDBOX',
           sendSales: before?.sendSales ?? false,
           onlineSalesOnly: before?.onlineSalesOnly ?? false,
+          kraAppMode: before?.kraAppMode ?? false,
         },
         after: data,
       });

@@ -31,6 +31,11 @@ export class UpdateEtimsSettingsDto {
   @IsBoolean()
   onlineSalesOnly?: boolean;
 
+  /** Invoices are issued by hand on KRA's own eTIMS app or website, and ZARODA keeps KRA's invoice number. */
+  @IsOptional()
+  @IsBoolean()
+  kraAppMode?: boolean;
+
   @IsOptional()
   @IsEnum(EtimsEnvironment)
   environment?: EtimsEnvironment;

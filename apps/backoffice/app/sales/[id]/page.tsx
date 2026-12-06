@@ -73,6 +73,7 @@ export default function SaleDetailPage() {
   const [sale, setSale] = useState<Sale | null>(null);
   const [orgUsers, setOrgUsers] = useState<OrgUser[]>([]);
   const [kra, setKra] = useState<KraDoc[]>([]);
+  const [kraApp, setKraApp] = useState<{ status: string; kraInvoiceNo: string | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const [refundAmount, setRefundAmount] = useState("");
@@ -96,6 +97,12 @@ export default function SaleDetailPage() {
       setOrgUsers(orgUsersResult);
       // what was sent to KRA for this sale; not everyone may see it, and a business that does not use eTIMS has none
       setKra(await apiGet<KraDoc[]>(`/etims/documents/by-sale/${params.id}`).catch(() => []));
+      // invoices issued by hand on KRA's own app, when the business works that way
+      const mode = await apiGet<{ on: boolean }>("/etims/kra-app/status").catch(() => ({ on: false }));
+      if (mode.on) {
+        const k = await apiGet<{ invoice: { status: string; kraInvoiceNo: string | null } | null }>(`/etims/kra-app/by-sale/${params.id}`).catch(() => null);
+        setKraApp(k ? (k.invoice ?? { status: "NONE", kraInvoiceNo: null }) : null);
+      }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not load sale.");
     }
@@ -206,6 +213,22 @@ export default function SaleDetailPage() {
                     <Link href={`/sales/${params.id}/kra-receipt?copy=1`} className="text-primary-600 hover:underline">Print a copy</Link>
                   </p>
                 )}
+              </section>
+            )}
+
+            {kraApp && (
+              <section className="mt-4 rounded-lg border border-border p-3">
+                <h2 className="font-semibold">eTIMS invoice (KRA&apos;s app)</h2>
+                <p className="mt-1 text-sm">
+                  {kraApp.status === "ISSUED"
+                    ? `Issued: KRA invoice ${kraApp.kraInvoiceNo}`
+                    : kraApp.status === "WAITING"
+                      ? "The customer asked for one. Not issued yet."
+                      : "None asked for."}
+                </p>
+                <Link href={`/sales/${params.id}/kra-app`} className="mt-2 inline-block text-sm text-primary-600 hover:underline">
+                  {kraApp.status === "ISSUED" ? "See or share it" : "Issue it on KRA's app"}
+                </Link>
               </section>
             )}
 
