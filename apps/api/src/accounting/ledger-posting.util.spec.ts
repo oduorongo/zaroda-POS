@@ -24,6 +24,8 @@ import {
   reversed,
   saleDraft,
   schoolReceiptDraft,
+  openingReceivableDraft,
+  openingPayableDraft,
   stockCountDraft,
   leaseEndDraft,
   payOffDraft,
@@ -187,6 +189,16 @@ describe('other sources', () => {
     const wht = schoolReceiptDraft({ date: 'd', reference: 'R2', school: 'S', amountCents: 200, method: 'WITHHOLDING_TAX' });
     expect(amount(wht, 'WHT_RECEIVABLE')).toBe(200);
     expect(amount(wht, 'AR')).toBe(-200);
+  });
+  it('opening balances: owed by a school or to a supplier from before, against opening balances (not sales or stock)', () => {
+    const owed = openingReceivableDraft({ date: 'd', reference: 'OB-1', party: 'S', amountCents: 700 });
+    expect(amount(owed, 'AR')).toBe(700);
+    expect(amount(owed, 'OPENING_BALANCE')).toBe(-700);
+    expect(amount(owed, 'SALES')).toBe(0);
+    const owing = openingPayableDraft({ date: 'd', reference: 'B-9', party: 'P', amountCents: 400 });
+    expect(amount(owing, 'AP')).toBe(-400);
+    expect(amount(owing, 'OPENING_BALANCE')).toBe(400);
+    expect(amount(owing, 'INVENTORY')).toBe(0);
   });
   it('bad debts: a write-off and a change in the amount set aside, up or down', () => {
     expect(amount(writeOffDraft({ date: 'd', reference: 'INV', amountCents: 300 }), 'BAD_DEBTS')).toBe(300);

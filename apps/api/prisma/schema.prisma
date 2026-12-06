@@ -4952,6 +4952,8 @@ model SupplierInvoice {
   retentionNote        String?
   /// What has been written off as a bad debt (taken off what is owed).
   writtenOffAmount     Decimal               @default(0) @db.Decimal(12, 2)
+  /// Brought in from before the business used Zaroda: owed, but not a sale (no lines, nothing to KRA, not revenue in the reports).
+  isOpening            Boolean               @default(false)
   /// "INV-2026-0001"
   invoiceNumber        String
   issueDate            DateTime              @db.Date
@@ -5373,6 +5375,8 @@ model SupplierBill {
   purchaseOrderId String?
   goodsReceiptId  String?
   notes           String?
+  /// Brought in from before the business used Zaroda: owed, but not a purchase (no stock, no VAT claim).
+  isOpening       Boolean            @default(false)
   createdById     String
   createdAt       DateTime           @default(now())
   voidedAt        DateTime?

@@ -22,38 +22,11 @@ import {
   verifyPin,
 } from '../../riders/rider-pin.util';
 import { SchoolJoinDto, SchoolLoginDto } from '../dto/school-supplier.dto';
+import { schoolNameKey } from '../school-name.util';
 import { SchoolOrdersService } from '../school-orders.service';
 import { SchoolJwtPayload } from './school-auth';
 
 const TX_OPTIONS = { timeout: 30_000, maxWait: 10_000 };
-
-const SHORT_FORMS: Record<string, string> = {
-  sch: 'school',
-  schl: 'school',
-  sec: 'secondary',
-  secondry: 'secondary',
-  pri: 'primary',
-  prim: 'primary',
-  pry: 'primary',
-  acad: 'academy',
-  hs: 'high school',
-  sss: 'secondary school',
-  st: 'saint',
-};
-
-/** A school's name reduced so "St. Mary's Girls Sec. Sch." and "st marys girls secondary" count as the same school ("school" itself is ignored). */
-export function schoolNameKey(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/&/g, ' and ')
-    .replace(/['’`]/g, '')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim()
-    .split(' ')
-    .flatMap((w) => (SHORT_FORMS[w] ?? w).split(' '))
-    .filter((w) => w && w !== 'the' && w !== 'school')
-    .join(' ');
-}
 
 /**
  * School sign-in: the portal's link name, the contact's phone number and the PIN the supplier gave them. Like the rider PIN
@@ -77,6 +50,19 @@ export class SchoolAuthService {
     return portal
       ? { displayName: portal.displayName, joinEnabled: portal.joinEnabled }
       : null;
+  }
+
+  /** Whether this supplier already has a school by this name, however it is spelled, and whether it is still waiting for approval. */
+  async nameCheck(rawSlug: string, name: string) {
+    const slug = normalizeSlug(rawSlug);
+    const portal = slug ? await this.findPortal(slug) : null;
+    const key = schoolNameKey(name.slice(0, 120));
+    if (!portal || !portal.joinEnabled || key.length < 3) return { taken: false };
+    const twin = await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT set_config('app.current_tenant', ${portal.organizationId}, true)`;
+      return (await tx.supplierSchool.findMany({ select: { name: true, status: true } })).find((s) => schoolNameKey(s.name) === key);
+    });
+    return twin ? { taken: true, name: twin.name, waiting: twin.status === SchoolStatus.PENDING } : { taken: false };
   }
 
   /**

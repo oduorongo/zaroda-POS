@@ -75,6 +75,7 @@ export default function SchoolsPage() {
   const [creditDays, setCreditDays] = useState("30");
   const [retentionPercent, setRetentionPercent] = useState("0");
   const [retentionReleaseDays, setRetentionReleaseDays] = useState("0");
+  const [twin, setTwin] = useState<string | null>(null);
 
   // Portal address and business details
   const [slug, setSlug] = useState("");
@@ -133,6 +134,7 @@ export default function SchoolsPage() {
     setCreditDays("30");
     setRetentionPercent("0");
     setRetentionReleaseDays("0");
+    setTwin(null);
   }
 
   function startEdit(s: School) {
@@ -171,7 +173,15 @@ export default function SchoolsPage() {
         await apiPatch(`/school-supplier/schools/${editingId}`, body);
         setNotice("School updated.");
       } else {
-        const created = await apiPost<{ temporaryPin: string }>("/school-supplier/schools", body);
+        let created: { temporaryPin: string };
+        try {
+          created = await apiPost<{ temporaryPin: string }>("/school-supplier/schools", body);
+        } catch (err) {
+          // the same school under another spelling: only saved when the supplier says it really is a different school
+          if (!(err instanceof ApiError && err.status === 409 && err.message.includes("different school"))) throw err;
+          if (!window.confirm(`${err.message.split(". If")[0]}.\n\nIs "${body.name}" really a different school? OK adds it; Cancel stops.`)) return;
+          created = await apiPost<{ temporaryPin: string }>("/school-supplier/schools", { ...body, sameNameOk: true });
+        }
         setPinNotice({ school: body.name, phone: body.phone, pin: created.temporaryPin });
       }
       reset();
@@ -180,6 +190,16 @@ export default function SchoolsPage() {
       setError(err instanceof ApiError ? err.message : "Could not save that school.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function checkName() {
+    if (editingId || name.trim().length < 3) return setTwin(null);
+    try {
+      const r = await apiGet<{ match: { name: string; status: string } | null }>(`/school-supplier/schools/name-check?name=${encodeURIComponent(name.trim())}`);
+      setTwin(r.match ? `${r.match.name}${r.match.status === "PENDING" ? " (asking to join - approve it below instead)" : ""}` : null);
+    } catch {
+      setTwin(null);
     }
   }
 
@@ -296,6 +316,7 @@ export default function SchoolsPage() {
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
             <Link href="/school-orders" className="text-primary-600 hover:underline">School orders</Link>
             <Link href="/school-money" className="text-primary-600 hover:underline">Invoices &amp; payments</Link>
+            {canEdit && <Link href="/schools/opening" className="text-primary-600 hover:underline">Bring in past balances</Link>}
           </div>
         </div>
         <p className="text-sm text-secondary-500">
@@ -337,6 +358,9 @@ export default function SchoolsPage() {
                   <a href={`mailto:?subject=${encodeURIComponent(`Order from ${portal.displayName} on account`)}&body=${encodeURIComponent(joinMessage)}`} className="rounded-md border border-border px-4 py-2 text-sm hover:bg-secondary-500/10">
                     Email it
                   </a>
+                  <Link href="/schools/poster" className="rounded-md border border-border px-4 py-2 text-sm hover:bg-secondary-500/10">
+                    Print a poster for your door
+                  </Link>
                   <button type="button" onClick={() => void changePortal({ joinEnabled: false })} className="text-sm text-error-600 hover:underline">
                     Stop new schools joining
                   </button>
@@ -387,7 +411,8 @@ export default function SchoolsPage() {
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="text-sm">
                 School name
-                <input required minLength={2} maxLength={120} value={name} onChange={(e) => setName(e.target.value)} className={field} />
+                <input required minLength={2} maxLength={120} value={name} onChange={(e) => setName(e.target.value)} onBlur={() => void checkName()} className={field} />
+                {twin && <span className="mt-1 block text-xs text-warning-700">Already one of your schools: {twin}</span>}
               </label>
               <label className="text-sm">
                 Contact person <span className="text-secondary-500">(optional)</span>

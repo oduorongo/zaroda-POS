@@ -1,4 +1,4 @@
-import { schoolNameKey } from './school-auth.service';
+import { schoolNameKey } from './school-name.util';
 
 describe('schoolNameKey', () => {
   it('treats spelling, punctuation and short forms as the same school', () => {

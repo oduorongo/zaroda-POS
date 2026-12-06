@@ -86,6 +86,11 @@ export class CreateSchoolDto {
   @IsOptional()
   @MaxLength(500)
   notes?: string;
+
+  /** Save even though a school with the same name is already on the books (it really is a different school). */
+  @IsBoolean()
+  @IsOptional()
+  sameNameOk?: boolean;
 }
 
 export class UpdateSchoolDto {

@@ -33,6 +33,8 @@ import {
   leaseEndDraft,
   saleTaxCents,
   schoolReceiptDraft,
+  openingReceivableDraft,
+  openingPayableDraft,
   stockCountDraft,
   tipDraft,
   zarodaAdvertDraft,
@@ -101,6 +103,8 @@ const postedWhere = (type: string, table: string, cond: Prisma.Sql) =>
 const originalPosted = (type: string) =>
   Prisma.sql`EXISTS (SELECT 1 FROM ledger_postings o WHERE o."sourceType" = ${type} AND o."sourceId" = t.id AND o."entryId" IS NOT NULL)`;
 const dateKey = (d: Date) => d.toISOString().slice(0, 10);
+/** An opening balance is dated where it was, but never before the books start. */
+const openingDay = (d: Date, startDay: string) => (dateKey(d) < startDay ? startDay : dateKey(d));
 /** The first instant of a Nairobi day. */
 const dayStart = (day: string) => new Date(new Date(`${day}T00:00:00.000Z`).getTime() - NAIROBI_OFFSET_MS);
 const nextDay = (day: string) => dateKey(new Date(new Date(`${day}T00:00:00.000Z`).getTime() + 86_400_000));
@@ -318,17 +322,42 @@ export class LedgerPosterService {
     {
       type: 'BILL',
       candidates: async (tx, c) => [
-        ...(await ids(tx, Prisma.sql`SELECT t.id FROM supplier_bills t WHERE t."billDate" >= ${c.sinceDay} AND t.status::text <> 'VOID' AND ${unposted('BILL')} ORDER BY t."createdAt" LIMIT ${BATCH}`)),
+        ...(await ids(tx, Prisma.sql`SELECT t.id FROM supplier_bills t WHERE t."billDate" >= ${c.sinceDay} AND t.status::text <> 'VOID' AND NOT t."isOpening" AND ${unposted('BILL')} ORDER BY t."createdAt" LIMIT ${BATCH}`)),
         ...(await ids(tx, postedWhere('BILL', 'supplier_bills', Prisma.sql`t.status::text = 'VOID'`))),
         // the VAT on a bill becomes claimable (or stops being) when the bill or its supplier's PIN changes
         ...(await ids(tx, Prisma.sql`SELECT t.id FROM ledger_postings p JOIN supplier_bills t ON t.id = p."sourceId" JOIN suppliers s ON s.id = t."supplierId" WHERE p."sourceType" = 'BILL' AND t."taxAmount" > 0 AND (t."updatedAt" > p."updatedAt" OR s."updatedAt" > p."updatedAt") LIMIT ${BATCH}`)),
       ],
       draft: async (tx, id, c) => {
         const b = await tx.supplierBill.findUnique({ where: { id }, include: { supplier: { select: { name: true, kraPin: true } }, receipt: { select: { createdAt: true } } } });
-        if (!b || b.status === 'VOID' || b.billDate < c.start) return null;
+        if (!b || b.status === 'VOID' || b.isOpening || b.billDate < c.start) return null;
         // a delivery booked as received (STOCK_RECEIPT): the bill clears what it is owed instead of adding the stock again
         const received = b.goodsReceiptId && b.receipt && b.receipt.createdAt >= c.stockAt ? await receivedCents(tx, b.goodsReceiptId) : 0;
         return billDraft({ date: dateKey(b.billDate), reference: b.billNumber, supplier: b.supplier.name, totalCents: toCents(b.total), taxCents: billVat(b), receivedCents: received });
+      },
+    },
+    // brought in from before the business used Zaroda: posted however old, on the day the books start at the earliest
+    {
+      type: 'OPENING_BILL',
+      candidates: async (tx) => [
+        ...(await ids(tx, Prisma.sql`SELECT t.id FROM supplier_bills t WHERE t."isOpening" AND t.status::text <> 'VOID' AND ${unposted('OPENING_BILL')} ORDER BY t."createdAt" LIMIT ${BATCH}`)),
+        ...(await ids(tx, postedWhere('OPENING_BILL', 'supplier_bills', Prisma.sql`t.status::text = 'VOID'`))),
+      ],
+      draft: async (tx, id, c) => {
+        const b = await tx.supplierBill.findUnique({ where: { id }, include: { supplier: { select: { name: true } } } });
+        if (!b || !b.isOpening || b.status === 'VOID') return null;
+        return openingPayableDraft({ date: openingDay(b.billDate, c.startDay), reference: b.billNumber, party: b.supplier.name, amountCents: toCents(b.total) });
+      },
+    },
+    {
+      type: 'OPENING_INVOICE',
+      candidates: async (tx) => [
+        ...(await ids(tx, Prisma.sql`SELECT t.id FROM supplier_invoices t WHERE t."isOpening" AND t.status::text <> 'VOID' AND ${unposted('OPENING_INVOICE')} ORDER BY t."createdAt" LIMIT ${BATCH}`)),
+        ...(await ids(tx, postedWhere('OPENING_INVOICE', 'supplier_invoices', Prisma.sql`t.status::text = 'VOID'`))),
+      ],
+      draft: async (tx, id, c) => {
+        const i = await tx.supplierInvoice.findUnique({ where: { id }, include: { school: { select: { name: true } } } });
+        if (!i || !i.isOpening || i.status === 'VOID') return null;
+        return openingReceivableDraft({ date: openingDay(i.issueDate, c.startDay), reference: i.invoiceNumber, party: i.school.name, amountCents: toCents(i.total) });
       },
     },
     {

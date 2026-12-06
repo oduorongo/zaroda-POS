@@ -100,6 +100,7 @@ function toInvoiceView(i: InvoiceFull) {
   return {
     id: i.id,
     invoiceNumber: i.invoiceNumber,
+    isOpening: i.isOpening,
     status: i.status,
     issueDate: day(i.issueDate),
     dueDate: day(i.dueDate),

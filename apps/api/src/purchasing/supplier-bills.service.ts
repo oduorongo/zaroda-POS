@@ -64,6 +64,7 @@ export class SupplierBillsService {
     return {
       id: b.id,
       billNumber: b.billNumber,
+      isOpening: b.isOpening,
       supplier: b.supplier,
       billDate: isoDay(b.billDate),
       dueDate: due,

@@ -109,6 +109,8 @@ export interface SchoolReceipt {
 }
 
 export const schoolPortalInfo = (slug: string) => call<{ displayName: string; joinEnabled: boolean } | null>(`/school-auth/portal/${encodeURIComponent(slug)}`);
+export const schoolNameCheck = (slug: string, name: string) =>
+  call<{ taken: boolean; name?: string; waiting?: boolean }>(`/school-auth/portal/${encodeURIComponent(slug)}/name-check?name=${encodeURIComponent(name)}`);
 export interface SchoolJoinForm {
   name: string;
   contactName: string;

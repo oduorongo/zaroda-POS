@@ -107,11 +107,12 @@ export class ProfitService {
           ? Promise.resolve([])
           : tx.payrollRun.findMany({ where: { status: PayrollRunStatus.PAID, paidAt: { gte: start, lt: end } }, select: { paidAt: true, payslips: { select: { grossPay: true } } } }),
         // Invoices to schools (credit sales) count on the day they are issued, not when they are paid. An invoice that was also
-        // recorded as a sale (every new one) is counted as that sale above, so only the older ones are counted here.
+        // recorded as a sale (every new one) is counted as that sale above, so only the older ones are counted here. An opening
+        // balance brought in from before Zaroda is not a sale at all.
         branchId
           ? Promise.resolve([])
           : tx.supplierInvoice.findMany({
-              where: { status: { not: SupplierInvoiceStatus.VOID }, saleId: null, issueDate: { gte: new Date(`${query.from}T00:00:00.000Z`), lte: new Date(`${query.to}T00:00:00.000Z`) } },
+              where: { status: { not: SupplierInvoiceStatus.VOID }, saleId: null, isOpening: false, issueDate: { gte: new Date(`${query.from}T00:00:00.000Z`), lte: new Date(`${query.to}T00:00:00.000Z`) } },
               select: { issueDate: true, total: true, taxAmount: true, creditAmount: true, lines: { select: { quantity: true, unitCost: true } } },
             }),
         // Debts written off count on the day they were approved; one put back counts as money recovered on the day it was put back.
@@ -131,7 +132,7 @@ export class ProfitService {
       const [billed, paidOut, owing] = branchId
         ? [[], [], []]
         : await Promise.all([
-            tx.supplierBill.findMany({ where: { status: { not: 'VOID' }, billDate: { gte: new Date(`${query.from}T00:00:00.000Z`), lte: new Date(`${query.to}T00:00:00.000Z`) } }, select: { total: true, creditAmount: true } }),
+            tx.supplierBill.findMany({ where: { status: { not: 'VOID' }, isOpening: false, billDate: { gte: new Date(`${query.from}T00:00:00.000Z`), lte: new Date(`${query.to}T00:00:00.000Z`) } }, select: { total: true, creditAmount: true } }),
             tx.supplierBillPayment.findMany({ where: { paidAt: { gte: start, lt: end } }, select: { amount: true } }),
             tx.supplierBill.findMany({ where: { status: { in: ['OPEN', 'PARTLY_PAID'] } }, select: { total: true, creditAmount: true, amountPaid: true } }),
           ]);

@@ -13,6 +13,7 @@ import { generatePin, hashPin } from '../riders/rider-pin.util';
 import { CreateSchoolDto, UpdateSchoolDto } from './dto/school-supplier.dto';
 import { SchoolLedgerService } from './school-ledger.service';
 import { SchoolNotifierService } from './school-notifier.service';
+import { schoolNameKey } from './school-name.util';
 
 const clean = (v: string | undefined | null) =>
   v === undefined ? undefined : v?.trim() || null;
@@ -108,13 +109,31 @@ export class SchoolsService {
     });
   }
 
+  /** The school already on the books under this name, however it is spelled (or null). */
+  async nameCheck(name: string) {
+    const key = schoolNameKey(name);
+    if (!key) return { match: null };
+    const match = await this.tenantPrisma.run(async (tx) =>
+      (await tx.supplierSchool.findMany({ select: { id: true, name: true, status: true } })).find((s) => schoolNameKey(s.name) === key),
+    );
+    return { match: match ?? null };
+  }
+
   /** Adds a school and a PIN, shown once, for the supplier to pass on to the school's contact person. */
   async create(dto: CreateSchoolDto) {
     const { organizationId } = getTenantStore();
     const pin = generatePin();
     try {
-      const school = await this.tenantPrisma.run((tx) =>
-        tx.supplierSchool.create({
+      const school = await this.tenantPrisma.run(async (tx) => {
+        if (!dto.sameNameOk) {
+          const key = schoolNameKey(dto.name);
+          const twin = (await tx.supplierSchool.findMany({ select: { name: true } })).find((s) => schoolNameKey(s.name) === key);
+          if (twin)
+            throw new ConflictException(
+              `"${twin.name}" is already one of your schools. If this really is a different school, tick "It is a different school" and save again.`,
+            );
+        }
+        return tx.supplierSchool.create({
           data: {
             organizationId,
             name: dto.name.trim(),
@@ -130,8 +149,8 @@ export class SchoolsService {
             notes: clean(dto.notes),
             pinHash: this.pinHashFor(pin),
           },
-        }),
-      );
+        });
+      });
       return { ...toSchoolView(school), temporaryPin: pin };
     } catch (e) {
       return this.duplicate(e);

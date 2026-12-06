@@ -41,6 +41,14 @@ export class SchoolAuthController {
     return this.auth.portalInfo(slug);
   }
 
+  /** The joining form checks the school's name when it is typed, so a school already here signs in instead of joining twice. */
+  @Public()
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @Get('portal/:slug/name-check')
+  nameCheck(@Param('slug') slug: string, @Query('name') name = '') {
+    return this.auth.nameCheck(slug, name);
+  }
+
   /** A school asks to join this supplier from the joining link; the supplier approves it. */
   @Public()
   @Throttle(AUTH_THROTTLE)

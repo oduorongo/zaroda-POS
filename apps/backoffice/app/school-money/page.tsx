@@ -17,6 +17,7 @@ interface SchoolLite {
 interface Invoice {
   id: string;
   invoiceNumber: string;
+  isOpening?: boolean;
   status: "ISSUED" | "PARTIALLY_PAID" | "PAID" | "VOID" | "WRITTEN_OFF";
   issueDate: string;
   dueDate: string;
@@ -786,6 +787,7 @@ export default function SchoolMoneyPage() {
                   <div>
                     <p className="font-semibold">
                       {i.school.name} <span className="font-mono text-xs text-secondary-500">{i.invoiceNumber}</span>
+                      {i.isOpening && <span className="ml-1 rounded bg-warning-50 px-1.5 py-0.5 text-xs font-normal text-warning-700">Opening balance</span>}
                     </p>
                     <p className="text-xs text-secondary-500">
                       Issued {i.issueDate} · due {i.dueDate}
