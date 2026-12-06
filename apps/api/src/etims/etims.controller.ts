@@ -37,6 +37,12 @@ import { EtimsReceiptsService } from './etims-receipts.service';
 import { EtimsReportsService } from './etims-reports.service';
 import { EtimsPurchasesService } from './etims-purchases.service';
 import { EtimsSettingsService } from './etims-settings.service';
+import { EtimsKraAppService } from './etims-kra-app.service';
+import {
+  IssueKraAppInvoiceDto,
+  KraAppListQueryDto,
+  RequestKraAppInvoiceDto,
+} from './dto/etims-kra-app.dto';
 
 // eTIMS is the business's tax setup, so it is for owners and managers; an auditor can look.
 const WRITERS = [Role.MANAGER, Role.OWNER];
@@ -55,6 +61,7 @@ export class EtimsController {
     private readonly reports: EtimsReportsService,
     private readonly extras: EtimsExtrasService,
     private readonly purchases: EtimsPurchasesService,
+    private readonly kraApp: EtimsKraAppService,
   ) {}
 
   @Roles(...READERS)
@@ -307,6 +314,42 @@ export class EtimsController {
   @HttpCode(200)
   retryDocument(@Param('id', ParseUUIDPipe) id: string) {
     return this.documents.retry(id);
+  }
+
+  // ── Invoices issued by hand on KRA's own eTIMS app or website ──
+  @Roles(...TILL_AND_READERS)
+  @Get('kra-app/status')
+  kraAppStatus() {
+    return this.kraApp.status();
+  }
+
+  @Roles(...TILL_AND_READERS)
+  @Get('kra-app')
+  kraAppList(@Query() q: KraAppListQueryDto) {
+    return this.kraApp.list(q.status);
+  }
+
+  @Roles(...TILL_AND_READERS)
+  @Get('kra-app/by-sale/:saleId')
+  kraAppForSale(@Param('saleId', ParseUUIDPipe) saleId: string) {
+    return this.kraApp.forSale(saleId);
+  }
+
+  @Roles(...TILL_AND_READERS)
+  @Post('kra-app/requests')
+  @HttpCode(200)
+  kraAppRequest(@Body() dto: RequestKraAppInvoiceDto) {
+    return this.kraApp.request(dto);
+  }
+
+  @Roles(...TILL_AND_READERS)
+  @Post('kra-app/by-sale/:saleId/issue')
+  @HttpCode(200)
+  kraAppIssue(
+    @Param('saleId', ParseUUIDPipe) saleId: string,
+    @Body() dto: IssueKraAppInvoiceDto,
+  ) {
+    return this.kraApp.issue(saleId, dto);
   }
 
   // ── Purchases ──

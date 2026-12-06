@@ -2491,3 +2491,11 @@ DROP POLICY IF EXISTS tenant_isolation ON qbo_day_syncs;
 CREATE POLICY tenant_isolation ON qbo_day_syncs
   USING ("organizationId" = current_setting('app.current_tenant', true))
   WITH CHECK ("organizationId" = current_setting('app.current_tenant', true));
+
+-- eTIMS: invoices issued by hand on KRA's own eTIMS app or website
+ALTER TABLE etims_kra_app_invoices ENABLE ROW LEVEL SECURITY;
+ALTER TABLE etims_kra_app_invoices FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON etims_kra_app_invoices;
+CREATE POLICY tenant_isolation ON etims_kra_app_invoices
+  USING ("organizationId" = current_setting('app.current_tenant', true))
+  WITH CHECK ("organizationId" = current_setting('app.current_tenant', true));
