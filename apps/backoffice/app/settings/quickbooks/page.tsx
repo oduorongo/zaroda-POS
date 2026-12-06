@@ -15,6 +15,7 @@ interface Status {
   connected: boolean;
   companyName: string | null;
   homeCurrency: string | null;
+  sandbox?: boolean;
   startDate: string | null;
   enabled: boolean;
   accountMap: Record<string, QboAccount>;
@@ -185,9 +186,11 @@ export default function QuickBooksPage() {
                 </div>
                 {canEdit && <button className={ghost} disabled={busy !== null} onClick={disconnect}>Disconnect</button>}
               </div>
-              {status.homeCurrency && status.homeCurrency !== "KES" && (
+              {status.homeCurrency && status.homeCurrency !== "KES" && (status.sandbox ? (
+                <p className="rounded-md bg-amber-950 p-3 text-sm text-amber-300">Test mode: this Intuit test company keeps its books in {status.homeCurrency}. Zaroda sends the Kenya shilling amounts as they are, only to check the link works. A real company must use KES.</p>
+              ) : (
                 <p className="rounded-md bg-red-950 p-3 text-sm text-red-300">This QuickBooks company keeps its books in {status.homeCurrency}. Zaroda can only send to a company that uses Kenya shillings (KES).</p>
-              )}
+              ))}
               {status.lastError && <p className="text-sm text-red-300">{status.lastError}</p>}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <label className="text-sm">
