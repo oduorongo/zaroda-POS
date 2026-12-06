@@ -1,5 +1,12 @@
 # Changelog
 
+## Marketplace up front on ZARODA BIZZ; first visitors asked to get the app; schools keep suppliers in the ZARODA SCHOOL app (2026-12-06)
+
+- ZARODA BIZZ (/apps): the Marketplace is now a featured card straight under "Sign in to my business" (Start shopping, Get the app), before the business apps. Riders stay at the bottom under "Delivering".
+- Marketplace: a first-time visitor gets a "Get the Zaroda Marketplace app" sheet after 1.5 seconds: Download the app where the browser offers it, otherwise the steps for iPhone, WhatsApp/Facebook in-app browsers and other browsers. "Continue in the browser" closes it for good; after that the small install bar shows as before. Not shown inside the installed app or over checkout, table ordering, reservations, rider, tenant and tender pages. `?app=1` (BIZZ's "Get the app") shows it again.
+- School ordering pages (/schools/<supplier>): instead of another app, a live supplier link offers "Add to ZARODA SCHOOL app", which saves the supplier under the new Supplies card in the ZARODA SCHOOL app (zaroda-main, same branch). Hidden after adding, after "Not now", when opened from the School app (`?in=school-app`) and on printouts. New storefront env `NEXT_PUBLIC_SCHOOL_APP_URL` (default https://zarodaschool.com).
+- No DB step, no API change.
+
 ## eTIMS invoices on KRA's own app while the direct link waits for approval (2026-12-06)
 
 - Settings > KRA eTIMS has a new switch, **Issue eTIMS invoices on KRA's app or website**. It cannot be on while sales are sent to KRA from ZARODA, so no sale reaches KRA twice.

@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Header from "../components/header";
 import InstallPrompt from "../components/install-prompt";
+import SchoolAppLink from "../components/school-app-link";
 import ShopperAlerts from "../components/shopper-alerts";
 import ShopOnly from "../components/shop-only";
 import FooterNote from "../components/footer-note";
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <ShopOnly>
             <InstallPrompt />
           </ShopOnly>
+          <SchoolAppLink />
           <FooterNote />
           <BottomRibbon>
             <ShopOnly>

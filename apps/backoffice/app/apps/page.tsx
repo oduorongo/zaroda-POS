@@ -33,15 +33,9 @@ const APPS = [
 ];
 
 const STOREFRONT = (process.env.NEXT_PUBLIC_STOREFRONT_URL ?? "https://shop.zarodashop.com").replace(/\/+$/, "");
-/** Not for businesses: the marketplace where anyone shops, and the riders who deliver its orders. */
+const MARKETPLACE = `${STOREFRONT}/`;
+/** Not for businesses: the riders who deliver the marketplace's orders. */
 const PUBLIC_APPS = [
-  {
-    name: "Marketplace",
-    for: "For shoppers",
-    what: "Shop from local businesses near you, pay by M-Pesa, and collect or have it delivered.",
-    href: `${STOREFRONT}/`,
-    open: "Start shopping",
-  },
   {
     name: "Riders",
     for: "For riders",
@@ -50,6 +44,32 @@ const PUBLIC_APPS = [
     open: "Rider sign-in",
   },
 ];
+
+/** Shown second on the page, before the business apps: most people who open BIZZ come to shop, and every ZARODA business with an online shop sells here. */
+function MarketplaceBanner() {
+  return (
+    <section className="mt-4 overflow-hidden rounded-xl border-2 bg-surface text-foreground shadow-lg" style={{ borderColor: BRAND.orange }}>
+      <div className="p-5">
+        <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: BRAND.orange }}>For everyone · no business needed</p>
+        <p className="mt-1 text-xl font-extrabold">
+          ZARODA <span style={{ color: BRAND.orange }}>Marketplace</span>
+        </p>
+        <p className="mt-1 text-sm text-secondary-500">
+          Shop from local businesses near you, book hotels and find houses to let. Pay with M-Pesa, then collect or have it delivered. Businesses on ZARODA Shop sell here
+          too.
+        </p>
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <a href={MARKETPLACE} className="rounded-lg py-2.5 text-center text-sm font-semibold text-white no-underline" style={{ background: BRAND.orange }}>
+            Start shopping
+          </a>
+          <a href={`${MARKETPLACE}?app=1`} className="rounded-lg border-2 py-2.5 text-center text-sm font-semibold no-underline" style={{ borderColor: BRAND.navy, color: "inherit" }}>
+            Get the app
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 const SHARE_TEXT = "ZARODA BIZZ: one sign-in for Shop, Build, Shamba and Rentals.";
 // Always the main address when there is one, so a link shared from Build or Shamba still opens every app.
@@ -119,6 +139,7 @@ export default function AppsPage() {
         >
           Sign in to my business
         </a>
+        <MarketplaceBanner />
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           {APPS.map((a) => (
             <a key={a.name} href={a.href} className="block rounded-xl border border-border bg-surface p-5 text-foreground no-underline shadow-lg hover:border-[#f5820a]">
@@ -130,8 +151,8 @@ export default function AppsPage() {
             </a>
           ))}
         </div>
-        <h2 className="mt-8 text-lg font-bold text-white">Shopping and delivering</h2>
-        <p className="mt-1 text-sm text-white/80">No business needed: shop on the ZARODA Marketplace, or deliver its orders as a rider.</p>
+        <h2 className="mt-8 text-lg font-bold text-white">Delivering</h2>
+        <p className="mt-1 text-sm text-white/80">No business needed: deliver Marketplace orders as a rider.</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           {PUBLIC_APPS.map((a) => (
             <a key={a.name} href={a.href} className="block rounded-xl border border-border bg-surface p-5 text-foreground no-underline shadow-lg hover:border-[#f5820a]">
