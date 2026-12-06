@@ -3,6 +3,7 @@
 ## QuickBooks test mode sends to Intuit's test companies (2026-12-06)
 
 - With `QBO_ENVIRONMENT=sandbox`, a QuickBooks company not in KES (Intuit's test companies never are) shows an amber test-mode warning instead of blocking, so the full send can be tried. Real (production) companies must still use KES.
+- Fix: every day failed with "You cannot enter more than 50 characters in the request_id field"; the request id sent to QuickBooks is now a 40-character code made from the same parts.
 
 ## QuickBooks Online link; QuickBooks guides (2026-12-04)
 
