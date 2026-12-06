@@ -1,5 +1,12 @@
 # Changelog
 
+## Hotel room booking poster (2026-12-06)
+
+- Hotels now get a **Room booking poster** (/settings/online-shop/poster; "Print a room booking poster" on Rooms & housekeeping). Its QR code opens the hotel's page on the marketplace's Hotels list (/hotels/<shop link>), where guests see the rooms, prices and free dates and book with M-Pesa. One A4 page, same layout as the other posters.
+- The page warns when the code would open nothing: no room type ticked "Show on the marketplace's Hotels page", or ZARODA has taken the hotel off the Hotels page (with the reason). The usual "shop not live yet" warning applies too.
+- A restaurant with rooms shown on the Hotels page can choose between its menu poster and the room booking poster.
+- No DB step.
+
 ## Online shop posters print whole; pharmacy poster switched on (2026-12-06)
 
 - The shop, menu and booking posters (/settings/online-shop/poster) printed the app's bottom "Powered by" bar across the poster and spilled onto a blank second page. The bar, floating buttons and page padding are now left out when printing, like the school joining poster.
