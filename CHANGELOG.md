@@ -1,5 +1,9 @@
 # Changelog
 
+## QuickBooks test mode sends to Intuit's test companies (2026-12-06)
+
+- With `QBO_ENVIRONMENT=sandbox`, a QuickBooks company not in KES (Intuit's test companies never are) shows an amber test-mode warning instead of blocking, so the full send can be tried. Real (production) companies must still use KES.
+
 ## QuickBooks Online link; QuickBooks guides (2026-12-04)
 
 - New back office screen **Money → QuickBooks Online** (/settings/quickbooks; owner/manager set it up, auditors can see it). The business connects its QuickBooks Online company with Intuit's sign-in (OAuth 2.0; Zaroda never sees the password), chooses the first day to send, and matches each Zaroda ledger account to a QuickBooks account (Zaroda guesses by name and kind; only accounts of the same kind can be chosen).

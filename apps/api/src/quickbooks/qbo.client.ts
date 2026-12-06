@@ -48,13 +48,17 @@ export class QboClient {
     );
   }
 
+  get sandbox() {
+    return this.config.get('QBO_ENVIRONMENT') === 'sandbox';
+  }
+
   private get stub() {
     return this.config.get<string>('QBO_STUB_URL')?.replace(/\/+$/, '');
   }
 
   private get apiBase() {
     if (this.stub) return this.stub;
-    return this.config.get('QBO_ENVIRONMENT') === 'sandbox'
+    return this.sandbox
       ? 'https://sandbox-quickbooks.api.intuit.com'
       : 'https://quickbooks.api.intuit.com';
   }

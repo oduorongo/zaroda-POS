@@ -100,6 +100,7 @@ export class QuickbooksService {
         connected: !!c?.refreshTokenEncrypted,
         companyName: c?.companyName ?? null,
         homeCurrency: c?.homeCurrency ?? null,
+        sandbox: this.client.sandbox,
         startDate: dayKey(c?.startDate),
         enabled: c?.enabled ?? false,
         accountMap: (c?.accountMap ?? {}) as unknown as AccountMap,
@@ -198,6 +199,11 @@ export class QuickbooksService {
         homeCurrency: after.homeCurrency,
       };
     });
+  }
+
+  /** Intuit's test companies are never in KES, so test mode sends to them anyway. */
+  private wrongCurrency(c: { homeCurrency: string | null }) {
+    return !!c.homeCurrency && c.homeCurrency !== 'KES' && !this.client.sandbox;
   }
 
   private tokenData(t: Tokens) {
@@ -361,7 +367,7 @@ export class QuickbooksService {
       const before = await this.connection(tx);
       if (!before?.refreshTokenEncrypted)
         throw new BadRequestException('Connect to QuickBooks first');
-      if (dto.enabled && before.homeCurrency && before.homeCurrency !== 'KES')
+      if (dto.enabled && this.wrongCurrency(before))
         throw new BadRequestException(
           `This QuickBooks company keeps its books in ${before.homeCurrency}. Zaroda can only send to a company that uses KES.`,
         );
@@ -523,7 +529,7 @@ export class QuickbooksService {
     let lastError: string | null = null;
     try {
       const c = (await this.tenantPrisma.run((tx) => this.connection(tx)))!;
-      if (c.homeCurrency && c.homeCurrency !== 'KES') {
+      if (this.wrongCurrency(c)) {
         lastError = `This QuickBooks company keeps its books in ${c.homeCurrency}, not KES. Nothing was sent.`;
         return result;
       }
