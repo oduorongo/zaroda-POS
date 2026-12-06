@@ -61,7 +61,14 @@ export default function RoomsPage() {
       <main className="mx-auto max-w-5xl space-y-4 p-6">
         <div>
           <h1 className="text-xl font-bold">Hotel rooms</h1>
-          <p className="text-sm text-secondary-500">Advertise your rooms on the marketplace, take bookings with an M-Pesa deposit, and check guests in and out.</p>
+          <p className="text-sm text-secondary-500">
+            Advertise your rooms on the marketplace, take bookings with an M-Pesa deposit, and check guests in and out.{" "}
+            {isManager && (
+              <a href="/settings/online-shop/poster" className="font-semibold text-primary-600 hover:underline">
+                Print a room booking poster
+              </a>
+            )}
+          </p>
         </div>
         {blockedReason && (
           <p className="rounded-md bg-red-950 p-3 text-sm text-red-300">

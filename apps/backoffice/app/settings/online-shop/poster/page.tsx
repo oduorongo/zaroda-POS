@@ -24,18 +24,25 @@ const STOREFRONT_URL = (process.env.NEXT_PUBLIC_STOREFRONT_URL ?? "https://shop.
 const NAVY = "#060f26";
 const GOLD = "#c99a2e";
 
-type PosterKind = "shop" | "menu" | "salon" | "pharmacy";
+type PosterKind = "shop" | "menu" | "salon" | "pharmacy" | "hotel";
 
-// Posters exist for retail shops, restaurants, salons and pharmacies. Salons point at the booking page,
-// the rest at the shop's online page.
-const KIND_BY_INDUSTRY: Record<string, PosterKind> = { RETAIL: "shop", RESTAURANT: "menu", SALON: "salon", PHARMACY: "pharmacy" };
-const TITLE: Record<PosterKind, string> = { shop: "Shop poster", menu: "Menu poster", salon: "Booking poster", pharmacy: "Pharmacy poster" };
+// Posters exist for retail shops, restaurants, salons, pharmacies and hotels. Salons point at the booking page, hotels at
+// their page on the hotels list (where guests book rooms), the rest at the shop's online page. A restaurant with rooms on
+// offer can print either the menu or the room poster.
+const KIND_BY_INDUSTRY: Record<string, PosterKind> = { RETAIL: "shop", RESTAURANT: "menu", SALON: "salon", PHARMACY: "pharmacy", HOTEL: "hotel" };
+const TITLE: Record<PosterKind, string> = { shop: "Shop poster", menu: "Menu poster", salon: "Booking poster", pharmacy: "Pharmacy poster", hotel: "Room booking poster" };
 const WHAT_THEY_SEE: Record<PosterKind, string> = {
   shop: "lands on your shop and can see what you have in stock and order",
   menu: "lands on your menu and can order",
   salon: "lands on your booking page and can choose a service and a time",
   pharmacy: "lands on your pharmacy page and can see your products and order",
+  hotel: "lands on your hotel page and can see your rooms, prices and free dates, and book",
 };
+
+interface RoomTypeRow {
+  isListed: boolean;
+  isActive: boolean;
+}
 
 interface OrgMe {
   id: string;
@@ -49,7 +56,7 @@ interface BranchRow {
 /**
  * A print-ready A4 poster with a big QR code that opens the business's own page, laid out in millimetres so it
  * prints the same on any printer (print from the browser; "Save as PDF" works too). Which poster you get depends on
- * the business type: retail shop, restaurant, salon or pharmacy.
+ * the business type: retail shop, restaurant, salon, pharmacy or hotel.
  */
 export default function ShopPosterPage() {
   const router = useRouter();
@@ -58,6 +65,9 @@ export default function ShopPosterPage() {
   const [org, setOrg] = useState<OrgMe | null>(null);
   const [branches, setBranches] = useState<BranchRow[]>([]);
   const [branchId, setBranchId] = useState("");
+  const [listedRooms, setListedRooms] = useState(0);
+  const [hotelBlocked, setHotelBlocked] = useState<string | null>(null);
+  const [choice, setChoice] = useState<PosterKind | null>(null);
   const [qr, setQr] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -85,6 +95,15 @@ export default function ShopPosterPage() {
         } else if (poster) {
           setStore(await apiGet<OnlineStore>("/online-store/me"));
         }
+        // a hotel's page lists only rooms shown on the hotels page; a restaurant with such rooms may want that poster too
+        if (poster === "hotel" || poster === "menu") {
+          const [types, status] = await Promise.all([
+            apiGet<RoomTypeRow[]>("/hotel/room-types").catch(() => [] as RoomTypeRow[]),
+            apiGet<{ blockedReason: string | null }>("/hotel/status").catch(() => ({ blockedReason: null })),
+          ]);
+          setListedRooms(types.filter((t) => t.isListed && t.isActive).length);
+          setHotelBlocked(status.blockedReason);
+        }
       } catch (err) {
         setError(err instanceof ApiError ? err.message : "Could not load your details.");
       } finally {
@@ -93,14 +112,16 @@ export default function ShopPosterPage() {
     })();
   }, [router]);
 
-  const kind: PosterKind | null = session ? (KIND_BY_INDUSTRY[session.industryType] ?? null) : null;
+  const baseKind: PosterKind | null = session ? (KIND_BY_INDUSTRY[session.industryType] ?? null) : null;
+  const kinds: PosterKind[] = baseKind === "menu" && listedRooms > 0 ? ["menu", "hotel"] : baseKind ? [baseKind] : [];
+  const kind: PosterKind | null = choice && kinds.includes(choice) ? choice : baseKind;
   const targetUrl =
     kind === "salon"
       ? org && branchId && typeof window !== "undefined"
         ? `${window.location.origin}/book/${org.id}/${branchId}`
         : null
       : store?.slug
-        ? `${STOREFRONT_URL}/s/${store.slug}`
+        ? `${STOREFRONT_URL}/${kind === "hotel" ? "hotels" : "s"}/${store.slug}`
         : null;
 
   useEffect(() => {
@@ -154,7 +175,16 @@ export default function ShopPosterPage() {
               Print this and pin it where your customers pass - at your counter, your gate, a notice board. Anyone who scans the code with their phone camera {WHAT_THEY_SEE[kind]}.
             </p>
           )}
-          {!kind && <EmptyState title="Posters are not available for this business type" description="QR posters are available for retail shops, restaurants, salons and pharmacies." />}
+          {!kind && <EmptyState title="Posters are not available for this business type" description="QR posters are available for retail shops, restaurants, salons, pharmacies and hotels." />}
+          {kinds.length > 1 && (
+            <div className="flex flex-wrap gap-2">
+              {kinds.map((k) => (
+                <button key={k} type="button" onClick={() => setChoice(k)} className={`rounded-md px-3 py-2 text-sm ${k === kind ? "bg-primary-600 text-white" : "border border-border bg-surface"}`}>
+                  {TITLE[k]}
+                </button>
+              ))}
+            </div>
+          )}
           {loading && kind && <LoadingState label="Preparing your poster..." />}
           {error && <p className="text-sm text-error-600">{error}</p>}
           {!loading && kind && !isManager && <EmptyState title="Owners and managers only" description="Ask your business owner or a manager to print the poster." />}
@@ -164,6 +194,14 @@ export default function ShopPosterPage() {
           {!loading && kind && kind !== "salon" && isManager && store?.slug && !store.isPublished && (
             <p className="rounded-md border border-warning-600/40 bg-warning-50 p-3 text-sm">
               Your shop is not live yet, so the code will not open anything until you publish it. You can still prepare the poster.
+            </p>
+          )}
+          {!loading && kind === "hotel" && isManager && store?.slug && (listedRooms === 0 || hotelBlocked) && (
+            <p className="rounded-md border border-warning-600/40 bg-warning-50 p-3 text-sm">
+              {hotelBlocked
+                ? `Zaroda has taken your hotel off the hotels page (${hotelBlocked}), so the code will not open your rooms until this is lifted.`
+                : "No room type is shown on the marketplace's Hotels page yet, so the code will not open anything. In Rooms & housekeeping > Room types & photos, tick \"Show on the marketplace's Hotels page\" for the rooms guests may book."}{" "}
+              You can still prepare the poster.
             </p>
           )}
           {!loading && kind === "salon" && isManager && branches.length > 1 && (
@@ -204,6 +242,8 @@ export default function ShopPosterPage() {
                 <MenuPoster qr={qr} shopName={shopName} shopUrl={shopUrl} phone={phone} />
               ) : kind === "salon" ? (
                 <SalonPoster qr={qr} shopName={shopName} shopUrl={shopUrl} />
+              ) : kind === "hotel" ? (
+                <HotelPoster qr={qr} shopName={shopName} shopUrl={shopUrl} phone={phone} />
               ) : kind === "pharmacy" ? (
                 <PharmacyPoster qr={qr} shopName={shopName} shopUrl={shopUrl} phone={phone} ways={ways} />
               ) : (
@@ -505,6 +545,35 @@ function SalonPoster({ qr, shopName, shopUrl }: { qr: string; shopName: string; 
       </div>
       <StepsRow steps={[["1", "Scan", "Open your phone camera and scan the QR code"], ["2", "Choose", "Select your service and preferred time"], ["3", "Book", "Confirm and get instant booking"]]} />
       <FooterBand items={["Professional services", "Affordable prices", "Safe & hygienic environment", "Look good, feel confident"]} />
+    </div>
+  );
+}
+
+/** Hotel: "need a room? scan, see our rooms and book". The code opens the hotel's page on the hotels list. */
+function HotelPoster({ qr, shopName, shopUrl, phone }: { qr: string; shopName: string; shopUrl: string; phone: string | null }) {
+  return (
+    <div style={POSTER_BOX}>
+      <PosterHeader title="BOOK YOUR STAY" subtitle="rooms · dates · M-Pesa" tagline="Scan · Choose · Book · Relax" />
+      <div style={{ textAlign: "center", padding: "6mm 14mm 0" }}>
+        <div style={{ fontSize: "4.6mm", letterSpacing: "1.4mm", fontWeight: 700 }}>NEED A ROOM?</div>
+        <div style={{ fontSize: "11mm", fontWeight: 800, lineHeight: 1.0, marginTop: "2mm" }}>BOOK YOUR ROOM</div>
+        <div style={{ fontSize: "11mm", fontWeight: 800, lineHeight: 1.0, color: GOLD }}>RIGHT FROM YOUR PHONE</div>
+        <div style={{ fontSize: "4.4mm", marginTop: "3mm", color: "#334155", lineHeight: 1.35 }}>
+          Scan the QR code, see our rooms and prices, pick your dates and book. Pay safely with M‑Pesa.
+        </div>
+      </div>
+      <Chips items={["See rooms & photos", "Prices for your dates", "Only free rooms shown", "Pay with M-Pesa"]} />
+      <div style={{ display: "flex", justifyContent: "center", padding: "5mm 0 0" }}>
+        <QrCard qr={qr} heading="OUR ROOMS" caption="Scan to see rooms & book" sub="COMFORT  ·  CARE  ·  A WARM WELCOME" />
+      </div>
+      <div style={{ textAlign: "center", padding: "4mm 14mm 0" }}>
+        <div style={{ fontSize: shopName.length > 26 ? "7mm" : "9.5mm", fontWeight: 800, lineHeight: 1.05 }}>{shopName}</div>
+        <div style={{ fontSize: "3.8mm", color: "#475569", marginTop: "1.5mm", wordBreak: "break-all" }}>
+          {[shopUrl.replace(/^https?:\/\//, ""), phone ? `Call ${phone}` : null].filter(Boolean).join("   ·   ")}
+        </div>
+      </div>
+      <StepsRow steps={[["1", "Scan", "Open your phone camera and scan the QR code"], ["2", "Choose", "Pick your dates and the room you like"], ["3", "Book", "Pay with M-Pesa and get your booking"]]} />
+      <FooterBand items={["Clean, comfortable rooms", "Clear prices per night", "Easy & secure payments (M-Pesa)", "We look forward to hosting you"]} />
     </div>
   );
 }
