@@ -1,5 +1,12 @@
 # Changelog
 
+## Salon booking poster: phone number and "nothing to book" warning (2026-12-06)
+
+- The salon booking poster now shows "Call <business phone>" beside the booking link, like the menu, hotel and pharmacy posters.
+- The poster page warns when the chosen branch has no stylists or chairs, because the code would open a booking page with nothing to book.
+- Bookings (/bookings) has a new **Stylists & chairs** section: see the branch's bookable stylists, chairs and rooms, and add new ones (supervisors, managers and owners). Until now there was no screen to add them.
+- No DB step.
+
 ## Hotel room booking poster (2026-12-06)
 
 - Hotels now get a **Room booking poster** (/settings/online-shop/poster; "Print a room booking poster" on Rooms & housekeeping). Its QR code opens the hotel's page on the marketplace's Hotels list (/hotels/<shop link>), where guests see the rooms, prices and free dates and book with M-Pesa. One A4 page, same layout as the other posters.

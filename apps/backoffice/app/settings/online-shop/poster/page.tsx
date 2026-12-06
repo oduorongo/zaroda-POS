@@ -47,6 +47,7 @@ interface RoomTypeRow {
 interface OrgMe {
   id: string;
   name: string;
+  phone: string | null;
 }
 interface BranchRow {
   id: string;
@@ -68,6 +69,7 @@ export default function ShopPosterPage() {
   const [listedRooms, setListedRooms] = useState(0);
   const [hotelBlocked, setHotelBlocked] = useState<string | null>(null);
   const [choice, setChoice] = useState<PosterKind | null>(null);
+  const [chairs, setChairs] = useState<number | null>(null);
   const [qr, setQr] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -138,13 +140,25 @@ export default function ShopPosterPage() {
     };
   }, [targetUrl]);
 
+  // the booking page lists the branch's stylists and chairs; with none, the code opens a page with nothing to book
+  useEffect(() => {
+    if (kind !== "salon" || !branchId) return setChairs(null);
+    let cancelled = false;
+    apiGet<unknown[]>(`/salon/resources?branchId=${branchId}`)
+      .then((rows) => !cancelled && setChairs(rows.length))
+      .catch(() => !cancelled && setChairs(null));
+    return () => {
+      cancelled = true;
+    };
+  }, [kind, branchId]);
+
   if (!session) return null;
 
   const isManager = session.role === "MANAGER" || session.role === "OWNER";
   const shopUrl = targetUrl;
   const shopName = (kind === "salon" ? (org?.name ?? session.orgName) : store?.displayName) ?? (kind === "salon" ? "Our salon" : "Our shop");
   const ways = [store?.pickupEnabled ? "Pickup" : null, store?.deliveryEnabled ? "Delivery" : null].filter(Boolean).join("  ·  ");
-  const phone = store?.contactPhone ?? null;
+  const phone = (kind === "salon" ? org?.phone : store?.contactPhone) ?? null;
 
   return (
     <div className="min-h-screen bg-background text-foreground print:min-h-0 print:bg-white">
@@ -216,6 +230,15 @@ export default function ShopPosterPage() {
               </select>
             </label>
           )}
+          {!loading && kind === "salon" && isManager && chairs === 0 && (
+            <p className="rounded-md border border-warning-600/40 bg-warning-50 p-3 text-sm">
+              {branches.length > 1 ? "This branch has" : "You have"} no stylists or chairs yet, so customers who scan the code will have nothing to book. Add them on the{" "}
+              <a href="/bookings" className="font-semibold text-primary-600 hover:underline">
+                Bookings
+              </a>{" "}
+              page under &quot;Stylists &amp; chairs&quot;. You can still prepare the poster.
+            </p>
+          )}
           {!loading && kind === "salon" && isManager && branches.length === 0 && <EmptyState title="Add a branch first" description="The booking page belongs to a branch." />}
           {!loading && kind && isManager && qr && (
             <div className="flex flex-wrap gap-3">
@@ -241,7 +264,7 @@ export default function ShopPosterPage() {
               {kind === "menu" ? (
                 <MenuPoster qr={qr} shopName={shopName} shopUrl={shopUrl} phone={phone} />
               ) : kind === "salon" ? (
-                <SalonPoster qr={qr} shopName={shopName} shopUrl={shopUrl} />
+                <SalonPoster qr={qr} shopName={shopName} shopUrl={shopUrl} phone={phone} />
               ) : kind === "hotel" ? (
                 <HotelPoster qr={qr} shopName={shopName} shopUrl={shopUrl} phone={phone} />
               ) : kind === "pharmacy" ? (
@@ -522,7 +545,7 @@ function Chips({ items, align = "center" }: { items: string[]; align?: "center" 
 }
 
 /** Salon / beauty: "book your service right from your phone". The code opens the branch's booking page. */
-function SalonPoster({ qr, shopName, shopUrl }: { qr: string; shopName: string; shopUrl: string }) {
+function SalonPoster({ qr, shopName, shopUrl, phone }: { qr: string; shopName: string; shopUrl: string; phone: string | null }) {
   return (
     <div style={POSTER_BOX}>
       <PosterHeader title="ONLINE BOOKING" subtitle="for salons & beauty spas" tagline="Scan · Choose · Book · Be beautiful" />
@@ -541,7 +564,9 @@ function SalonPoster({ qr, shopName, shopUrl }: { qr: string; shopName: string; 
       </div>
       <div style={{ textAlign: "center", padding: "4mm 14mm 0" }}>
         <div style={{ fontSize: shopName.length > 26 ? "7mm" : "9.5mm", fontWeight: 800, lineHeight: 1.05 }}>{shopName}</div>
-        <div style={{ fontSize: "3.8mm", color: "#475569", marginTop: "1.5mm", wordBreak: "break-all" }}>{shopUrl.replace(/^https?:\/\//, "")}</div>
+        <div style={{ fontSize: "3.8mm", color: "#475569", marginTop: "1.5mm", wordBreak: "break-all" }}>
+          {[shopUrl.replace(/^https?:\/\//, ""), phone ? `Call ${phone}` : null].filter(Boolean).join("   ·   ")}
+        </div>
       </div>
       <StepsRow steps={[["1", "Scan", "Open your phone camera and scan the QR code"], ["2", "Choose", "Select your service and preferred time"], ["3", "Book", "Confirm and get instant booking"]]} />
       <FooterBand items={["Professional services", "Affordable prices", "Safe & hygienic environment", "Look good, feel confident"]} />
