@@ -4,6 +4,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { createHash } from 'crypto';
 import { faultMessage, QboAccount } from './qbo.util';
 
 const AUTH_URL = 'https://appcenter.intuit.com/connect/oauth2';
@@ -276,7 +277,7 @@ export class QboClient {
     const json = await this.api(
       realmId,
       accessToken,
-      `journalentry?requestid=${encodeURIComponent(requestId)}`,
+      `journalentry?requestid=${createHash('sha256').update(requestId).digest('hex').slice(0, 40)}`,
       { method: 'POST', body: JSON.stringify(body) },
     );
     const je = json.JournalEntry as { Id: string; SyncToken: string };
