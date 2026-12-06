@@ -164,7 +164,8 @@ export default function ShopPosterPage() {
     <div className="min-h-screen bg-background text-foreground print:min-h-0 print:bg-white">
       {/* Print only the poster: hide everything else, drop the page margins, keep the colours. */}
       <style>{`
-        .poster-zoom { zoom: 0.5; }
+        .poster-zoom { zoom: 0.4; }
+        @media (min-width: 440px) { .poster-zoom { zoom: 0.5; } }
         @media (min-width: 640px) { .poster-zoom { zoom: 0.62; } }
         @page { size: A4; margin: 0; }
         @media print {

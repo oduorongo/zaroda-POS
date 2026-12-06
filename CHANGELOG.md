@@ -5,6 +5,7 @@
 - The salon booking poster now shows "Call <business phone>" beside the booking link, like the menu, hotel and pharmacy posters.
 - The poster page warns when the chosen branch has no stylists or chairs, because the code would open a booking page with nothing to book.
 - Bookings (/bookings) has a new **Stylists & chairs** section: see the branch's bookable stylists, chairs and rooms, and add new ones (supervisors, managers and owners). Until now there was no screen to add them.
+- On phones the poster previews (shop, menu, booking, pharmacy, hotel and school joining posters) were a little wider than the screen; they now fit. Printing is unchanged.
 - No DB step.
 
 ## Hotel room booking poster (2026-12-06)
