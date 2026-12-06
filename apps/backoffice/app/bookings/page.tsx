@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { apiGet, ApiError } from "../../lib/api";
+import { apiGet, apiPost, ApiError } from "../../lib/api";
 import { getSession, clearSession, isBackofficeRole, type Session } from "../../lib/auth";
 import { Nav } from "../../components/nav";
 import { PageHeader } from "../../components/page-header";
@@ -47,6 +47,9 @@ export default function BookingsPage() {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [chairs, setChairs] = useState<{ id: string; name: string }[] | null>(null);
+  const [newChair, setNewChair] = useState("");
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     const s = getSession();
@@ -97,7 +100,33 @@ export default function BookingsPage() {
     })();
   }, [session, branchId]);
 
+  useEffect(() => {
+    if (!session || !branchId) return;
+    setChairs(null);
+    apiGet<{ id: string; name: string }[]>(`/salon/resources?branchId=${branchId}`)
+      .then(setChairs)
+      .catch((err) => setError(err instanceof ApiError ? err.message : "Could not load stylists and chairs."));
+  }, [session, branchId]);
+
+  async function addChair(e: React.FormEvent) {
+    e.preventDefault();
+    const name = newChair.trim();
+    if (!name) return;
+    setSaving(true);
+    setError(null);
+    try {
+      const made = await apiPost<{ id: string; name: string }>("/salon/resources", { branchId, name });
+      setChairs((c) => [...(c ?? []), made].sort((a, b) => a.name.localeCompare(b.name)));
+      setNewChair("");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not add it.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   if (!session) return null;
+  const canAdd = ["SUPERVISOR", "MANAGER", "OWNER"].includes(session.role);
 
   const sorted = [...appointments].sort((a, b) => a.startTime.localeCompare(b.startTime));
 
@@ -144,6 +173,35 @@ export default function BookingsPage() {
             </div>
           ))}
         </div>
+        <section className="my-6 rounded-lg border border-border p-4">
+          <h2 className="font-semibold">Stylists &amp; chairs</h2>
+          <p className="mt-1 text-sm text-secondary-500">Customers book one of these on your booking page. Add each stylist, chair or room that takes bookings.</p>
+          {chairs && chairs.length === 0 && <p className="mt-3 text-sm text-amber-400">None yet - customers cannot book online until you add one.</p>}
+          {chairs && chairs.length > 0 && (
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {chairs.map((c) => (
+                <li key={c.id} className="rounded-full border border-border px-3 py-1 text-sm">
+                  {c.name}
+                </li>
+              ))}
+            </ul>
+          )}
+          {canAdd && branchId && (
+            <form onSubmit={addChair} className="mt-3 flex gap-2">
+              <input
+                value={newChair}
+                onChange={(e) => setNewChair(e.target.value)}
+                maxLength={100}
+                placeholder="e.g. Jane (stylist) or Chair 2"
+                className="min-w-0 flex-1 rounded-md border border-border bg-surface p-2 text-sm"
+              />
+              <button type="submit" disabled={saving || !newChair.trim()} className="rounded-md bg-primary-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
+                {saving ? "Adding..." : "Add"}
+              </button>
+            </form>
+          )}
+        </section>
+
         <p className="mb-4 text-sm">
           <a href="/settings/online-shop/poster" className="font-semibold text-primary-600 hover:underline">
             Print a poster with a QR code so customers can book from their phone
