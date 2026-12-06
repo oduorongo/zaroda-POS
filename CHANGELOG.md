@@ -1,5 +1,14 @@
 # Changelog
 
+## School joining poster; past balances brought in (2026-12-06)
+
+- New **School joining poster** (/schools/poster, owner/manager; "Print a poster for your door" on the Schools page): an A4 poster with a QR code to the supplier's joining link, for the shop door or counter. Print or save as PDF, or download the QR code only.
+- The joining form now checks the school's name as soon as it is typed (same matching as before: "St. Mary's Girls Sec. Sch." = "Saint Marys Girls Secondary School"). A school already with the supplier is told to sign in, or that it is still waiting for approval, and cannot send the form again. Adding a school by hand checks the name too: a school with the same name is refused unless the supplier ticks that it is a different school (`sameNameOk`). Before, only the phone number was checked there.
+- New **Bring in past balances** (/schools/opening; also from Supplier bills, for any business): what schools owed the business and what it owed its suppliers on the day it started on Zaroda. Upload a CSV (template provided) or type the rows; everything is checked first with problems shown by row, then saved in one go. Schools and suppliers already on the books are matched by name, however it is spelled ("Ltd" = "Limited"); new schools need a phone number and get a PIN, shown once (and downloadable); new suppliers are added.
+- Each balance is an opening invoice (OB-<old number>, or OB-2026-0001...) or an opening bill (its own number, or OPENING-1...), flagged `isOpening`. They are owed, aged, chased and paid like any invoice or bill, and the statement shows "Balance brought forward". They are not sales or purchases: no sale, no eTIMS, no stock, no VAT claim, left out of the profit report. In the books: Customers who owe us / Suppliers we owe against Opening balances (3100), dated on the original date but never before the books start. A mistake is voided as usual.
+- API: POST /school-supplier/opening-balances and POST /supplier-bills/opening ({ asOf, dryRun, rows }, at most 2,000 rows); GET /school-supplier/schools/name-check; public GET /school-auth/portal/:slug/name-check (20 a minute). Audit log: school.created, school_invoice.opening_balance, supplier.created, supplier_bill.opening_balance. Ledger postings OPENING_INVOICE and OPENING_BILL. Tests: opening-balances.util.spec.ts, ledger-posting.util.spec.ts, school-name.util.spec.ts, and test/opening-balances.e2e-spec.ts (real Postgres with RLS).
+- DB step BEFORE merge: `prisma migrate deploy` (20270201100000_opening_balances: column isOpening on supplier_invoices and supplier_bills). No new tables, so rls.sql is unchanged.
+
 ## QuickBooks test mode sends to Intuit's test companies (2026-12-06)
 
 - With `QBO_ENVIRONMENT=sandbox`, a QuickBooks company not in KES (Intuit's test companies never are) shows an amber test-mode warning instead of blocking, so the full send can be tried. Real (production) companies must still use KES.

@@ -29,6 +29,7 @@ import { SchoolQuotesService } from './school-quotes.service';
 import { SchoolTendersController } from './school-tenders.controller';
 import { SchoolTendersService } from './school-tenders.service';
 import { SchoolSupplierController } from './school-supplier.controller';
+import { SchoolOpeningService } from './school-opening.service';
 import { SchoolsService } from './schools.service';
 
 /**
@@ -64,6 +65,7 @@ import { SchoolsService } from './schools.service';
     SchoolLedgerService,
     SchoolNotifierService,
     SchoolsService,
+    SchoolOpeningService,
     PriceListService,
     SchoolOrdersService,
     SchoolBillingService,

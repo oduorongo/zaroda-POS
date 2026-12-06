@@ -42,4 +42,21 @@ export class AuditLogService {
       },
     });
   }
+
+  /** Many entries at once (a bulk import), in the same transaction as what they record. */
+  async logManyInTx(tx: TenantTx, entries: AuditLogEntry[]) {
+    if (entries.length === 0) return;
+    const { organizationId, orgUserId } = getTenantStore();
+    await tx.auditLog.createMany({
+      data: entries.map((e) => ({
+        organizationId,
+        actorId: orgUserId.includes(':') ? null : orgUserId,
+        action: e.action,
+        entityType: e.entityType,
+        entityId: e.entityId,
+        before: e.before === undefined ? undefined : (e.before as object),
+        after: e.after === undefined ? undefined : (e.after as object),
+      })),
+    });
+  }
 }

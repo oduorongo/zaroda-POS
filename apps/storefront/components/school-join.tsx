@@ -4,7 +4,7 @@ import { KENYA_COUNTIES, PasswordInput } from "@zaroda/ui";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ApiError } from "../lib/api";
-import { schoolJoin, schoolPortalInfo, type SchoolJoinForm } from "../lib/school-api";
+import { schoolJoin, schoolNameCheck, schoolPortalInfo, type SchoolJoinForm } from "../lib/school-api";
 
 const field = "mt-1 w-full rounded-md border border-border bg-surface p-3 text-base";
 const primary = "rounded-md bg-primary-600 px-4 py-3 font-semibold text-white hover:bg-primary-700 disabled:opacity-50";
@@ -18,10 +18,23 @@ export default function SchoolJoin({ slug }: { slug: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [twin, setTwin] = useState<{ name: string; waiting: boolean } | null>(null);
 
   useEffect(() => {
     schoolPortalInfo(slug).then(setInfo, () => setInfo(null));
   }, [slug]);
+
+  // checked when the name box is left, so a school already here signs in instead of joining twice
+  async function checkName() {
+    const name = form.name.trim();
+    if (name.length < 3) return setTwin(null);
+    try {
+      const r = await schoolNameCheck(slug, name);
+      setTwin(r.taken && r.name ? { name: r.name, waiting: Boolean(r.waiting) } : null);
+    } catch {
+      setTwin(null);
+    }
+  }
 
   const set = (k: keyof SchoolJoinForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setForm({ ...form, [k]: e.target.value });
 
@@ -61,7 +74,7 @@ export default function SchoolJoin({ slug }: { slug: string }) {
     );
   }
 
-  const ready = form.name.trim().length >= 2 && form.contactName.trim().length >= 2 && form.phone.trim().length >= 9 && form.email.includes("@") && form.pin.length >= 4 && pin2.length >= 4;
+  const ready = !twin && form.name.trim().length >= 2 && form.contactName.trim().length >= 2 && form.phone.trim().length >= 9 && form.email.includes("@") && form.pin.length >= 4 && pin2.length >= 4;
   return (
     <div className="mx-auto max-w-md space-y-5">
       <div>
@@ -71,7 +84,24 @@ export default function SchoolJoin({ slug }: { slug: string }) {
       <form onSubmit={submit} className="space-y-4 rounded-lg border border-border bg-surface p-6">
         <div>
           <label htmlFor="j-name" className="block text-sm font-medium">School name</label>
-          <input id="j-name" value={form.name} onChange={set("name")} placeholder="e.g. Kisumu Girls High School" className={field} />
+          <input id="j-name" value={form.name} onChange={set("name")} onBlur={() => void checkName()} placeholder="e.g. Kisumu Girls High School" className={field} />
+          {twin && (
+            <div className="mt-2 rounded-md bg-warning-50 p-3 text-sm text-warning-900">
+              {twin.waiting ? (
+                <p>
+                  <strong>{twin.name}</strong> has already asked to join {info.displayName} and is waiting for approval. There is no need to fill in this form again.
+                </p>
+              ) : (
+                <p>
+                  <strong>{twin.name}</strong> already has an account with {info.displayName}.{" "}
+                  <Link href={`/schools/${slug}`} className="font-semibold text-primary-600 hover:underline">
+                    Sign in instead
+                  </Link>
+                  . Lost the PIN? Ask {info.displayName} for a new one.
+                </p>
+              )}
+            </div>
+          )}
         </div>
         <div>
           <label htmlFor="j-contact" className="block text-sm font-medium">Contact person</label>

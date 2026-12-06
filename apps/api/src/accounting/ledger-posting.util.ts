@@ -271,6 +271,16 @@ export function schoolReceiptDraft(r: { date: string; reference: string; school:
   return { date: r.date, memo: `Receipt ${r.reference} from ${r.school}`, lines: tidy([dr(into, r.amountCents), cr('AR', r.amountCents)]) };
 }
 
+/** A school's debt from before the business used Zaroda: owed to us, but not a sale made now. */
+export function openingReceivableDraft(o: { date: string; reference: string; party: string; amountCents: number }): Draft {
+  return { date: o.date, memo: `Opening balance ${o.reference} owed by ${o.party}`, lines: tidy([dr('AR', o.amountCents), cr('OPENING_BALANCE', o.amountCents)]) };
+}
+
+/** What the business owed a supplier from before it used Zaroda: owed, but not stock bought now. */
+export function openingPayableDraft(o: { date: string; reference: string; party: string; amountCents: number }): Draft {
+  return { date: o.date, memo: `Opening balance ${o.reference} owed to ${o.party}`, lines: tidy([dr('OPENING_BALANCE', o.amountCents), cr('AP', o.amountCents)]) };
+}
+
 /** A debt written off: it no longer counts as owed, and is a cost. */
 export function writeOffDraft(w: { date: string; reference: string; amountCents: number }): Draft {
   return { date: w.date, memo: `Bad debt written off (${w.reference})`, lines: tidy([dr('BAD_DEBTS', w.amountCents), cr('AR', w.amountCents)]) };

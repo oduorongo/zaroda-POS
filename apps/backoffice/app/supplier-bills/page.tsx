@@ -20,6 +20,7 @@ const METHODS: [Method, string][] = [
 interface Bill {
   id: string;
   billNumber: string;
+  isOpening?: boolean;
   supplier: { id: string; name: string; kraPin: string | null };
   billDate: string;
   taxAmount: number;
@@ -112,6 +113,7 @@ export default function SupplierBillsPage() {
           <div className="flex flex-wrap gap-2">
             <Link href="/goods-receipts" className={ghost}>Goods received</Link>
             <Link href="/suppliers" className={ghost}>Suppliers</Link>
+            {canWrite && <Link href="/schools/opening?kind=suppliers" className={ghost}>Bring in past balances</Link>}
             {canWrite && <button className={primary} onClick={() => setAdding(true)}>Add a bill</button>}
           </div>
         </div>
@@ -183,6 +185,7 @@ export default function SupplierBillsPage() {
                   <div>
                     <p className="font-semibold">
                       {b.supplier.name} <span className="font-mono text-xs text-secondary-500">{b.billNumber}</span>
+                      {b.isOpening && <span className="ml-1 rounded bg-warning-50 px-1.5 py-0.5 text-xs font-normal text-warning-700">Opening balance</span>}
                       {b.overdue && <span className="ml-2 rounded bg-red-950 px-1.5 py-0.5 text-xs text-red-300">overdue</span>}
                       {b.status === "VOID" && <span className="ml-2 rounded bg-secondary-500/20 px-1.5 py-0.5 text-xs">cancelled</span>}
                     </p>

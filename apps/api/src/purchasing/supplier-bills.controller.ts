@@ -19,6 +19,8 @@ import {
   VoidBillDto,
 } from './dto/supplier-bill.dto';
 import { SupplierBillsService } from './supplier-bills.service';
+import { OpeningBillsService } from './opening-bills.service';
+import { OpeningBalancesDto } from '../common/import/opening-balances.dto';
 
 // What the business owes is for managers and owners; an auditor can read it.
 const READERS = [Role.SUPERVISOR, Role.MANAGER, Role.OWNER, Role.AUDITOR];
@@ -26,7 +28,18 @@ const WRITERS = [Role.MANAGER, Role.OWNER];
 
 @Controller('supplier-bills')
 export class SupplierBillsController {
-  constructor(private readonly bills: SupplierBillsService) {}
+  constructor(
+    private readonly bills: SupplierBillsService,
+    private readonly opening: OpeningBillsService,
+  ) {}
+
+  /** What the business owed its suppliers when it started on Zaroda, from a file: checked first (dryRun), then saved in one go. */
+  @Roles(...WRITERS)
+  @Post('opening')
+  @HttpCode(200)
+  importOpening(@Body() dto: OpeningBalancesDto) {
+    return this.opening.import(dto);
+  }
 
   @Roles(...WRITERS)
   @Post()

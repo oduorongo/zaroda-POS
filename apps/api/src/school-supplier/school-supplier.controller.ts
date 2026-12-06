@@ -57,6 +57,8 @@ import { SchoolCreditNotesService } from './school-credit-notes.service';
 import { SchoolOrdersService } from './school-orders.service';
 import { SchoolQuotesService } from './school-quotes.service';
 import { SchoolsService } from './schools.service';
+import { SchoolOpeningService } from './school-opening.service';
+import { OpeningBalancesDto } from '../common/import/opening-balances.dto';
 
 /** The supplier's side: owners and managers do the work, auditors can look. */
 @Controller('school-supplier')
@@ -73,6 +75,7 @@ export class SchoolSupplierController {
     private readonly retention: SchoolRetentionService,
     private readonly badDebts: SchoolBadDebtsService,
     private readonly cashflow: SchoolCashflowService,
+    private readonly opening: SchoolOpeningService,
   ) {}
 
   // ── Schools ──
@@ -86,6 +89,21 @@ export class SchoolSupplierController {
   @Post('schools')
   createSchool(@Body() dto: CreateSchoolDto) {
     return this.schools.create(dto);
+  }
+
+  /** Schools that already owe the business when it starts on Zaroda, from a file: checked first (dryRun), then saved in one go. */
+  @Roles(Role.MANAGER, Role.OWNER)
+  @Post('opening-balances')
+  @HttpCode(200)
+  importOpening(@Body() dto: OpeningBalancesDto) {
+    return this.opening.import(dto);
+  }
+
+  /** Before adding a school by hand: is it already here under another spelling? */
+  @Roles(Role.MANAGER, Role.OWNER)
+  @Get('schools/name-check')
+  nameCheck(@Query('name') name = '') {
+    return this.schools.nameCheck(name);
   }
 
   @Roles(Role.MANAGER, Role.OWNER, Role.AUDITOR)
