@@ -1,5 +1,11 @@
 # Changelog
 
+## Online shop posters print whole (2026-12-06)
+
+- The shop, menu and booking posters (/settings/online-shop/poster) printed the app's bottom "Powered by" bar across the poster and spilled onto a blank second page. The bar, floating buttons and page padding are now left out when printing, like the school joining poster.
+- Their content was also taller than A4 (by up to 74mm), so the bottom of each poster (steps, contact line, footer band) was cut off. Spacing, headline sizes and the QR code (still 46-80mm, well above what phones need) were tightened so each fits one A4 page; the gold line under the header no longer gets squeezed away.
+- No DB step.
+
 ## School joining poster; past balances brought in (2026-12-06)
 
 - New **School joining poster** (/schools/poster, owner/manager; "Print a poster for your door" on the Schools page): an A4 poster with a QR code to the supplier's joining link, for the shop door or counter. Print or save as PDF, or download the QR code only.
