@@ -28,7 +28,7 @@ export class RequestKraAppInvoiceDto extends BuyerDto {
 export class IssueKraAppInvoiceDto extends BuyerDto {
   @Transform(upper)
   @IsString()
-  @Length(3, 60, { message: "Type KRA's invoice number as it shows on KRA's invoice" })
+  @Length(1, 60, { message: "Type the receipt number (R#) or invoice number from KRA's receipt" })
   kraInvoiceNo!: string;
 }
 

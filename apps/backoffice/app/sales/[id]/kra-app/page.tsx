@@ -33,7 +33,8 @@ interface Data {
   invoice: Invoice | null;
 }
 
-const KRA_ETIMS_URL = "https://etims.kra.go.ke";
+const PLAY_URL = "https://play.google.com/store/search?q=eTIMS%20KRA&c=apps";
+const APPLE_URL = "https://apps.apple.com/app/id6502436062";
 const TAX: Record<Line["letter"], string> = {
   A: "A - Exempt",
   B: "B - VAT 16%",
@@ -42,7 +43,11 @@ const TAX: Record<Line["letter"], string> = {
   E: "E - VAT 8%",
 };
 const ksh = (n: number) => n.toLocaleString("en-KE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const field = "w-full rounded-md border border-border bg-background p-3 text-base";
+const pct = (l: Line) => {
+  const gross = l.unitPrice * l.quantity;
+  return gross > 0 ? String(Math.round((l.discount / gross) * 10000) / 100) : "0";
+};
+const field ="w-full rounded-md border border-border bg-background p-3 text-base";
 const card = "space-y-3 rounded-xl border border-border bg-surface p-4";
 
 /** 07.. / 01.. / +254.. to 254.., for a WhatsApp link. */
@@ -121,7 +126,7 @@ export default function KraAppInvoicePage() {
         buyerPin: pin || undefined,
         buyerName: name || undefined,
       });
-      setSaved("Saved. This sale now carries KRA's invoice number.");
+      setSaved("Saved. This sale now carries KRA's receipt number.");
       await load();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not save.");
@@ -134,7 +139,7 @@ export default function KraAppInvoicePage() {
   const phone = intlPhone(data?.customer?.phone ?? null);
   const message =
     data && inv?.kraInvoiceNo
-      ? `${data.seller.name}: your KRA eTIMS invoice for KES ${ksh(data.total)} is number ${inv.kraInvoiceNo}. Thank you.`
+      ? `${data.seller.name}: your KRA eTIMS receipt for KES ${ksh(data.total)} is number ${inv.kraInvoiceNo}. Thank you.`
       : "";
 
   return (
@@ -170,7 +175,7 @@ export default function KraAppInvoicePage() {
               </div>
             ) : (
               <p className="rounded-md bg-amber-950 p-3 text-sm text-amber-200">
-                {inv ? "The customer asked for an eTIMS invoice. " : ""}Issue it on KRA&apos;s app with the details below, then type KRA&apos;s invoice number at the bottom.
+                {inv ? "The customer asked for an eTIMS invoice. " : ""}Issue it on KRA&apos;s app with the details below, then type KRA&apos;s receipt number at the bottom.
               </p>
             )}
 
@@ -183,10 +188,24 @@ export default function KraAppInvoicePage() {
             <section className={card}>
               <h2 className="font-semibold">1. Open KRA eTIMS</h2>
               <p className="text-sm text-secondary-500">
-                Open the eTIMS app on your phone, or KRA&apos;s eTIMS website, and sign in with the business&apos;s KRA PIN
-                {data.seller.pin ? ` (${data.seller.pin})` : ""}. Start a new sales invoice.
+                Open KRA&apos;s eTIMS phone app and sign in with the business&apos;s login
+                {data.seller.pin ? ` (KRA PIN ${data.seller.pin})` : ""}.
               </p>
-              <a href={KRA_ETIMS_URL} target="_blank" rel="noreferrer" className="inline-block rounded-md bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-500">Open KRA eTIMS website</a>
+              <ol className="list-decimal space-y-1 pl-5 text-sm text-secondary-500">
+                <li>Tap <strong>Sales</strong>, then the green menu button, then <strong>Search Item</strong>.</li>
+                <li>Pick each item below and type its <strong>Quantity</strong>. Use <strong>Discount (%)</strong> if shown.</li>
+                <li>Type the customer&apos;s KRA PIN, tap <strong>Query</strong>, then <strong>Confirm</strong>.</li>
+                <li>Green menu, <strong>Payment</strong>, choose Cash or Mobile wallet, <strong>Confirm</strong>.</li>
+                <li>Tap <strong>Finished Print Journal</strong> or <strong>Send SMS</strong>. Note the receipt number (R#).</li>
+              </ol>
+              <p className="text-xs text-secondary-500">
+                First time? Add each item once under Admin Menu, Item Management, using the tax type shown below.
+              </p>
+              <p className="text-xs text-secondary-500">No eTIMS app on this phone yet? Get it free from KRA:</p>
+              <div className="flex flex-wrap gap-2">
+                <a href={PLAY_URL} target="_blank" rel="noreferrer" className="rounded-md border border-border px-3 py-1.5 text-xs font-semibold hover:bg-secondary-500/10">Android (Play Store)</a>
+                <a href={APPLE_URL} target="_blank" rel="noreferrer" className="rounded-md border border-border px-3 py-1.5 text-xs font-semibold hover:bg-secondary-500/10">iPhone (App Store)</a>
+              </div>
             </section>
 
             <section className={card}>
@@ -213,7 +232,12 @@ export default function KraAppInvoicePage() {
                     <Row label="Quantity" value={String(l.quantity)} />
                     <Row label="Unit price" value={l.unitPrice.toFixed(2)} />
                   </div>
-                  {l.discount > 0 && <Row label="Discount" value={l.discount.toFixed(2)} />}
+                  {l.discount > 0 && (
+                    <div className="grid grid-cols-2 gap-2">
+                      <Row label="Discount (%)" value={pct(l)} />
+                      <Row label="Discount (KES)" value={l.discount.toFixed(2)} />
+                    </div>
+                  )}
                   <p className="text-sm"><span className="text-secondary-500">Tax type: </span><strong>{TAX[l.letter]}</strong></p>
                   <p className="text-sm"><span className="text-secondary-500">Line total: </span>KES {ksh(l.total)}</p>
                 </div>
@@ -226,11 +250,11 @@ export default function KraAppInvoicePage() {
             </section>
 
             <section className={card}>
-              <h2 className="font-semibold">4. KRA&apos;s invoice number</h2>
-              <p className="text-sm text-secondary-500">After KRA issues the invoice, type its invoice number here.</p>
-              <input className={`${field} font-mono uppercase`} placeholder="KRA invoice number" value={number} onChange={(e) => setNumber(e.target.value.toUpperCase())} />
+              <h2 className="font-semibold">4. KRA&apos;s receipt number</h2>
+              <p className="text-sm text-secondary-500">Type the receipt number (R#) from KRA&apos;s app, or the invoice number from KRA&apos;s website.</p>
+              <input className={`${field} font-mono uppercase`} placeholder="e.g. 12" value={number} onChange={(e) => setNumber(e.target.value.toUpperCase())} />
               {saved && <p className="text-sm text-primary-600">{saved}</p>}
-              <button onClick={() => void save()} disabled={busy || number.trim().length < 3} className="w-full rounded-md bg-primary-600 px-4 py-3 font-semibold text-white hover:bg-primary-500 disabled:opacity-40">
+              <button onClick={() => void save()} disabled={busy || number.trim().length < 1} className="w-full rounded-md bg-primary-600 px-4 py-3 font-semibold text-white hover:bg-primary-500 disabled:opacity-40">
                 {busy ? "Saving..." : inv?.status === "ISSUED" ? "Change the number" : "Save the invoice number"}
               </button>
             </section>

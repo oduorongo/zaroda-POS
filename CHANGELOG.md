@@ -7,6 +7,13 @@
 - The bill is linked to the receipt, so the books clear what the delivery is owed instead of adding the stock again, which a bill typed in on Supplier bills would do. One bill per delivery; a voided one can be replaced. Written to the audit log.
 - No DB step.
 
+## eTIMS on KRA's phone app: receipt numbers (R#) and discount in % (2026-12-07)
+
+- The KRA-app screen now accepts KRA's short receipt numbers (R# 1, 2, ...) and no longer refuses a number used on another sale, because each phone or branch on KRA's app counts its own receipts from 1.
+- Step 1 lists the phone app's own steps (Sales, Search Item, Quantity, customer PIN, Payment, Finished Print Journal) from KRA's e-CLIENT guide.
+- Discounts show as a percentage, as KRA's app asks, beside the shilling amount.
+- The "Open KRA eTIMS website" button is gone (the website opened with an empty menu). The screen links to KRA's eTIMS app on the Play Store and App Store instead.
+
 ## Assisted import: ZARODA staff bring records in for a business (2026-12-07)
 
 - platform-admin: on a business's page, **Bring in records** opens the same checklist the business has (templates, check, import, undo), run on the business's behalf. Same checks and the same plan-limit rule (first import of each kind exempt); staff cannot lift feature gates.
