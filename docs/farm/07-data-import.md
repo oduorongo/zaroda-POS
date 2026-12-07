@@ -2,7 +2,11 @@
 
 A farm that signs up usually already has records: a herd register, a milk book, a flock card, buyers who owe money,
 feed and drugs in the store. This spec lets the farm bring them in from a spreadsheet after sign up, instead of
-typing every record by hand. Phase **F8 Data import**.
+typing every record by hand. Phase **F8 Data import** (= I3 in docs/imports/00-data-import.md).
+
+Shamba is one user of the shared import feature for all business types (docs/imports/). The core gives the import
+table, templates, preview, all-or-nothing writing, plan-limit exemption, undo, audit and assisted import by ZARODA staff;
+this file lists only the Shamba kinds and their farm rules. Where the two differ, the core wins.
 
 ## Principles
 - **Same rules as typing it in.** Every imported row goes through the same checks as the screen that records it
@@ -15,8 +19,8 @@ typing every record by hand. Phase **F8 Data import**.
   never move stock, never create a sale and never post to the ledger. Only opening figures (stock on hand, what buyers
   owe) affect today's books, and they go in as proper opening entries.
 - **Traceable and undoable.** Every row carries the `importId` it came from. A whole import can be undone (see Undo).
-- Reuse the POS product import (`CatalogImportService`: dry run, row-numbered problems, one transaction, opening stock as
-  inventory movements). Do NOT build a second stock import.
+- Reuse the core import (`apps/api/src/data-import/`) and, for stock, the POS product import (`CatalogImportService`).
+  Do NOT build a second import for the farm.
 
 ## Who and where
 - FARM_OWNER and FARM_MANAGER only, checked with `@FarmRoles()`. Available on every plan (it is how a farm starts).
@@ -80,10 +84,11 @@ and wage runs, past sales and deliveries one by one. A buyer's past is brought i
 - **Health:** a treatment with a drug computes its withdrawal dates as the screen does. If a withdrawal is still running
   today, the animal is flagged not for sale exactly as if the treatment were typed in, and the preview says so.
   Prescription-only drugs need a vet name (docs/farm/04-compliance-kenya.md).
-- **Plan limits:** the preview counts the head and birds the farm would have after the import and checks them against
-  the plan (`checkLimit` in farm-livestock.service.ts). Over the limit, the preview shows it with an upgrade prompt
-  ("Your file has 140 cattle and goats; Farmer allows 100. Upgrade to Commercial, or remove rows.") and Import is
-  disabled. Never a silent cut. During the free trial the trial plan's limits apply.
+- **Plan limits:** the preview counts the head, birds and acres the farm would have after the import against the plan
+  (`checkLimit` in farm-livestock.service.ts). The farm's **first** completed import of each kind (Farm layout, Animals,
+  Flocks) is exempt: the preview says so and the farm keeps everything it brought in; after it, adding more is stopped
+  with an upgrade prompt ("You have 140 head; Farmer allows 100. Upgrade to Commercial to add more."). Later imports of
+  that kind are checked like the screens. Features are not exempt: Buyers need credit buyers on the plan (Mkulima up).
 
 ## Money and the books
 - **Animals and flocks:** no posting at import. The farm's first livestock valuation already treats the herd on the
@@ -96,23 +101,19 @@ and wage runs, past sales and deliveries one by one. A buyer's past is brought i
 - **History:** no postings, no stock movement, no sales. Imported milk marked SOLD does not create a sale.
 
 ## Data model (F8)
-- `farm_imports` (id, organizationId, kind, fileName, rowCount, createdCount, status DONE/UNDONE, createdByOrgUserId,
-  createdAt, undoneAt, undoneByOrgUserId, undoReason). Dry runs are not stored.
-- `importId String?` (FK to `farm_imports`) on every table an import writes: `farm_units`, `farm_enterprises`,
+- Imports are rows of the core `data_imports` (docs/imports/00-data-import.md); no farm import table.
+- `importId String?` (FK to `data_imports`) on every farm table an import writes: `farm_units`, `farm_enterprises`,
   `farm_animals`, `farm_groups`, `farm_group_counts`, `farm_buyers`, `farm_buyer_openings`, `farm_milk_records`,
   `farm_egg_records`, `farm_weights`, `farm_breeding_events`, `farm_health_events`.
 - `farm_buyer_openings` (id, organizationId, buyerId, asOf, amount Decimal(14,2), reversesId, importId, createdAt).
-- Both new tables carry `organizationId` and have FORCE ROW LEVEL SECURITY with the standard `tenant_isolation`
+- `farm_buyer_openings` carries `organizationId` and have FORCE ROW LEVEL SECURITY with the standard `tenant_isolation`
   policy in rls.sql.
 
 ## API
-- `GET  /farm/imports/templates/:kind` — the `.xlsx` template.
-- `POST /farm/imports/:kind` — multipart file + `dryRun` (default true). Returns `{ ok, rows, problems: [{ row,
-  column, message }], willCreate: { animals: 120, ... }, limits }`. With `dryRun=false` and no problems, imports in
-  one transaction and returns the `farm_imports` row.
-- `GET  /farm/imports` — past imports with counts.
-- `POST /farm/imports/:id/undo` — `{ reason }`.
-- Stock on hand uses the existing `POST products/import`; the Shamba page links to it with the farm's branch chosen.
+- The core routes (`/imports/kinds`, `/imports/templates/:kind`, `POST /imports/:kind`, `/imports`, `/imports/:id/undo`)
+  with the farm kinds registered through the FARM module manifest (`importKinds`), each kind guarded with
+  `@FarmRoles('FARM_OWNER', 'FARM_MANAGER')` and its `@FarmFeature()`.
+- Stock on hand is the core Products and opening stock kind, shown as "Feed, drugs, seed and produce in the store".
 
 ## Undo
 - FARM_OWNER or FARM_MANAGER can undo a whole import within 14 days, with a reason.
@@ -134,18 +135,20 @@ and wage runs, past sales and deliveries one by one. A buyer's past is brought i
 - **Past imports:** list with Undo.
 - Brand colours only (navy, gold, orange; warnings in orange, never green branding). Links use `SHAMBA_DOMAIN`.
 
+## Assisted import
+- ZARODA staff can run any of these imports for a farm from platform-admin, under the core rules (audited in both
+  audit logs, the farm owner notified and able to undo).
+
 ## Done when
-- Migration (`farm_imports`, `farm_buyer_openings`, `importId` columns) and rls.sql rules.
+- Core import (I1) is merged first.
+- Migration (`farm_buyer_openings`, `importId` columns on farm tables) and rls.sql rules.
 - Seed: a finished Animals import and a Milk history import for the demo farm "Uriri Dairy & Poultry Farm".
 - Tests: each kind's checks (one failing row per rule), all-or-nothing on a bad row, duplicate upload caught, plan limit
   over/under, withdrawal still running flags the animal, buyer opening on statement and in AR, undo allowed and refused,
   tenant isolation.
 - USER-GUIDE.md section "Bringing in your records" and a CHANGELOG entry.
 
-## Open decisions
-1. **Plan limits on the first import.** This spec enforces limits like the screens. Alternative: a farm's first import
-   of animals and flocks is exempt, and the farm then keeps what it has under the existing rule ("a farm already over
-   a new limit keeps what it has; only adding more is stopped"). Easier onboarding for big herds, but it lets a farm
-   bring in a large herd on the free plan.
-2. **Assisted import.** Let ZARODA staff run an import for a farm from platform-admin (farms that send paper or a
-   messy spreadsheet). Not in F8 unless decided.
+## Decided (2026-12-07)
+1. A farm's first import of each kind is exempt from plan limits; it keeps what it brought in.
+2. ZARODA staff can run imports for a farm (assisted import).
+3. Import is a core feature for every business type; Shamba plugs its kinds into it.
