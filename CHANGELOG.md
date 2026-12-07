@@ -1,5 +1,15 @@
 # Changelog
 
+## Bring in your records: import from spreadsheets for every business type (2026-12-07)
+
+- New back-office page **Bring in your records** (/import; in the menu of the shop apps, ZARODA RENTALS, Zaroda Build and Zaroda Shamba, owners and managers only). Download a template per kind of record, fill it in, upload it (.xlsx or .csv). Every file is checked first with each problem shown by row and column (downloadable); nothing is saved until Import, and an import saves all of its rows or none.
+- Kinds in this first phase, for every business type: **Suppliers**, **Products and opening stock** (opening stock counted into the chosen branch as stock movements), **Customers**, and **What you owe suppliers** (opening bills, owed but not a purchase). Rentals do not see products or customers. Business types add their own kinds later (docs/imports/01-kinds-by-business-type.md).
+- A business's first import of each kind is exempt from the plan's count limits and keeps everything it brought in; later imports are checked like the screens. Feature gates always apply.
+- **Undo** within 14 days, with a reason, as long as nothing has been recorded since against what the import brought in (the blocking records are listed). Every import and undo is in the audit log.
+- Same rules as before for the product and opening-balance imports: they now share their checks with this page.
+- Spec: docs/imports/00-data-import.md (phase I1 of 6). Next: I2 assisted import by ZARODA staff, then Shamba, Rentals, Construction and the other business types.
+- Database: migration `20270203100000_data_imports` (new table `data_imports`, column `importId` on products, product_variants, customers, suppliers and supplier_bills), then `apply-rls`. The demo seed now includes one finished import.
+
 ## Marketplace up front on ZARODA BIZZ; first visitors asked to get the app; schools keep suppliers in the ZARODA SCHOOL app (2026-12-06)
 
 - ZARODA BIZZ (/apps): the Marketplace is now a featured card straight under "Sign in to my business" (Start shopping, Get the app), before the business apps. Riders stay at the bottom under "Delivering".

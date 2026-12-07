@@ -1,4 +1,5 @@
 import { Role } from '@prisma/client';
+import { ImportKind } from '../data-import/import-kind';
 
 /**
  * The formal contract a vertical package implements to extend core without
@@ -58,6 +59,9 @@ export interface IndustryModuleManifest {
    * so a later split into a separate service changes transport only, never
    * this contract.
    */
+  /** Kinds of record this business type can bring in from a spreadsheet, beside the core ones (docs/imports/00-data-import.md). */
+  importKinds?: ImportKind[];
+
   hooks?: {
     event: CoreDomainEvent;
     handler: (payload: unknown) => Promise<void>;

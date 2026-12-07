@@ -48,6 +48,17 @@ async function main() {
       data: { organizationId: org.id, userId: user.id, role: Role.OWNER },
     });
 
+    // A finished "Bring in your records" import, so the screen shows one in its history.
+    const imported = await tx.dataImport.create({
+      data: { organizationId: org.id, industryType: "RETAIL", kind: "SUPPLIERS", fileName: "suppliers.xlsx", rowCount: 2, created: { suppliers: 2 } },
+    });
+    await tx.supplier.createMany({
+      data: [
+        { organizationId: org.id, name: "Uriri Wholesalers Ltd", phone: "254722000111", paymentTermsDays: 30, importId: imported.id },
+        { organizationId: org.id, name: "Kisii Bakers", importId: imported.id },
+      ],
+    });
+
     return { org, branch, terminal, user };
   }, {
     // Prisma's default 5s limit is too tight against a remote database (a Neon branch used for a

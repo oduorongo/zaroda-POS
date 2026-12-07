@@ -238,6 +238,7 @@ model Organization {
   conUserCustomRoles        ConUserCustomRole[]
   conApiKeys                ConApiKey[]
   conPortalAccess           ConPortalAccess[]
+  dataImports               DataImport[]
 
   @@map("organizations")
 }
@@ -603,7 +604,12 @@ model Product {
   pharmacyFlag PharmacyProductFlag?
   images       ProductImage[]
 
+  /// The record-import (Settings > Bring in your records) that created this row.
+  importId   String?
+  dataImport DataImport? @relation("DataImportProduct", fields: [importId], references: [id], onDelete: SetNull)
+
   @@index([organizationId])
+  @@index([importId])
   @@map("products")
 }
 
@@ -686,8 +692,13 @@ model ProductVariant {
   tailorJobs             TailorJob[]
   tailorJobMaterials     TailorJobMaterial[]
 
+  /// The record-import (Settings > Bring in your records) that created this row.
+  importId   String?
+  dataImport DataImport? @relation("DataImportProductVariant", fields: [importId], references: [id], onDelete: SetNull)
+
   @@unique([productId, sku])
   @@index([barcode])
+  @@index([importId])
   @@map("product_variants")
 }
 
@@ -1140,8 +1151,13 @@ model Customer {
   salonAppointments SalonAppointment[]
   serviceJobs       ServiceJob[]
 
+  /// The record-import (Settings > Bring in your records) that created this row.
+  importId   String?
+  dataImport DataImport? @relation("DataImportCustomer", fields: [importId], references: [id], onDelete: SetNull)
+
   @@unique([organizationId, phone])
   @@index([organizationId])
+  @@index([importId])
   @@map("customers")
 }
 
@@ -2545,7 +2561,12 @@ model Supplier {
   bills          SupplierBill[]
   conPlant       ConPlant[]
 
+  /// The record-import (Settings > Bring in your records) that created this row.
+  importId   String?
+  dataImport DataImport? @relation("DataImportSupplier", fields: [importId], references: [id], onDelete: SetNull)
+
   @@index([organizationId])
+  @@index([importId])
   @@map("suppliers")
 }
 
@@ -5392,9 +5413,14 @@ model SupplierBill {
   payments      SupplierBillPayment[]
   credits       SupplierBillCredit[]
 
+  /// The record-import (Settings > Bring in your records) that created this row.
+  importId   String?
+  dataImport DataImport? @relation("DataImportSupplierBill", fields: [importId], references: [id], onDelete: SetNull)
+
   @@unique([organizationId, supplierId, billNumber])
   @@index([organizationId, status, dueDate])
   @@index([supplierId])
+  @@index([importId])
   @@map("supplier_bills")
 }
 
@@ -9551,4 +9577,43 @@ model QboDaySync {
   @@unique([organizationId, day])
   @@index([organizationId, status])
   @@map("qbo_day_syncs")
+}
+
+enum DataImportStatus {
+  DONE
+  UNDONE
+}
+
+/// One file brought in with Settings > Bring in your records (docs/imports/00-data-import.md). Dry runs are not stored.
+model DataImport {
+  id                       String           @id @default(uuid())
+  organizationId           String
+  industryType             String
+  kind                     String
+  fileName                 String
+  rowCount                 Int
+  /// What was created, by record type: { "products": 12, "variants": 30 }.
+  created                  Json
+  /// Went over a plan count limit as the business's first import of this kind: allowed, and the business keeps it.
+  limitExempt              Boolean          @default(false)
+  status                   DataImportStatus @default(DONE)
+  createdByOrgUserId       String?
+  createdByPlatformAdminId String?
+  /// Run for the business by ZARODA staff from platform-admin.
+  assisted                 Boolean          @default(false)
+  createdAt                DateTime         @default(now())
+  undoneAt                 DateTime?
+  undoneByOrgUserId        String?
+  undoneByPlatformAdminId  String?
+  undoReason               String?
+
+  organization  Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  products      Product[]        @relation("DataImportProduct")
+  variants      ProductVariant[] @relation("DataImportProductVariant")
+  customers     Customer[]       @relation("DataImportCustomer")
+  suppliers     Supplier[]       @relation("DataImportSupplier")
+  supplierBills SupplierBill[]   @relation("DataImportSupplierBill")
+
+  @@index([organizationId, kind, status])
+  @@map("data_imports")
 }

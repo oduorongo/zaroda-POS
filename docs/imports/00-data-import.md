@@ -109,7 +109,7 @@ suppliers** (opening supplier bills). A business type can hide a core kind that 
 ## API
 - `GET  /imports/kinds` — the kinds for this business type, in order, with status (done, locked, needs X first).
 - `GET  /imports/templates/:kind` — the `.xlsx` template.
-- `POST /imports/:kind` — multipart file + `dryRun` (default true). Returns `{ ok, rows, problems, willCreate, limits:
+- `POST /imports/:kind` — JSON `{ fileName, file (base64), dryRun, options: { branchId, asOf } }`, parsed on the server; `dryRun` defaults to true. Returns `{ ok, rows, problems, willCreate, limits:
   { exempt, over: [...] } }`. With `dryRun=false` and no problems, imports in one transaction and returns the import.
 - `GET  /imports` — past imports. `POST /imports/:id/undo` — `{ reason }`.
 - Platform-admin: the same, under `/platform/organizations/:orgId/imports/...`.
@@ -119,8 +119,18 @@ suppliers** (opening supplier bills). A business type can hide a core kind that 
 - OWNER/MANAGER (or the module equivalent) can undo a whole import within 14 days, with a reason.
 - Refused, listing the blocking records, if anything was recorded since against what it created (a sale of an imported
   product, a payment by an imported tenant, milk from an imported cow, a valuation on an imported project).
-- Undo voids each record with the module's own void, and reverses openings with reversing records. Nothing is
-  hard-deleted.
+- Undo voids each record with the module's own void, and reverses openings with reversing records. Records that have no
+  void of their own and nothing recorded against them (customers, suppliers) are removed, with a full copy of each in
+  the audit log. Stock is never deleted: opening stock is taken back out by a reversing movement and the products are
+  archived.
+
+### Core kinds as built (I1)
+| Kind | Undo |
+|---|---|
+| Suppliers | removed (blocked by any purchase order, goods receipt, bill or plant item) |
+| Products and opening stock | opening stock reversed by an ADJUSTMENT movement, products archived (blocked by any sale, order, receipt, count, layaway, transfer or other stock movement); options added to products already there stay, with no stock |
+| Customers | removed (blocked by any sale, layaway, appointment or service job); hidden for RENTAL |
+| What you owe suppliers | opening bills cancelled (VOID; the ledger reverses any posting); blocked once a bill is paid or credited; suppliers it added stay |
 
 ## Assisted import (ZARODA staff)
 - In platform-admin, on an organization: **Bring in records for this business**. Staff download templates, fill them
