@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -170,14 +169,6 @@ export class EtimsKraAppService {
             'This sale already has a KRA invoice number. Ask an owner or manager to correct it.',
           );
       }
-      const clash = await tx.etimsKraAppInvoice.findFirst({
-        where: { kraInvoiceNo: dto.kraInvoiceNo, NOT: { saleClientId: sale.clientId } },
-        select: { id: true },
-      });
-      if (clash)
-        throw new BadRequestException(
-          'That KRA invoice number is already recorded on another sale.',
-        );
       const data = {
         status: 'ISSUED',
         kraInvoiceNo: dto.kraInvoiceNo,

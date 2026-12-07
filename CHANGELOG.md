@@ -1,5 +1,11 @@
 # Changelog
 
+## eTIMS on KRA's phone app: receipt numbers (R#) and discount in % (2026-12-07)
+
+- The KRA-app screen now accepts KRA's short receipt numbers (R# 1, 2, ...) and no longer refuses a number used on another sale, because each phone or branch on KRA's app counts its own receipts from 1.
+- Step 1 lists the phone app's own steps (Sales, Search Item, Quantity, customer PIN, Payment, Finished Print Journal) from KRA's e-CLIENT guide.
+- Discounts show as a percentage, as KRA's app asks, beside the shilling amount.
+
 ## Till setup: clearer unsent-sale warning, real logo, readable buttons in light mode (2026-12-07)
 
 - Setting a till up again while it still holds sales it never sent now shows those sales (amount, time, why they were not accepted) with two choices: go back to the old till so they send, or remove them from the till (asks first). Before, the setup was simply refused with a message, and a sale the server had refused could block the till for good.
