@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { apiGet, ApiError } from "../../../lib/api";
-import { getSession, clearSession, isBackofficeRole } from "../../../lib/auth";
+import { apiGet, apiPost, ApiError } from "../../../lib/api";
+import { getSession, clearSession, isBackofficeRole, type Session } from "../../../lib/auth";
 
 interface Receipt {
   id: string;
@@ -27,6 +27,8 @@ export default function GoodsReceiptPage() {
   const { id } = useParams<{ id: string }>();
   const [r, setR] = useState<Receipt | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     const s = getSession();
@@ -35,9 +37,11 @@ export default function GoodsReceiptPage() {
       clearSession();
       return void router.replace("/login");
     }
+    setSession(s);
     apiGet<Receipt>(`/goods-receipts/${id}`).then(setR).catch((e) => setError(e instanceof ApiError ? e.message : "Could not load this note."));
   }, [id, router]);
 
+  const canBill = !!r && (session?.role === "MANAGER" || session?.role === "OWNER") && !r.bills.some((b) => b.status !== "VOID");
   const total = r && r.lines.every((l) => l.value !== null) ? r.lines.reduce((s, l) => s + (l.value ?? 0), 0) : null;
   return (
     <div className="min-h-screen bg-white p-6 text-black print:min-h-0 print:p-0">
@@ -48,6 +52,17 @@ export default function GoodsReceiptPage() {
           <button onClick={() => window.print()} className="rounded-md bg-blue-700 px-3 py-2 text-sm text-white">Print / save as PDF</button>
         </div>
         {error && <p className="text-red-700">{error}</p>}
+        {notice && <p className="mb-4 rounded border border-green-600 bg-green-50 p-3 text-sm text-green-800 print:hidden">{notice}</p>}
+        {r && canBill && (
+          <RecordBill
+            receipt={r}
+            total={total}
+            onDone={(next, message) => {
+              setNotice(message);
+              setR(next);
+            }}
+          />
+        )}
         {r && (
           <div className="rounded border border-gray-400 p-6">
             <div className="flex items-start justify-between border-b border-gray-400 pb-3">
@@ -108,6 +123,113 @@ export default function GoodsReceiptPage() {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+interface Supplier {
+  id: string;
+  name: string;
+}
+
+/** The bill for a delivery saved without one, linked to the receipt so the stock is not counted twice in the books. */
+function RecordBill({ receipt, total, onDone }: { receipt: Receipt; total: number | null; onDone: (r: Receipt, message: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
+  const [f, setF] = useState({ supplierId: "", billNumber: receipt.deliveryNote ?? "", billDate: "", total: "", taxAmount: "", kraInvoiceNo: "" });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF((x) => ({ ...x, [k]: e.target.value }));
+
+  useEffect(() => {
+    if (open && !receipt.supplier) apiGet<Supplier[]>("/suppliers").then(setSuppliers).catch(() => setSuppliers([]));
+  }, [open, receipt.supplier]);
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await apiPost<{ receipt: Receipt; bill: { billNumber: string; total: number; dueDate: string } }>(`/goods-receipts/${receipt.id}/bill`, {
+        supplierId: receipt.supplier ? undefined : f.supplierId || undefined,
+        billNumber: f.billNumber.trim() || undefined,
+        billDate: f.billDate || undefined,
+        total: total === null && f.total ? Number(f.total) : undefined,
+        taxAmount: f.taxAmount ? Number(f.taxAmount) : undefined,
+        kraInvoiceNo: f.kraInvoiceNo.trim() || undefined,
+      });
+      onDone(res.receipt, `Bill ${res.bill.billNumber} of ${kes(res.bill.total)} recorded. It is due ${res.bill.dueDate} and shows under Supplier bills.`);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not record the bill.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const input = "w-full rounded border border-gray-400 p-2 text-sm";
+  return (
+    <div className="mb-4 rounded border border-amber-500 bg-amber-50 p-4 text-sm print:hidden">
+      <p className="font-semibold">No bill has been recorded for this delivery yet.</p>
+      <p className="mt-1 text-gray-700">Record what you now owe the supplier here, not on Supplier bills: a bill linked to this delivery keeps the stock from being counted twice in your books.</p>
+      {!open ? (
+        <button onClick={() => setOpen(true)} className="mt-3 rounded-md bg-blue-700 px-3 py-2 text-white">
+          Record the bill for this delivery
+        </button>
+      ) : (
+        <form onSubmit={save} className="mt-3 grid gap-3 sm:grid-cols-2">
+          {!receipt.supplier && (
+            <label className="sm:col-span-2">
+              Supplier who sent this delivery
+              <select required value={f.supplierId} onChange={set("supplierId")} className={input}>
+                <option value="">Choose the supplier</option>
+                {suppliers.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label>
+            Supplier invoice number
+            <input value={f.billNumber} onChange={set("billNumber")} maxLength={60} placeholder={`${receipt.receiptNumber} if empty`} className={input} />
+          </label>
+          <label>
+            Invoice date
+            <input type="date" value={f.billDate} onChange={set("billDate")} className={input} />
+          </label>
+          {total === null ? (
+            <label>
+              Invoice total (KES)
+              <input type="number" required min={0.01} step="0.01" value={f.total} onChange={set("total")} className={input} />
+              <span className="text-xs text-gray-600">A line has no price, so enter the total on the supplier&apos;s invoice.</span>
+            </label>
+          ) : (
+            <p className="self-end">
+              Bill total: <strong>{kes(total)}</strong> <span className="text-xs text-gray-600">(the good stock at the prices received)</span>
+            </p>
+          )}
+          <label>
+            VAT on the invoice (KES, optional)
+            <input type="number" min={0} step="0.01" value={f.taxAmount} onChange={set("taxAmount")} className={input} />
+          </label>
+          {Number(f.taxAmount) > 0 && (
+            <label>
+              eTIMS invoice number (needed to claim the VAT)
+              <input value={f.kraInvoiceNo} onChange={set("kraInvoiceNo")} maxLength={40} className={input} />
+            </label>
+          )}
+          {error && <p className="text-red-700 sm:col-span-2">{error}</p>}
+          <div className="flex gap-2 sm:col-span-2">
+            <button type="submit" disabled={busy} className="rounded-md bg-blue-700 px-3 py-2 text-white disabled:opacity-50">
+              {busy ? "Saving..." : "Record the bill"}
+            </button>
+            <button type="button" onClick={() => setOpen(false)} className="rounded-md border border-gray-400 px-3 py-2">
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
     </div>
   );
 }

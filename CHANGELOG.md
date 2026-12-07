@@ -1,5 +1,12 @@
 # Changelog
 
+## Record the bill for a delivery already received (2026-12-07)
+
+- A goods receipt saved without ticking "Record what we now owe this supplier" can now get its bill afterwards: **Record the bill for this delivery** on the receipt's page (/goods-receipts/<id>; "Record bill" in the Goods received list). Managers and owners. New endpoint `POST /goods-receipts/:id/bill`.
+- The total comes from the receipt's prices for the good stock; when a line was received without a price, the invoice total is entered instead. A receipt with no supplier asks for one and keeps it. Invoice number (delivery note number if empty), date, VAT and eTIMS number as when receiving.
+- The bill is linked to the receipt, so the books clear what the delivery is owed instead of adding the stock again, which a bill typed in on Supplier bills would do. One bill per delivery; a voided one can be replaced. Written to the audit log.
+- No DB step.
+
 ## Assisted import: ZARODA staff bring records in for a business (2026-12-07)
 
 - platform-admin: on a business's page, **Bring in records** opens the same checklist the business has (templates, check, import, undo), run on the business's behalf. Same checks and the same plan-limit rule (first import of each kind exempt); staff cannot lift feature gates.

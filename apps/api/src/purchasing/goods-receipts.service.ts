@@ -13,7 +13,8 @@ import {
 } from '../common/prisma/tenant-scoped-prisma.service';
 import { getTenantStore } from '../common/tenant/tenant-context';
 import { InventoryTransactionsService } from '../inventory/inventory-transactions.service';
-import { CreateGoodsReceiptDto } from './dto/goods-receipt.dto';
+import { BillReceiptDto, CreateGoodsReceiptDto } from './dto/goods-receipt.dto';
+import { ReceiveBillDto } from './dto/receive-purchase-order.dto';
 import {
   dueDateFor,
   isoDay,
@@ -278,66 +279,17 @@ export class GoodsReceiptsService {
       });
     }
 
-    let bill: {
-      id: string;
-      billNumber: string;
-      total: number;
-      dueDate: string;
-    } | null = null;
-    if (dto.bill && supplier) {
-      const total = receiptValue(billLines);
-      if (total === null)
-        throw new BadRequestException(
-          'Enter the price paid on every line to record a bill',
-        );
-      if (total <= 0)
-        throw new BadRequestException(
-          'Nothing was accepted, so there is nothing to bill',
-        );
-      if ((dto.bill.taxAmount ?? 0) > total)
-        throw new BadRequestException('The VAT cannot be more than the bill');
-      const billDate = dto.bill.billDate ?? kenyaToday();
-      const billNumber = (
-        dto.bill.billNumber ||
-        dto.deliveryNote ||
-        number
-      ).slice(0, 60);
-      try {
-        const created = await tx.supplierBill.create({
-          data: {
-            organizationId,
-            supplierId: supplier.id,
-            billNumber,
-            billDate: day(billDate),
-            dueDate: day(
-              dto.bill.dueDate ??
-                dueDateFor(billDate, supplier.paymentTermsDays),
-            ),
-            total,
-            taxAmount: dto.bill.taxAmount ?? 0,
-            kraInvoiceNo: dto.bill.kraInvoiceNo?.trim() || null,
+    const bill =
+      dto.bill && supplier
+        ? await this.createBill(tx, {
+            supplier,
+            total: receiptValue(billLines),
+            bill: dto.bill,
+            defaultNumber: dto.deliveryNote || number,
+            receiptId: receipt.id,
             purchaseOrderId: order?.id,
-            goodsReceiptId: receipt.id,
-            createdById: orgUserId,
-          },
-        });
-        bill = {
-          id: created.id,
-          billNumber,
-          total,
-          dueDate: isoDay(created.dueDate),
-        };
-      } catch (e) {
-        if (
-          e instanceof Prisma.PrismaClientKnownRequestError &&
-          e.code === 'P2002'
-        )
-          throw new ConflictException(
-            `${supplier.name} already has a bill numbered ${billNumber}`,
-          );
-        throw e;
-      }
-    }
+          })
+        : null;
 
     await this.auditLog.logInTx(tx, {
       action: 'goods_receipt.created',
@@ -358,6 +310,151 @@ export class GoodsReceiptsService {
       include: RECEIPT_INCLUDE,
     });
     return { receipt: this.view(full), warnings, bill };
+  }
+
+  /** The bill for what was accepted on a delivery: at the receipt's prices, or at the invoice total when a price is missing. */
+  private async createBill(
+    tx: TenantTx,
+    a: {
+      supplier: { id: string; name: string; paymentTermsDays: number };
+      total: number | null;
+      bill: ReceiveBillDto;
+      defaultNumber: string;
+      receiptId: string;
+      purchaseOrderId?: string | null;
+    },
+  ) {
+    const { organizationId, orgUserId } = getTenantStore();
+    const total = a.total;
+    if (total === null)
+      throw new BadRequestException(
+        'Enter the price paid on every line to record a bill',
+      );
+    if (total <= 0)
+      throw new BadRequestException(
+        'Nothing was accepted, so there is nothing to bill',
+      );
+    if ((a.bill.taxAmount ?? 0) > total)
+      throw new BadRequestException('The VAT cannot be more than the bill');
+    const billDate = a.bill.billDate ?? kenyaToday();
+    const billNumber = (a.bill.billNumber?.trim() || a.defaultNumber).slice(
+      0,
+      60,
+    );
+    try {
+      const created = await tx.supplierBill.create({
+        data: {
+          organizationId,
+          supplierId: a.supplier.id,
+          billNumber,
+          billDate: day(billDate),
+          dueDate: day(
+            a.bill.dueDate ?? dueDateFor(billDate, a.supplier.paymentTermsDays),
+          ),
+          total,
+          taxAmount: a.bill.taxAmount ?? 0,
+          kraInvoiceNo: a.bill.kraInvoiceNo?.trim() || null,
+          purchaseOrderId: a.purchaseOrderId ?? undefined,
+          goodsReceiptId: a.receiptId,
+          createdById: orgUserId,
+        },
+      });
+      return {
+        id: created.id,
+        billNumber,
+        total,
+        dueDate: isoDay(created.dueDate),
+      };
+    } catch (e) {
+      if (
+        e instanceof Prisma.PrismaClientKnownRequestError &&
+        e.code === 'P2002'
+      )
+        throw new ConflictException(
+          `${a.supplier.name} already has a bill numbered ${billNumber}`,
+        );
+      throw e;
+    }
+  }
+
+  /**
+   * The bill for a delivery that was received without one. It is linked to the receipt, so the books clear what the delivery
+   * is owed instead of adding the stock a second time (which a bill typed in on Supplier bills would do).
+   */
+  billReceipt(id: string, dto: BillReceiptDto) {
+    return this.tenantPrisma.run(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM goods_receipts WHERE id = ${id} FOR UPDATE`;
+      const r = await tx.goodsReceipt.findUnique({
+        where: { id },
+        include: {
+          lines: { select: { quantityAccepted: true, unitCost: true } },
+          bills: { select: { id: true, billNumber: true, status: true } },
+        },
+      });
+      if (!r) throw new NotFoundException('Goods receipt not found');
+      const billed = r.bills.find((b) => b.status !== 'VOID');
+      if (billed)
+        throw new ConflictException(
+          `This delivery is already billed on ${billed.billNumber}`,
+        );
+      const supplierId = r.supplierId ?? dto.supplierId;
+      if (!supplierId)
+        throw new BadRequestException(
+          'Choose the supplier who sent this delivery',
+        );
+      const supplier = await tx.supplier.findUnique({
+        where: { id: supplierId },
+      });
+      if (!supplier) throw new NotFoundException('Supplier not found');
+      if (r.supplierId && dto.supplierId && dto.supplierId !== r.supplierId)
+        throw new BadRequestException(
+          `This delivery came from ${supplier.name}`,
+        );
+      if (!r.supplierId)
+        await tx.goodsReceipt.update({
+          where: { id },
+          data: { supplierId },
+        });
+
+      const total =
+        dto.total ??
+        receiptValue(
+          r.lines.map((l) => ({
+            quantityAccepted: Number(l.quantityAccepted),
+            unitCost: l.unitCost === null ? null : Number(l.unitCost),
+          })),
+        );
+      if (total === null)
+        throw new BadRequestException(
+          "A line was received without a price: enter the total on the supplier's invoice",
+        );
+      const bill = await this.createBill(tx, {
+        supplier,
+        total,
+        bill: dto,
+        defaultNumber: r.deliveryNote || r.receiptNumber,
+        receiptId: id,
+        purchaseOrderId: r.purchaseOrderId,
+      });
+      await this.auditLog.logInTx(tx, {
+        action: 'supplier_bill.created',
+        entityType: 'SupplierBill',
+        entityId: bill.id,
+        after: {
+          supplierId,
+          billNumber: bill.billNumber,
+          total,
+          dueDate: bill.dueDate,
+          goodsReceiptId: id,
+          supplierSetOnReceipt: !r.supplierId,
+        },
+      });
+      const full = await tx.goodsReceipt.findUniqueOrThrow({
+        where: { id },
+        include: RECEIPT_INCLUDE,
+      });
+      return { receipt: this.view(full), bill };
+    });
   }
 
   /** The receipts endpoint: its own transaction. */
