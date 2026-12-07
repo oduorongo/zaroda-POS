@@ -26,6 +26,14 @@ import {
 import { RunImportDto } from './dto/data-import.dto';
 import { ImportKind, ImportProblem } from './import-kind';
 
+/** ZARODA staff running an import for the business from platform-admin (assisted import). */
+export interface Staff {
+  platformAdminId: string;
+  name: string;
+}
+
+export const KEEP_FILE_DAYS = 30;
+
 export interface ImportPreview {
   dryRun: boolean;
   ok: boolean;
@@ -111,11 +119,31 @@ export class DataImportService {
 
   list() {
     return this.tenantPrisma.run((tx) =>
-      tx.dataImport.findMany({ orderBy: { createdAt: 'desc' }, take: 100 }),
+      tx.dataImport.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: 100,
+        include: { file: { select: { fileName: true, deleteAfter: true } } },
+      }),
     );
   }
 
-  async run(kind: string, dto: RunImportDto): Promise<ImportPreview> {
+  /** The file of an assisted import, while it is kept. */
+  file(id: string) {
+    return this.tenantPrisma.run(async (tx) => {
+      const f = await tx.dataImportFile.findUnique({ where: { importId: id } });
+      if (!f || f.deleteAfter < new Date())
+        throw new NotFoundException(
+          'The file is no longer kept (files are deleted after 30 days)',
+        );
+      return f;
+    });
+  }
+
+  async run(
+    kind: string,
+    dto: RunImportDto,
+    staff?: Staff,
+  ): Promise<ImportPreview> {
     const buffer = Buffer.from(dto.file, 'base64');
     if (buffer.length > MAX_FILE_BYTES)
       throw new BadRequestException(
@@ -206,8 +234,20 @@ export class DataImportService {
             created: {},
             limitExempt: limitExempt && over.length > 0,
             createdByOrgUserId: orgUserId.includes(':') ? null : orgUserId,
+            createdByPlatformAdminId: staff?.platformAdminId,
+            assisted: !!staff,
           },
         });
+        if (staff)
+          await tx.dataImportFile.create({
+            data: {
+              organizationId,
+              importId: run.id,
+              fileName: run.fileName,
+              content: buffer,
+              deleteAfter: new Date(Date.now() + KEEP_FILE_DAYS * 86_400_000),
+            },
+          });
         const created = await k.write(tx, check, ctx, run.id);
         const saved = await tx.dataImport.update({
           where: { id: run.id },
@@ -224,6 +264,7 @@ export class DataImportService {
             created,
             limitExempt: saved.limitExempt,
             options,
+            ...(staff && { by: `ZARODA staff ${staff.name}` }),
           },
         });
         return { ...out, import: saved };
@@ -248,7 +289,7 @@ export class DataImportService {
     });
   }
 
-  async undo(id: string, reason: string) {
+  async undo(id: string, reason: string, staff?: Staff) {
     return this.tenantPrisma.run(async (tx) => {
       const run = await tx.dataImport.findUnique({ where: { id } });
       if (!run) throw new NotFoundException('Import not found');
@@ -275,6 +316,7 @@ export class DataImportService {
           status: 'UNDONE',
           undoneAt: new Date(),
           undoneByOrgUserId: orgUserId.includes(':') ? null : orgUserId,
+          undoneByPlatformAdminId: staff?.platformAdminId,
           undoReason: reason,
         },
       });
@@ -283,7 +325,12 @@ export class DataImportService {
         entityType: 'DataImport',
         entityId: id,
         before: { status: 'DONE', created: run.created },
-        after: { status: 'UNDONE', reason, undone },
+        after: {
+          status: 'UNDONE',
+          reason,
+          undone,
+          ...(staff && { by: `ZARODA staff ${staff.name}` }),
+        },
       });
       return { import: saved, undone };
     });

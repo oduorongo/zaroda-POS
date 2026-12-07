@@ -22,6 +22,9 @@ import { PlatformSeasonalController } from './platform-seasonal.controller';
 import { SeasonalBillingModule } from '../seasonal-billing/seasonal-billing.module';
 import { PlatformEtimsController } from './platform-etims.controller';
 import { EtimsModule } from '../etims/etims.module';
+import { DataImportModule } from '../data-import/data-import.module';
+import { PlatformImportsController } from '../data-import/platform-imports.controller';
+import { PlatformImportsService } from '../data-import/platform-imports.service';
 
 @Module({
   imports: [
@@ -46,6 +49,8 @@ import { EtimsModule } from '../etims/etims.module';
     EtimsModule,
     // FarmBillingService - Shamba plans, trials and payments.
     FarmModule,
+    // Assisted import: ZARODA staff bring a business's records in for it.
+    DataImportModule,
     // A second, independent JwtModule registration (separate from
     // AuthModule's) - its own secret (PLATFORM_ADMIN_JWT_SECRET), its
     // own JwtService instance. Deliberately not sharing JWT_SECRET with
@@ -62,12 +67,13 @@ import { EtimsModule } from '../etims/etims.module';
       }),
     }),
   ],
-  controllers: [PlatformAdminController, PlatformAccountingController, PlatformConstructionController, PlatformSeasonalController, PlatformEtimsController, PlatformFarmController],
+  controllers: [PlatformAdminController, PlatformAccountingController, PlatformConstructionController, PlatformSeasonalController, PlatformEtimsController, PlatformFarmController, PlatformImportsController],
   providers: [
     PlatformAdminAuthService,
     PlatformAdminService,
     PlatformAuditLogService,
     PlatformAdminJwtStrategy,
+    PlatformImportsService,
   ],
   // The marketing teams module onboards businesses through the same code the platform admin uses.
   exports: [PlatformAdminService],

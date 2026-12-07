@@ -1,5 +1,13 @@
 # Changelog
 
+## Assisted import: ZARODA staff bring records in for a business (2026-12-07)
+
+- platform-admin: on a business's page, **Bring in records** opens the same checklist the business has (templates, check, import, undo), run on the business's behalf. Same checks and the same plan-limit rule (first import of each kind exempt); staff cannot lift feature gates.
+- Every assisted import and undo is in the business's audit log as "by ZARODA staff <name>" and in the platform audit log. The business owner is emailed with what was brought in and a link to their import page, sees it in Past imports marked "(by ZARODA)", and can undo it within 14 days.
+- The uploaded file is kept privately for 30 days (downloadable by the business and by staff), then deleted automatically.
+- Every platform admin can do this for now (platform-admin has no permission levels yet). Owners are told by email only.
+- Database: migration `20270204100000_data_import_files` (new table `data_import_files`), then `apply-rls`. Spec: docs/imports/00-data-import.md (phase I2).
+
 ## Bring in your records: import from spreadsheets for every business type (2026-12-07)
 
 - New back-office page **Bring in your records** (/import; in the menu of the shop apps, ZARODA RENTALS, Zaroda Build and Zaroda Shamba, owners and managers only). Download a template per kind of record, fill it in, upload it (.xlsx or .csv). Every file is checked first with each problem shown by row and column (downloadable); nothing is saved until Import, and an import saves all of its rows or none.

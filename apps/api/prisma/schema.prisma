@@ -239,6 +239,7 @@ model Organization {
   conApiKeys                ConApiKey[]
   conPortalAccess           ConPortalAccess[]
   dataImports               DataImport[]
+  dataImportFiles           DataImportFile[]
 
   @@map("organizations")
 }
@@ -9613,7 +9614,25 @@ model DataImport {
   customers     Customer[]       @relation("DataImportCustomer")
   suppliers     Supplier[]       @relation("DataImportSupplier")
   supplierBills SupplierBill[]   @relation("DataImportSupplierBill")
+  file          DataImportFile?
 
   @@index([organizationId, kind, status])
   @@map("data_imports")
+}
+
+/// The file ZARODA staff uploaded for an assisted import, kept 30 days for checking, then deleted (Data Protection Act 2019).
+model DataImportFile {
+  id             String   @id @default(uuid())
+  organizationId String
+  importId       String   @unique
+  fileName       String
+  content        Bytes
+  deleteAfter    DateTime
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  dataImport   DataImport   @relation(fields: [importId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, deleteAfter])
+  @@map("data_import_files")
 }

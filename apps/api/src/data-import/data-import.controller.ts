@@ -38,6 +38,15 @@ export class DataImportController {
     });
   }
 
+  @Get(':id/file')
+  async file(@Param('id', ParseUUIDPipe) id: string) {
+    const f = await this.imports.file(id);
+    return new StreamableFile(f.content, {
+      type: 'application/octet-stream',
+      disposition: `attachment; filename="${f.fileName.replace(/[^\w.\- ]/g, '_')}"`,
+    });
+  }
+
   @Post(':id/undo')
   @HttpCode(200)
   undo(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UndoImportDto) {

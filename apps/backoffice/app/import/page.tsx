@@ -11,6 +11,7 @@ interface Column { name: string; required?: boolean; help: string }
 interface Run {
   id: string; kind: string; fileName: string; rowCount: number; created: Record<string, number>; limitExempt: boolean;
   status: "DONE" | "UNDONE"; assisted: boolean; createdAt: string; undoneAt: string | null; undoReason: string | null;
+  file?: { fileName: string; deleteAfter: string } | null;
 }
 interface Kind {
   kind: string; label: string; help: string; needs: ("branchId" | "asOf")[]; columns: Column[];
@@ -255,6 +256,7 @@ function History({ runs, label, onChange }: { runs: Run[]; label: (k: string) =>
     }
   }
 
+  const keptFile = (r: Run) => !!r.file && new Date(r.file.deleteAfter).getTime() > Date.now();
   const canUndo = (r: Run) => r.status === "DONE" && Date.now() - new Date(r.createdAt).getTime() <= UNDO_DAYS * 86_400_000;
   return (
     <section className="space-y-2">
@@ -275,7 +277,10 @@ function History({ runs, label, onChange }: { runs: Run[]; label: (k: string) =>
                 {r.status === "UNDONE" ? ` - undone ${r.undoneAt ? when(r.undoneAt) : ""}: ${r.undoReason ?? ""}` : ""}
               </p>
             </div>
-            {canUndo(r) && <button className={ghost} onClick={() => undo(r)}>Undo</button>}
+            <div className="flex gap-2">
+              {keptFile(r) && <button className={ghost} onClick={() => download(`/imports/${r.id}/file`, r.file!.fileName).catch((e) => setError(e.message))}>File</button>}
+              {canUndo(r) && <button className={ghost} onClick={() => undo(r)}>Undo</button>}
+            </div>
           </li>
         ))}
       </ul>
