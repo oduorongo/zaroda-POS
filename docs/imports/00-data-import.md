@@ -142,6 +142,21 @@ suppliers** (opening supplier bills). A business type can hide a core kind that 
 - Assisted imports follow the same limit rule (the first of each kind is exempt); staff cannot lift a feature gate.
 - Files sent by the business are kept in private storage for 30 days, then deleted (Data Protection Act 2019).
 
+### As built (I2)
+- platform-admin: organization page > **Bring in records** (`/organizations/:id/imports`). API under
+  `/platform-admin/organizations/:orgId/imports` (kinds with the business's branches, templates, list, run, undo, file),
+  each call also logged to `PlatformAuditLog`. It runs as the business (RLS on its organization) with the actor
+  `platform:<adminId>`, so the tenant `audit_log` has no user id and carries `externalActor` and `by: "ZARODA staff <name>"`.
+- platform-admin has no permission levels yet, so every active platform admin can run assisted imports. Add a support
+  permission when platform-admin roles land.
+- Owners are told by **email only** (active OWNER users with an email); users have no phone number to SMS. The email
+  links to the business's own import page on its domain (`CONSTRUCTION_DOMAIN`, `SHAMBA_DOMAIN`, `RENTALS_DOMAIN`,
+  otherwise `BACKOFFICE_BASE_URL`). A failed email never fails the import.
+- The kept file is the file staff uploaded, in `data_import_files` (tenant table, FORCE RLS), with `deleteAfter` 30 days
+  on. Both the business (Past imports > File) and staff can download it until then. `ImportFilePurgeService` deletes
+  expired files every 6 hours (`IMPORT_FILE_PURGE=off` to stop it); it finds the businesses from `PlatformAuditLog`
+  so it never reads across tenants. Undo does not delete the file early.
+
 ## Audit
 - One audit entry per import (kind, file name, rows, counts created, `importId`, exempt or not, who) and one per undo.
 - Records that are money or compliance records (openings, treatments with withdrawal, permits/licences with expiry)
@@ -159,7 +174,7 @@ suppliers** (opening supplier bills). A business type can hide a core kind that 
 | Phase | Scope |
 |---|---|
 | I1 Core | `data_imports`, `importId` on core tables, manifest `importKinds`, templates, preview, undo, audit, the four core kinds (products/stock via `CatalogImportService`, customers and suppliers sharing `src/qb-import` checks, opening supplier bills), limit exemption, back-office screens |
-| I2 Assisted | platform-admin screens and routes, notifications, private file store with 30-day deletion |
+| I2 Assisted (built) | platform-admin screens and routes, notifications, private file store with 30-day deletion |
 | I3 Farm | Shamba kinds (docs/farm/07-data-import.md) |
 | I4 Rentals | Rentals kinds |
 | I5 Construction | Construction kinds |

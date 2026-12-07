@@ -294,6 +294,12 @@ export default function OrganizationDetailPage() {
               <div className="flex shrink-0 items-center gap-2">
                 {org.subscription && <Badge variant={STATUS_VARIANT[org.subscription.status]}>{org.subscription.status}</Badge>}
                 <button
+                  onClick={() => router.push(`/organizations/${org.id}/imports`)}
+                  className="rounded-md bg-border px-3 py-1.5 text-sm hover:bg-primary-600"
+                >
+                  Bring in records
+                </button>
+                <button
                   onClick={() => setEditing((v) => !v)}
                   className="rounded-md bg-border px-3 py-1.5 text-sm hover:bg-primary-600"
                 >

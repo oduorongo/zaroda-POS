@@ -2507,3 +2507,11 @@ DROP POLICY IF EXISTS tenant_isolation ON data_imports;
 CREATE POLICY tenant_isolation ON data_imports
   USING ("organizationId" = current_setting('app.current_tenant', true))
   WITH CHECK ("organizationId" = current_setting('app.current_tenant', true));
+
+-- Bring in your records: files of assisted imports, kept 30 days
+ALTER TABLE data_import_files ENABLE ROW LEVEL SECURITY;
+ALTER TABLE data_import_files FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON data_import_files;
+CREATE POLICY tenant_isolation ON data_import_files
+  USING ("organizationId" = current_setting('app.current_tenant', true))
+  WITH CHECK ("organizationId" = current_setting('app.current_tenant', true));
