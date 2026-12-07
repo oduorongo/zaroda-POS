@@ -5,6 +5,7 @@
 - The KRA-app screen now accepts KRA's short receipt numbers (R# 1, 2, ...) and no longer refuses a number used on another sale, because each phone or branch on KRA's app counts its own receipts from 1.
 - Step 1 lists the phone app's own steps (Sales, Search Item, Quantity, customer PIN, Payment, Finished Print Journal) from KRA's e-CLIENT guide.
 - Discounts show as a percentage, as KRA's app asks, beside the shilling amount.
+- The "Open KRA eTIMS website" button is gone (the website opened with an empty menu). The screen links to KRA's eTIMS app on the Play Store and App Store instead.
 
 ## Till setup: clearer unsent-sale warning, real logo, readable buttons in light mode (2026-12-07)
 

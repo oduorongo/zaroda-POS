@@ -33,7 +33,8 @@ interface Data {
   invoice: Invoice | null;
 }
 
-const KRA_ETIMS_URL = "https://etims.kra.go.ke";
+const PLAY_URL = "https://play.google.com/store/search?q=eTIMS%20KRA&c=apps";
+const APPLE_URL = "https://apps.apple.com/app/id6502436062";
 const TAX: Record<Line["letter"], string> = {
   A: "A - Exempt",
   B: "B - VAT 16%",
@@ -200,7 +201,11 @@ export default function KraAppInvoicePage() {
               <p className="text-xs text-secondary-500">
                 First time? Add each item once under Admin Menu, Item Management, using the tax type shown below.
               </p>
-              <a href={KRA_ETIMS_URL} target="_blank" rel="noreferrer" className="inline-block rounded-md bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-500">Open KRA eTIMS website</a>
+              <p className="text-xs text-secondary-500">No eTIMS app on this phone yet? Get it free from KRA:</p>
+              <div className="flex flex-wrap gap-2">
+                <a href={PLAY_URL} target="_blank" rel="noreferrer" className="rounded-md border border-border px-3 py-1.5 text-xs font-semibold hover:bg-secondary-500/10">Android (Play Store)</a>
+                <a href={APPLE_URL} target="_blank" rel="noreferrer" className="rounded-md border border-border px-3 py-1.5 text-xs font-semibold hover:bg-secondary-500/10">iPhone (App Store)</a>
+              </div>
             </section>
 
             <section className={card}>
