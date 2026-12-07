@@ -42,6 +42,7 @@ served at its own address `SHAMBA_DOMAIN` (shamba.zarodasolutions.app).
 | F5 Feed production | rations, mixing batches (stock in/out), feeding records, feed cost per kg and per animal |
 | F6 Labour and sales | casual workers, muster roll, M-Pesa wages; buyers (co-ops, hotels), credit sales, deliveries |
 | F7 Reports | profit per enterprise, cost per litre/egg/kg, herd and crop reports, PDF/Excel, ledger postings |
+| F8 Data import | bring in a farm's existing records from spreadsheets after sign up (docs/farm/07-data-import.md) |
 
 Every phase ends with: migration, rls.sql rules, seed data for the demo farm "Uriri Dairy & Poultry Farm", tests and a
 CHANGELOG entry. Database changes run BEFORE merging.
