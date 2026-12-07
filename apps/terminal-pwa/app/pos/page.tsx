@@ -1532,18 +1532,6 @@ export default function PosPage() {
 
             <div className="my-3 border-t border-dashed border-secondary-300" />
 
-            <div className="flex flex-col items-center gap-1 text-center">
-              <div
-                className="flex h-24 w-24 items-center justify-center rounded-md border border-dashed border-secondary-300 bg-secondary-500/5 text-center text-[10px] leading-tight text-secondary-400"
-                aria-label="eTIMS QR code placeholder"
-              >
-                eTIMS QR<br />pending KRA<br />integration
-              </div>
-              <p className="mt-1 text-[10px] text-secondary-400">
-                Control unit invoice #: not yet assigned - eTIMS sync is not configured for this org.
-              </p>
-            </div>
-
             <PoweredByFootnote className="mt-3 pt-2" />
 
             {kraAppOn && (
