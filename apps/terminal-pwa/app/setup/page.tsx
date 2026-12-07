@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { db, forgetOldBusiness, unsentSales } from "../../lib/db";
+import { db, forgetOldBusiness, unsentSales, type OutboxSale } from "../../lib/db";
 import { apiPost, apiGet, ApiError } from "../../lib/api";
 import { ThemeToggle, PasswordInput } from "@zaroda/ui";
 
@@ -118,6 +118,16 @@ export default function SetupPage() {
   }
 
   const terminalsForBranch = terminals.filter((t) => t.branchId === branchId);
+  // sales the till made for the business it was set up for before, that never reached it
+  const [stuck, setStuck] = useState<{ sales: OutboxSale[]; branchName: string } | null>(null);
+
+  async function removeStuck() {
+    if (!stuck) return;
+    const total = stuck.sales.reduce((s, x) => s + x.paymentAmount, 0);
+    if (!window.confirm(`Remove ${stuck.sales.length} unsent sale${stuck.sales.length === 1 ? "" : "s"} (KES ${total.toFixed(2)}) from this till? ${stuck.sales.length === 1 ? "It" : "They"} never reached the old business's books, and cannot be brought back.`)) return;
+    await db.outbox.bulkDelete(stuck.sales.map((x) => x.clientId));
+    setStuck(null);
+  }
 
   async function handleFinish(event: React.FormEvent) {
     event.preventDefault();
@@ -128,9 +138,9 @@ export default function SetupPage() {
       const org = await apiGet<OrganizationResponse>("/organizations/me", accessToken, apiBaseUrl);
       const previous = await db.deviceConfig.get("device");
       if (previous && previous.terminalId !== terminalId) {
-        const unsent = await unsentSales();
-        if (unsent > 0) {
-          setError(`This till still has ${unsent} sale${unsent === 1 ? "" : "s"} not yet sent to the business it was set up for. Open the till online so they send, then set it up again.`);
+        if ((await unsentSales()) > 0) {
+          const sales = await db.outbox.where("status").anyOf(["pending", "syncing", "failed"]).sortBy("createdAt");
+          setStuck({ sales, branchName: previous.branchName });
           return;
         }
         await forgetOldBusiness();
@@ -188,12 +198,10 @@ export default function SetupPage() {
           <ThemeToggle />
         </div>
         <div className="flex flex-col items-center text-center">
-          {/* LOGO SLOT: replace this div with an <img src="/logo.svg" /> once a real mark exists */}
-          <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary-600 text-lg font-bold text-white">
-            Z
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icon-192.png" alt="Zaroda" className="h-12 w-12 rounded-xl" />
           <span className="mt-2 text-sm font-bold tracking-tight">
-            Zaroda <span className="text-primary-400">POS</span>
+            Zaroda <span className="text-[#d4af37]">POS</span>
           </span>
         </div>
 
@@ -252,7 +260,7 @@ export default function SetupPage() {
             <button
               type="submit"
               disabled={busy}
-              className="w-full rounded-md bg-primary-600 p-3 text-lg font-semibold hover:bg-primary-500 disabled:opacity-50"
+              className="w-full rounded-md bg-primary-600 p-3 text-lg font-semibold text-white hover:bg-primary-500 disabled:opacity-50"
             >
               {busy ? "Signing in..." : "Set up this till"}
             </button>
@@ -302,6 +310,33 @@ export default function SetupPage() {
 
             {error && <p className="rounded-md bg-red-950 p-2.5 text-sm text-red-300">{error}</p>}
 
+            {stuck && (
+              <div className="space-y-3 rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-sm">
+                <p className="font-semibold">This till has {stuck.sales.length === 1 ? "a sale" : `${stuck.sales.length} sales`} it never sent</p>
+                <p className="text-secondary-600">
+                  {stuck.sales.length === 1 ? "It was" : "They were"} made when this till was set up for {stuck.branchName ? `the branch "${stuck.branchName}"` : "another business"}, and
+                  {stuck.sales.length === 1 ? " is" : " are"} still only on this device. Setting the till up again now would lose {stuck.sales.length === 1 ? "it" : "them"}, so it is stopped.
+                </p>
+                <ul className="space-y-1">
+                  {stuck.sales.map((x) => (
+                    <li key={x.clientId} className="rounded bg-surface p-2">
+                      <span className="font-semibold">KES {x.paymentAmount.toFixed(2)}</span> · {new Date(x.createdAt).toLocaleString()}
+                      {x.lastError && <span className="block text-xs text-red-500">Not accepted: {x.lastError}</span>}
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-secondary-600">Choose one:</p>
+                <button type="button" onClick={() => router.push("/pos")} className="w-full rounded-md bg-primary-600 p-3 font-semibold text-white hover:bg-primary-500">
+                  Go back to the old till and send {stuck.sales.length === 1 ? "it" : "them"}
+                </button>
+                <p className="text-xs text-secondary-500">A cashier signs in with their PIN while online; the till sends it by itself. Then come back here.</p>
+                <button type="button" onClick={() => void removeStuck()} className="w-full rounded-md border border-red-500 p-3 font-semibold text-red-500 hover:bg-red-500/10">
+                  Remove {stuck.sales.length === 1 ? "it" : "them"} from this till
+                </button>
+                <p className="text-xs text-secondary-500">Only if {stuck.sales.length === 1 ? "this sale was" : "these sales were"} a test, or already recorded another way.</p>
+              </div>
+            )}
+
             <div className="flex gap-3">
               <button type="button" onClick={() => setStep(1)} className="flex-1 rounded-md bg-border p-3">
                 Back
@@ -309,7 +344,7 @@ export default function SetupPage() {
               <button
                 type="submit"
                 disabled={busy || !terminalId}
-                className="flex-1 rounded-md bg-primary-600 p-3 text-lg font-semibold hover:bg-primary-500 disabled:opacity-50"
+                className="flex-1 rounded-md bg-primary-600 p-3 text-lg font-semibold text-white hover:bg-primary-500 disabled:opacity-50"
               >
                 {busy ? "Setting up..." : "Finish setup"}
               </button>
