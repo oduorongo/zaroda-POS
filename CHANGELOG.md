@@ -7,6 +7,31 @@
 - Discounts show as a percentage, as KRA's app asks, beside the shilling amount.
 - The "Open KRA eTIMS website" button is gone (the website opened with an empty menu). The screen links to KRA's eTIMS app on the Play Store and App Store instead.
 
+## Assisted import: ZARODA staff bring records in for a business (2026-12-07)
+
+- platform-admin: on a business's page, **Bring in records** opens the same checklist the business has (templates, check, import, undo), run on the business's behalf. Same checks and the same plan-limit rule (first import of each kind exempt); staff cannot lift feature gates.
+- Every assisted import and undo is in the business's audit log as "by ZARODA staff <name>" and in the platform audit log. The business owner is emailed with what was brought in and a link to their import page, sees it in Past imports marked "(by ZARODA)", and can undo it within 14 days.
+- The uploaded file is kept privately for 30 days (downloadable by the business and by staff), then deleted automatically.
+- Every platform admin can do this for now (platform-admin has no permission levels yet). Owners are told by email only.
+- Database: migration `20270204100000_data_import_files` (new table `data_import_files`), then `apply-rls`. Spec: docs/imports/00-data-import.md (phase I2).
+
+## Bring in your records: import from spreadsheets for every business type (2026-12-07)
+
+- New back-office page **Bring in your records** (/import; in the menu of the shop apps, ZARODA RENTALS, Zaroda Build and Zaroda Shamba, owners and managers only). Download a template per kind of record, fill it in, upload it (.xlsx or .csv). Every file is checked first with each problem shown by row and column (downloadable); nothing is saved until Import, and an import saves all of its rows or none.
+- Kinds in this first phase, for every business type: **Suppliers**, **Products and opening stock** (opening stock counted into the chosen branch as stock movements), **Customers**, and **What you owe suppliers** (opening bills, owed but not a purchase). Rentals do not see products or customers. Business types add their own kinds later (docs/imports/01-kinds-by-business-type.md).
+- A business's first import of each kind is exempt from the plan's count limits and keeps everything it brought in; later imports are checked like the screens. Feature gates always apply.
+- **Undo** within 14 days, with a reason, as long as nothing has been recorded since against what the import brought in (the blocking records are listed). Every import and undo is in the audit log.
+- Same rules as before for the product and opening-balance imports: they now share their checks with this page.
+- Spec: docs/imports/00-data-import.md (phase I1 of 6). Next: I2 assisted import by ZARODA staff, then Shamba, Rentals, Construction and the other business types.
+- Database: migration `20270203100000_data_imports` (new table `data_imports`, column `importId` on products, product_variants, customers, suppliers and supplier_bills), then `apply-rls`. The demo seed now includes one finished import.
+
+## Marketplace up front on ZARODA BIZZ; first visitors asked to get the app; schools keep suppliers in the ZARODA SCHOOL app (2026-12-06)
+
+- ZARODA BIZZ (/apps): the Marketplace is now a featured card straight under "Sign in to my business" (Start shopping, Get the app), before the business apps. Riders stay at the bottom under "Delivering".
+- Marketplace: a first-time visitor gets a "Get the Zaroda Marketplace app" sheet after 1.5 seconds: Download the app where the browser offers it, otherwise the steps for iPhone, WhatsApp/Facebook in-app browsers and other browsers. "Continue in the browser" closes it for good; after that the small install bar shows as before. Not shown inside the installed app or over checkout, table ordering, reservations, rider, tenant and tender pages. `?app=1` (BIZZ's "Get the app") shows it again.
+- School ordering pages (/schools/<supplier>): instead of another app, a live supplier link offers "Add to ZARODA SCHOOL app", which saves the supplier under the new Supplies card in the ZARODA SCHOOL app (zaroda-main, same branch). Hidden after adding, after "Not now", when opened from the School app (`?in=school-app`) and on printouts. New storefront env `NEXT_PUBLIC_SCHOOL_APP_URL` (default https://zarodaschool.com).
+- No DB step, no API change.
+
 ## Till setup: clearer unsent-sale warning, real logo, readable buttons in light mode (2026-12-07)
 
 - Setting a till up again while it still holds sales it never sent now shows those sales (amount, time, why they were not accepted) with two choices: go back to the old till so they send, or remove them from the till (asks first). Before, the setup was simply refused with a message, and a sale the server had refused could block the till for good.

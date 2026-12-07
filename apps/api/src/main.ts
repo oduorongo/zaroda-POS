@@ -31,6 +31,8 @@ async function bootstrap() {
   app.use('/products/import', json({ limit: '5mb' }));
   app.use('/products/stock-update', json({ limit: '5mb' }));
   app.use('/stock-sync', json({ limit: '5mb' }));
+  app.use('/imports', json({ limit: '8mb' }));
+  app.use(/^\/platform-admin\/organizations\/[^/]+\/imports/, json({ limit: '8mb' }));
   app.use(json());
   app.use(urlencoded({ extended: true }));
   // a request over its limit is a clear 413, not an "internal error"

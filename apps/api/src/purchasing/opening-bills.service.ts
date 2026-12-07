@@ -22,7 +22,7 @@ export class OpeningBillsService {
     private readonly audit: AuditLogService,
   ) {}
 
-  private async check(tx: TenantTx, dto: OpeningBalancesDto) {
+  async check(tx: TenantTx, dto: Pick<OpeningBalancesDto, 'asOf' | 'rows'>) {
     const suppliers = await tx.supplier.findMany({ select: { id: true, name: true, paymentTermsDays: true } });
     const r = checkPayableRows(asRows(dto.rows), suppliers, dto.asOf);
     const known = r.items.filter((i) => i.supplierId);
@@ -51,7 +51,7 @@ export class OpeningBillsService {
     return { ...r, errors, terms: new Map(suppliers.map((s) => [s.id, s.paymentTermsDays])) };
   }
 
-  private summary(r: Awaited<ReturnType<OpeningBillsService['check']>>) {
+  summary(r: Awaited<ReturnType<OpeningBillsService['check']>>) {
     return {
       rows: r.items.length,
       suppliers: new Set(r.items.map((i) => i.supplierKey)).size,
@@ -66,48 +66,55 @@ export class OpeningBillsService {
     if (problem) throw new BadRequestException(problem);
     if (dto.rows.length === 0) throw new BadRequestException('The file has no rows.');
     return this.tenantPrisma.run(async (tx) => {
-      const { organizationId, orgUserId } = getTenantStore();
+      const { organizationId } = getTenantStore();
       if (!dto.dryRun) await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`opening-bills:${organizationId}`}))`;
       const r = await this.check(tx, dto);
       if (dto.dryRun || r.errors.length > 0) return { ok: r.errors.length === 0, errors: r.errors, summary: this.summary(r) };
-
-      const ids = new Map<string, string>();
-      const suppliers = r.newSuppliers.map((s) => {
-        const id = randomUUID();
-        ids.set(s.key, id);
-        return { id, organizationId, name: s.name, phone: s.phone, notes: `Added with opening balances as at ${dto.asOf}` };
-      });
-      if (suppliers.length > 0) await tx.supplier.createMany({ data: suppliers });
-
-      const bills = r.items.map((i) => {
-        const supplierId = i.supplierId ?? ids.get(i.supplierKey)!;
-        return {
-          id: randomUUID(),
-          organizationId,
-          supplierId,
-          isOpening: true,
-          billNumber: i.reference,
-          billDate: day(i.billDate),
-          dueDate: day(i.dueDate ?? dueDateFor(i.billDate, r.terms.get(supplierId) ?? 30)),
-          total: i.amountCents / 100,
-          taxAmount: 0,
-          status: SupplierBillStatus.OPEN,
-          notes: `Opening balance as at ${dto.asOf}`,
-          createdById: orgUserId,
-        };
-      });
-      await tx.supplierBill.createMany({ data: bills });
-
-      await this.audit.logManyInTx(tx, [
-        ...suppliers.map((s) => ({ action: 'supplier.created', entityType: 'Supplier', entityId: s.id, after: { name: s.name, phone: s.phone, from: 'opening balances' } })),
-        ...bills.map((b) => ({
-          action: 'supplier_bill.opening_balance',
-          entityType: 'SupplierBill',
-          entityId: b.id,
-          after: { supplierId: b.supplierId, billNumber: b.billNumber, billDate: b.billDate, dueDate: b.dueDate, total: b.total, asOf: dto.asOf },
-        })),
-      ]);
+      await this.write(tx, r, dto.asOf);
       return { ok: true, errors: [], summary: this.summary(r) };
     });
+  }
+
+  /** Writes checked balances. `importId` (Settings > Bring in your records) is stamped on the bills. */
+  async write(tx: TenantTx, r: Awaited<ReturnType<OpeningBillsService['check']>>, asOf: string, importId?: string) {
+    const { organizationId, orgUserId } = getTenantStore();
+    const ids = new Map<string, string>();
+    const suppliers = r.newSuppliers.map((s) => {
+      const id = randomUUID();
+      ids.set(s.key, id);
+      return { id, organizationId, name: s.name, phone: s.phone, notes: `Added with opening balances as at ${asOf}` };
+    });
+    if (suppliers.length > 0) await tx.supplier.createMany({ data: suppliers });
+
+    const bills = r.items.map((i) => {
+      const supplierId = i.supplierId ?? ids.get(i.supplierKey)!;
+      return {
+        id: randomUUID(),
+        organizationId,
+        supplierId,
+        isOpening: true,
+        billNumber: i.reference,
+        billDate: day(i.billDate),
+        dueDate: day(i.dueDate ?? dueDateFor(i.billDate, r.terms.get(supplierId) ?? 30)),
+        total: i.amountCents / 100,
+        taxAmount: 0,
+        status: SupplierBillStatus.OPEN,
+        notes: `Opening balance as at ${asOf}`,
+        createdById: orgUserId,
+        importId,
+      };
+    });
+    await tx.supplierBill.createMany({ data: bills });
+
+    await this.audit.logManyInTx(tx, [
+      ...suppliers.map((s) => ({ action: 'supplier.created', entityType: 'Supplier', entityId: s.id, after: { name: s.name, phone: s.phone, from: 'opening balances' } })),
+      ...bills.map((b) => ({
+        action: 'supplier_bill.opening_balance',
+        entityType: 'SupplierBill',
+        entityId: b.id,
+        after: { supplierId: b.supplierId, billNumber: b.billNumber, billDate: b.billDate, dueDate: b.dueDate, total: b.total, asOf: asOf },
+      })),
+    ]);
+    return { suppliers: suppliers.length, bills: bills.length };
   }
 }

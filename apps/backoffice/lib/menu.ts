@@ -3,7 +3,7 @@ import {
   BarChart3, BedDouble, BookOpen, Boxes, BrainCircuit, Building2, CalendarDays, ClipboardCheck, ClipboardList, Coins, ConciergeBell,
   Factory, FileText, FolderKanban, GraduationCap, HardHat, Home, LayoutGrid, LifeBuoy, Mail, MapPinned, Package, PackageOpen, PiggyBank,
   Pill, Receipt, ScanBarcode, Scissors, Settings, ShieldCheck, Shirt, ShoppingBag, ShoppingCart, Store, Tags, Tractor, Trash2,
-  TrendingUp, Truck, UserRound, Users, UtensilsCrossed, Wallet, Banknote, Clock, Wrench, Beef, HeartPulse, Layers, Gavel, Milk, Egg, Sprout, Wheat, Handshake, Shovel, Scale, Smartphone } from "lucide-react";
+  TrendingUp, Truck, UserRound, Users, UtensilsCrossed, Wallet, Banknote, Clock, Wrench, Beef, HeartPulse, Layers, Gavel, Milk, Egg, Sprout, Wheat, Handshake, Shovel, Scale, Smartphone, FileUp } from "lucide-react";
 import type { Session } from "./auth";
 
 const TERMINAL_URL = process.env.NEXT_PUBLIC_TERMINAL_URL ?? "https://pos.zarodashop.com";
@@ -46,6 +46,7 @@ const POS: Def[] = [
   { group: "Stock", href: "/purchase-orders", label: "Purchase Orders", icon: ClipboardList },
   { group: "Stock", href: "/repackaging", label: "Repackaging", icon: PackageOpen, hideFor: ["HOTEL", "RESTAURANT", "SALON", "SERVICE"] },
   { group: "Stock", href: "/waste", label: "Waste", icon: Trash2, roles: ["OWNER", "MANAGER", "SUPERVISOR"] },
+  { group: "Stock", href: "/import", label: "Bring in your records", icon: FileUp, roles: MGR },
   { group: "Stock", href: "/import/quickbooks", label: "Switch from QuickBooks", icon: FileText, roles: MGR, hideFor: ["HOTEL", "RESTAURANT", "SALON", "SERVICE"] },
   { group: "Stock", href: "/labels", label: "Barcode labels", icon: ScanBarcode, roles: MGR, hideFor: ["HOTEL", "SALON", "RESTAURANT"] },
 
@@ -78,6 +79,7 @@ const RENTALS: Def[] = [
   { group: "Money", href: "/accounting", label: "Accounts", icon: BookOpen },
   { group: "Money", href: "/petty-cash", label: "Petty cash", icon: Coins },
   { group: "People", href: "/staff", label: "Staff", icon: Users },
+  { group: "People", href: "/import", label: "Bring in your records", icon: FileUp, roles: MGR },
   { group: "Help", href: "/rentals/guide", label: "Guide", icon: LifeBuoy, roles: [...OFFICE, "CARETAKER"] },
 ];
 
@@ -97,6 +99,7 @@ const CONSTRUCTION: Def[] = [
   { group: "Money", href: "/construction/materials", label: "Materials", icon: Boxes, roles: MGR },
   { group: "Settings", href: "/construction/plan", label: "Plan", icon: Receipt, roles: SUP },
   { group: "Settings", href: "/construction/settings", label: "Settings", icon: Settings, roles: SUP },
+  { group: "Settings", href: "/import", label: "Bring in your records", icon: FileUp, roles: MGR },
   { group: "Help", href: "/construction/guide", label: "Guide", icon: LifeBuoy, roles: SUP },
 ];
 
@@ -124,6 +127,7 @@ const FARM: Def[] = [
   { group: "Farm setup", href: "/shamba/enterprises", label: "Enterprises", icon: Layers, roles: SUP },
   { group: "Farm setup", href: "/shamba/staff", label: "Staff", icon: Users, roles: SUP },
   { group: "Farm setup", href: "/shamba/plan", label: "Plan & billing", icon: Receipt, roles: MGR },
+  { group: "Farm setup", href: "/import", label: "Bring in your records", icon: FileUp, roles: MGR },
   { group: "Help", href: "/shamba/guide", label: "Guide", icon: LifeBuoy, roles: SUP },
 ];
 
