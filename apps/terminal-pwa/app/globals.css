@@ -53,6 +53,15 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
 }
 
+/* Text on the dark brand fill is white in light mode too (it used to inherit the dark page text and vanish).
+   A text-* class on the element still wins, because utilities come after components. */
+@layer components {
+  .bg-primary-600,
+  .bg-primary-700 {
+    color: #fff;
+  }
+}
+
 @layer utilities {
   .text-balance {
     text-wrap: balance;

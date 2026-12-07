@@ -1,5 +1,11 @@
 # Changelog
 
+## Till setup: clearer unsent-sale warning, real logo, readable buttons in light mode (2026-12-07)
+
+- Setting a till up again while it still holds sales it never sent now shows those sales (amount, time, why they were not accepted) with two choices: go back to the old till so they send, or remove them from the till (asks first). Before, the setup was simply refused with a message, and a sale the server had refused could block the till for good.
+- The setup screen shows the ZARODA mark instead of a plain Z.
+- In light mode, text on the dark brand buttons was dark on dark and could not be read (setup, payments, tables, salon, discounts, kitchen screen); it is white now.
+
 ## eTIMS invoices on KRA's own app while the direct link waits for approval (2026-12-06)
 
 - Settings > KRA eTIMS has a new switch, **Issue eTIMS invoices on KRA's app or website**. It cannot be on while sales are sent to KRA from ZARODA, so no sale reaches KRA twice.
