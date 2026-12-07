@@ -2499,3 +2499,11 @@ DROP POLICY IF EXISTS tenant_isolation ON etims_kra_app_invoices;
 CREATE POLICY tenant_isolation ON etims_kra_app_invoices
   USING ("organizationId" = current_setting('app.current_tenant', true))
   WITH CHECK ("organizationId" = current_setting('app.current_tenant', true));
+
+-- Bring in your records: one row per imported file
+ALTER TABLE data_imports ENABLE ROW LEVEL SECURITY;
+ALTER TABLE data_imports FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON data_imports;
+CREATE POLICY tenant_isolation ON data_imports
+  USING ("organizationId" = current_setting('app.current_tenant', true))
+  WITH CHECK ("organizationId" = current_setting('app.current_tenant', true));

@@ -16,6 +16,6 @@ import { InventoryModule } from '../inventory/inventory.module';
   providers: [SuppliersService, PurchaseOrdersService, GoodsReceiptsService, SupplierBillsService, OpeningBillsService],
   // Construction LPOs are purchase orders to a project site branch (construction/materials).
   // Farm inputs are received as goods-received notes (farm/farm-inputs.service).
-  exports: [PurchaseOrdersService, GoodsReceiptsService],
+  exports: [PurchaseOrdersService, GoodsReceiptsService, OpeningBillsService],
 })
 export class PurchasingModule {}

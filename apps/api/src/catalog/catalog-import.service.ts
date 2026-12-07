@@ -32,7 +32,7 @@ export class CatalogImportService {
     private readonly auditLog: AuditLogService,
   ) {}
 
-  private async loadExisting(tx: TenantTx): Promise<ExistingCatalog> {
+  async loadExisting(tx: TenantTx): Promise<ExistingCatalog> {
     const [variants, taxClasses, categories, products] = await Promise.all([
       tx.productVariant.findMany({ select: { sku: true, barcode: true } }),
       tx.taxClass.findMany({ select: { id: true, name: true } }),
@@ -62,11 +62,10 @@ export class CatalogImportService {
           !(await tx.branch.findUnique({ where: { id: dto.branchId } }))
         )
           throw new NotFoundException('Branch not found');
-        const existing = await this.loadExisting(tx);
-        const { errors, variants, summary } = validateImport(
+        const { existing, errors, variants, summary } = await this.check(
+          tx,
           dto.rows,
-          existing,
-          Boolean(dto.branchId),
+          dto.branchId,
         );
 
         if (dryRun)
@@ -101,14 +100,27 @@ export class CatalogImportService {
       });
   }
 
-  private async write(
+  /** The same checks for a preview and a real import, inside the caller's transaction. */
+  async check(
+    tx: TenantTx,
+    rows: ImportProductsDto['rows'],
+    branchId?: string,
+  ) {
+    const existing = await this.loadExisting(tx);
+    return { existing, ...validateImport(rows, existing, Boolean(branchId)) };
+  }
+
+  /** Writes checked rows. `dataImportId` (Settings > Bring in your records) is stamped on what is made and used as the stock reference. */
+  async write(
     tx: TenantTx,
     variants: PlannedVariant[],
     existing: ExistingCatalog,
     branchId: string | undefined,
+    dataImportId?: string,
   ) {
     const { organizationId } = getTenantStore();
-    const importId = randomUUID();
+    const importId = dataImportId ?? randomUUID();
+    const stamp = dataImportId ? { importId: dataImportId } : {};
 
     // categories that are not there yet (spelling from the file's first use)
     const categoryIds = new Map(existing.categories);
@@ -143,6 +155,7 @@ export class CatalogImportService {
           ? categoryIds.get(v.category.toLowerCase())
           : undefined,
         taxClassId: v.taxClassId ?? undefined,
+        ...stamp,
       });
     }
     if (newProducts.length > 0)
@@ -159,6 +172,7 @@ export class CatalogImportService {
         cost: v.cost ?? undefined,
         barcode: v.barcode ?? undefined,
         quantityMode: v.quantityMode,
+        ...stamp,
       })),
     });
 

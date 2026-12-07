@@ -19,6 +19,7 @@ import { TenantRateLimitGuard } from './common/tenant/tenant-rate-limit.guard';
 import { ModuleRegistryModule } from './module-registry/module-registry.module';
 import { CatalogModule } from './catalog/catalog.module';
 import { QbImportModule } from './qb-import/qb-import.module';
+import { DataImportModule } from './data-import/data-import.module';
 import { QuickbooksModule } from './quickbooks/quickbooks.module';
 import { InventoryModule } from './inventory/inventory.module';
 import { PaymentsModule } from './payments/payments.module';
@@ -127,6 +128,7 @@ import { DeliveryModule } from './delivery/delivery.module';
     AuthModule,
     CatalogModule,
     QbImportModule,
+    DataImportModule,
     QuickbooksModule,
     InventoryModule,
     PaymentsModule,

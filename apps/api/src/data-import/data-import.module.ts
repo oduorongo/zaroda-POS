@@ -1,0 +1,13 @@
+import { Module } from '@nestjs/common';
+import { CatalogModule } from '../catalog/catalog.module';
+import { PurchasingModule } from '../purchasing/purchasing.module';
+import { CoreImportKinds } from './core-kinds';
+import { DataImportController } from './data-import.controller';
+import { DataImportService } from './data-import.service';
+
+@Module({
+  imports: [CatalogModule, PurchasingModule],
+  controllers: [DataImportController],
+  providers: [DataImportService, CoreImportKinds],
+})
+export class DataImportModule {}

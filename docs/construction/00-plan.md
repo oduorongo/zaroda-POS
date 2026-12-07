@@ -115,3 +115,8 @@ Construction users see a construction-only nav; core screens they need (Supplier
 9. **Data protection.** Worker IDs/phones must be masked in lists and never returned to portal endpoints. Enforce in DTO/select shapes, not the UI.
 10. **Size.** This is the largest module so far (~45 tables). Keep each phase on its own stacked branch/PR so nothing half-built reaches `main`.
 11. **Spec pack location.** `docs/` and `prompts/` are still inside `zaroda-construction/`, not at the repo root as the README says. CLAUDE.md points at `docs/construction/`, so they should be moved to the root before C1.
+
+## Data import
+Bringing in a construction company's existing records (parties, projects, BQs, certified to date, workers, plant, permits)
+is part of the shared import for all business types: docs/imports/00-data-import.md (phase I5) and
+docs/imports/01-kinds-by-business-type.md.

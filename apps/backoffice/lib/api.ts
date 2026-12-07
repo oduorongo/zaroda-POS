@@ -2,10 +2,13 @@ import { getSession } from "./auth";
 
 export class ApiError extends Error {
   status: number;
-  constructor(message: string, status: number) {
+  /** The whole error body, for screens that show more than the message (an import's problems, an undo's blockers). */
+  data?: unknown;
+  constructor(message: string, status: number, data?: unknown) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.data = data;
   }
 }
 
@@ -28,7 +31,7 @@ async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> 
       typeof json === "object" && json && "message" in json && typeof (json as { message: unknown }).message === "string"
         ? (json as { message: string }).message
         : `Request failed (${response.status})`;
-    throw new ApiError(message, response.status);
+    throw new ApiError(message, response.status, json);
   }
   return json as T;
 }
