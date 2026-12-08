@@ -205,8 +205,9 @@ const salon = {
 const online = {
   file: "06-Zaroda-Online-Shop",
   eyebrow: "Zaroda Online Shop · for any shop, supermarket, restaurant or agrovet",
-  headline: "Your shop, <em>open online 24 hours</em>, for KES 0 a month.",
-  sub: "Put the stock you already have online. Customers order from their phone, pay you by M-Pesa, and a rider delivers.",
+  quote: true,
+  headline: "&ldquo;Why must I come to your shop to see your stock, when I have <em>M-Pesa on my phone</em> and <em>riders everywhere?</em>&rdquo;",
+  sub: "Your customers are already asking. <b>Answer them for KES 0 a month:</b> put the stock you already have online. They order on their phone, pay you by M-Pesa, and a rider brings it.",
   sample: "Sinakuru Supermarket online",
   stepsTitle: "HOW YOUR CUSTOMER BUYS ONLINE",
   mock: `<div class="row"><div class="phone"><div class="top">shop.zarodashop.com</div><div class="tt">Sinakuru Supermarket</div><div class="mut">Open · delivery in Sinakuru town</div>
@@ -612,8 +613,9 @@ const overview = {
 const otherPos = {
   file: "14-Zaroda-Online-Shop-For-Shops-With-A-POS",
   eyebrow: "Zaroda Online Shop · for shops that already have a POS",
-  headline: "Keep your POS. <em>Add an online shop for KES&nbsp;0.</em>",
-  sub: "Nothing changes at your counter. Your stock and prices stay in step with your till, and customers order and pay you online.",
+  quote: true,
+  headline: "&ldquo;Why must I come to your shop to see your stock, when I have <em>M-Pesa on my phone</em> and <em>riders everywhere?</em>&rdquo;",
+  sub: "Your customers are already asking. <b>Keep your POS and answer them for KES 0:</b> your stock goes online, they pay you by M-Pesa, and a rider brings it.",
   sample: "Sinakuru Supermarket, on another POS",
   mock: `<div class="row"><div><div class="scr"><div class="bar">Synced from your POS <i>today 06:00</i></div><div class="pad">
       <div class="kpis"><div class="kpi"><small>Items checked</small><b>1,240</b><em>all matched</em></div><div class="kpi"><small>Stock counts</small><b>37</b><em>updated</em></div><div class="kpi"><small>Prices</small><b>4</b><em>changed</em></div></div></div>

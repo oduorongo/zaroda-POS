@@ -33,7 +33,7 @@ async function page(f) {
       <div class="logo"><img src="${logo}" alt="Zaroda"></div>
       <div class="htext">
         <div class="eyebrow">${f.eyebrow}</div>
-        <h1>${f.headline}</h1>
+        <h1${f.quote ? ' class="quote"' : ""}>${f.headline}</h1>
         <p>${f.sub}</p>
       </div>
     </header>
