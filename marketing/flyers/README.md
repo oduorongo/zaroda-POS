@@ -5,7 +5,7 @@ how to start, every price plan, and two QR codes (sign up, WhatsApp). PNG copies
 
 | File | For |
 |---|---|
-| 00-Zaroda-All-Flyers.pdf | All 14 pages in one file, for printing |
+| 00-Zaroda-All-Flyers.pdf | All 15 pages in one file, for printing |
 | 00-Zaroda-Solutions-Overview | Which product fits which business, with starting prices |
 | 01–05 | Zaroda POS: retail, restaurants, pharmacies/agrovets, hotels, salons |
 | 06 | Online Shop |
@@ -16,6 +16,7 @@ how to start, every price plan, and two QR codes (sign up, WhatsApp). PNG copies
 | 11 | Zaroda School (school management) |
 | 12 | Zaroda Books (school accounts) |
 | 13 | Zaroda Sports (championships) |
+| 14 | Online Shop for retail shops that keep their current POS |
 
 Prices, the phone number and the QR links are in `src/flyers.mjs`. To rebuild after a price change
 (needs Node, the `qrcode` package and Playwright):

@@ -574,6 +574,7 @@ const overview = {
       <tr><td>Hotel, lodge, guest house</td><td><b>POS · hotel</b></td><td class="r">1,000/mo</td></tr>
       <tr><td>Salon, spa, barber</td><td><b>POS · bookings</b></td><td class="r">1,000/mo</td></tr>
       <tr><td>Any shop that wants to sell online</td><td><b>Online Shop</b></td><td class="r">0</td></tr>
+      <tr><td>Shop already on another POS</td><td><b>Online Shop only</b></td><td class="r">0</td></tr>
       <tr><td>Supplier to schools</td><td><b>POS · School Supplier</b></td><td class="r">12,000/yr</td></tr>
       <tr><td>Building contractor</td><td><b>Zaroda Build</b></td><td class="r">1,500/mo</td></tr>
       <tr><td>Dairy, poultry, crop farm</td><td><b>Zaroda Shamba</b></td><td class="r">Free</td></tr>
@@ -608,4 +609,49 @@ const overview = {
   cta: "See all products",
 };
 
-export const FLYERS = [overview, retail, restaurant, pharmacy, hotel, salon, online, supplier, construction, farm, rentals, school, books, sports].map((f) => ({ slug: f.file, ...f }));
+const otherPos = {
+  file: "14-Zaroda-Online-Shop-For-Shops-With-A-POS",
+  eyebrow: "Zaroda Online Shop · for shops that already have a POS",
+  headline: "Keep your POS. <em>Add an online shop for KES&nbsp;0.</em>",
+  sub: "Nothing changes at your counter. Your stock and prices stay in step with your till, and customers order and pay you online.",
+  sample: "Sinakuru Supermarket, on another POS",
+  mock: `<div class="row"><div><div class="scr"><div class="bar">Synced from your POS <i>today 06:00</i></div><div class="pad">
+      <div class="kpis"><div class="kpi"><small>Items checked</small><b>1,240</b><em>all matched</em></div><div class="kpi"><small>Stock counts</small><b>37</b><em>updated</em></div><div class="kpi"><small>Prices</small><b>4</b><em>changed</em></div></div></div>
+      <table><tr><th>Item</th><th class="r">Was</th><th class="r">Now</th></tr>
+      <tr><td>Sugar 2kg · stock</td><td class="r">54</td><td class="r">6</td></tr>
+      <tr><td>Unga 2kg · stock</td><td class="r">80</td><td class="r">19</td></tr>
+      <tr><td>Cooking oil 1L · price</td><td class="r">320</td><td class="r">330</td></tr>
+      <tr><td>Milk 500ml · stock</td><td class="r">0</td><td class="r">120</td></tr></table>
+      <div class="pad" style="padding-top:0"><div class="alert ok">Checked first, then applied. Each change is kept as a stock count, never a silent overwrite.</div></div></div>
+</div>
+      <div class="phone"><div class="top">shop.zarodashop.com</div><div class="tt">Sinakuru Supermarket</div><div class="mut">Open · delivery in town</div>
+      <div class="it"><span>Unga 2kg ×2</span><b>360</b></div><div class="it"><span>Milk 500ml ×3</span><b>195</b></div><div class="it"><span>Sugar 2kg ×1</span><b>330</b></div>
+      <div class="it"><span>Goods</span><b>885</b></div><div class="it"><span>Convenience fee 3%</span><b>27</b></div><div class="it"><b>Pay now</b><b>912</b></div>
+      <div class="btn">Pay with M-Pesa</div><div class="mut">Only stock you have is shown.</div></div></div>`,
+  gets: [
+    "<b>Keep your current till</b>: no new machines, no retraining",
+    "<b>Shop live the day you sign up</b>: your own link, QR code and the Zaroda Marketplace",
+    "<b>Stock and prices in step</b> with your POS, by spreadsheet or automatically",
+    "<b>Paid straight to you</b> by M-Pesa (your Paybill, Till or Tuma)",
+    "<b>Pickup or delivery</b> by your riders or Zaroda's riders, with a 4-digit code",
+    "<b>No monthly fee, no commission</b>: the shopper pays a 3% fee",
+    "<b>Switch later if you like</b>: items, customers and suppliers imported from QuickBooks POS or Excel",
+  ],
+  steps: [
+    ["Sign up free", "Tick \"I already have a POS\". No card needed."],
+    ["Add your products", "Export from your POS to Excel and upload it."],
+    ["Keep stock in step", "Upload daily, or connect your POS once with a sync key."],
+    ["Share your shop", "Link and QR at the counter, the door and on WhatsApp."],
+  ],
+  plans: [
+    { name: "Online Shop only", popular: "Free", price: "0", per: "/month", alt: "keep your current POS", feats: ["No tills, no monthly fee", "Shop live from day one", "Stock and price sync"] },
+    { name: "Convenience fee", price: "3%", per: " shopper pays", alt: "on top of the order", feats: ["Nothing taken from your price", "You send the day's total by M-Pesa", "Reminders sent for you"] },
+    { name: "Delivery", price: "0%", per: " commission", alt: "riders quote per job", feats: ["Boda, tuk tuk or vehicle", "Shopper picks the rider", "Pays the rider on delivery"] },
+    { name: "Ready to switch?", price: "10,000", per: "/year", alt: "Zaroda POS Basic, or 1,000/month", feats: ["Till and shop share stock", "Free setup on yearly plans", "Your data imported for you"] },
+  ],
+  planNote: "Online Shop only is for <b>retail shops</b>: supermarkets, minimarts, hardware, agrovets, wines and spirits, electronics. If a monthly fee invoice stays unpaid, only the online shop pauses.",
+  url: "https://zarodashop.com/signup?plan=online",
+  cta: "Open your shop free",
+};
+
+export const FLYERS = [overview, retail, restaurant, pharmacy, hotel, salon, online, supplier, construction, farm, rentals, school, books, sports, otherPos].map((f) => ({ slug: f.file, ...f }));
