@@ -25,7 +25,7 @@ const retail = {
   eyebrow: "Zaroda POS · Supermarkets, minimarts, hardware, agrovets, wines & spirits",
   headline: "Know every shilling and every item in your shop, <em>even when you are away.</em>",
   sub: "A till that takes M-Pesa, works offline and counts your stock for you, with the reports on your phone.",
-  sample: "Uriri Supermarket, 2 tills",
+  sample: "Sinakuru Supermarket, 2 tills",
   mock: `<div class="scr"><div class="bar">Today · Tuesday <i>Back office on your phone</i></div><div class="pad">
       <div class="kpis"><div class="kpi"><small>Sales today</small><b>84,350</b><em>▲ 12% vs last Tue</em></div><div class="kpi"><small>Receipts</small><b>412</b><em>2 tills, 3 cashiers</em></div><div class="kpi"><small>Gross profit</small><b>17,920</b><em>21% margin</em></div></div>
       <div style="margin-top:2mm" class="hbar"><span>M-Pesa</span><div><i style="width:61%"></i></div><span>51,450</span></div>
@@ -38,8 +38,8 @@ const retail = {
       <tr><td>Unga 2kg</td><td class="r">61</td><td class="r">10,980</td></tr>
       <tr><td>Cooking oil 1L</td><td class="r">25</td><td class="r">8,250</td></tr>
       <tr><td>Milk 500ml</td><td class="r">120</td><td class="r">7,800</td></tr></table>
-      <div class="pad" style="padding-top:0"><div class="alert bad"><b>Reorder:</b> Sugar 2kg, 6 left. Purchase order to Uriri Wholesalers is ready.</div></div></div>
-      <div class="receipt" style="flex:none;width:44mm"><div class="c"><b>URIRI SUPERMARKET</b><br>Till 2 · Cashier: Achieng</div>---------------------------
+      <div class="pad" style="padding-top:0"><div class="alert bad"><b>Reorder:</b> Sugar 2kg, 6 left. Purchase order to Sinakuru Wholesalers is ready.</div></div></div>
+      <div class="receipt" style="flex:none;width:44mm"><div class="c"><b>SINAKURU SUPERMARKET</b><br>Till 2 · Cashier: Achieng</div>---------------------------
       <div class="l"><span>Unga 2kg x2</span><span>360</span></div><div class="l"><span>Milk 500ml x3</span><span>195</span></div><div class="l"><span>Sugar 2kg x1</span><span>330</span></div>---------------------------
       <div class="l"><b>TOTAL</b><b>885</b></div><div class="l"><span>M-Pesa</span><span>QJK7XH2LP</span></div><div class="c" style="margin-top:1mm">KRA eTIMS invoice ✓<br>Asante! Karibu tena</div></div></div>`,
   gets: [
@@ -63,8 +63,8 @@ const restaurant = {
   eyebrow: "Zaroda POS · Restaurants, cafés, eateries and bars",
   headline: "Guests scan, order and pay <em>from the table.</em> The kitchen sees it at once.",
   sub: "QR table ordering, kitchen stations, M-Pesa at the table and a report that shows which dishes make you money.",
-  sample: "Mama Uriri Kitchen, 14 tables",
-  mock: `<div class="row"><div class="phone"><div class="top">TABLE 7 · scan to order</div><div class="tt">Mama Uriri Kitchen</div><div class="mut">Menu · pay with M-Pesa</div>
+  sample: "Sinakuru Kitchen, 14 tables",
+  mock: `<div class="row"><div class="phone"><div class="top">TABLE 7 · scan to order</div><div class="tt">Sinakuru Kitchen</div><div class="mut">Menu · pay with M-Pesa</div>
       <div class="it"><span>Pilau beef</span><b>450</b></div><div class="it"><span>Tilapia &amp; ugali</span><b>650</b></div><div class="it"><span>Chapati x2</span><b>100</b></div><div class="it"><span>Passion juice</span><b>150</b></div>
       <div class="it"><b>Total</b><b>1,350</b></div><div class="btn">Pay 1,350 with M-Pesa</div></div>
       <div><div class="scr"><div class="bar">Kitchen · Grill station <i>live</i></div><div class="pad" style="font-size:7.6pt;line-height:1.5">
@@ -101,8 +101,8 @@ const pharmacy = {
   eyebrow: "Zaroda POS · Pharmacies, chemists and agrovets",
   headline: "Never sell an expired drug. <em>Never lose a prescription record.</em>",
   sub: "Expiry alerts, prescription sales and a controlled-substance register, on the same till that takes M-Pesa.",
-  sample: "Uriri Chemist",
-  mock: `<div class="scr"><div class="bar">Today <i>Uriri Chemist</i></div><div class="pad"><div class="kpis k4">
+  sample: "Sinakuru Chemist",
+  mock: `<div class="scr"><div class="bar">Today <i>Sinakuru Chemist</i></div><div class="pad"><div class="kpis k4">
       <div class="kpi"><small>Sales</small><b>46,200</b><em>▲ 8%</em></div><div class="kpi"><small>Prescriptions</small><b>37</b><em>all recorded</em></div>
       <div class="kpi"><small>Expiring ≤ 60 days</small><b>9</b><em class="bad">act now</em></div><div class="kpi"><small>Stock value</small><b>1.28M</b><em>at cost</em></div></div></div></div>
     <div class="scr"><div class="bar">Expiry watch</div><table>
@@ -137,7 +137,7 @@ const hotel = {
   eyebrow: "Zaroda POS · Hotels, lodges, guest houses and resorts",
   headline: "Every room, every guest bill, <em>every night</em>, balanced before you sleep.",
   sub: "Online booking, front desk, housekeeping, room charges from the bar and restaurant, and a night audit.",
-  sample: "Uriri Lakeside Lodge, 18 rooms",
+  sample: "Sinakuru Lakeside Lodge, 18 rooms",
   mock: `<div class="scr"><div class="bar">Front desk · tonight <i>tap a room</i></div><div class="pad">
       <div class="kpis k4"><div class="kpi"><small>Occupancy</small><b>78%</b><em>14 of 18</em></div><div class="kpi"><small>Average rate</small><b>4,850</b><em>per room</em></div><div class="kpi"><small>Room revenue</small><b>67,900</b><em>tonight</em></div><div class="kpi"><small>Arrivals / out</small><b>5 / 3</b><em>today</em></div></div>
       <div class="grid-rooms" style="margin-top:2mm">
@@ -147,7 +147,7 @@ const hotel = {
     <div class="row" style="margin-top:2.5mm"><div class="scr"><div class="bar">Guest bill · Room 104</div><table>
       <tr><td>2 nights, Deluxe</td><td class="r">9,700</td></tr><tr><td>Restaurant (to room)</td><td class="r">1,850</td></tr><tr><td>Bar (to room)</td><td class="r">600</td></tr>
       <tr class="tot"><td>Total</td><td class="r">12,150</td></tr><tr><td>Paid M-Pesa</td><td class="r">−9,700</td></tr><tr class="tot"><td>Balance at check-out</td><td class="r">2,450</td></tr></table></div>
-      <div class="phone"><div class="top">BOOK ONLINE</div><div class="tt">Uriri Lakeside Lodge</div><div class="mut">Fri 12 – Sun 14 Dec · 2 adults</div>
+      <div class="phone"><div class="top">BOOK ONLINE</div><div class="tt">Sinakuru Lakeside Lodge</div><div class="mut">Fri 12 – Sun 14 Dec · 2 adults</div>
       <div class="it"><span>Standard</span><b>3,800</b></div><div class="it"><span>Deluxe</span><b>4,850</b></div><div class="it"><span>Family</span><b>6,500</b></div><div class="btn">Book Deluxe</div></div></div>`,
   gets: [
     "<b>Online booking page</b>: guests book from your link or QR code",
@@ -170,7 +170,7 @@ const salon = {
   eyebrow: "Zaroda POS · Salons, spas and barbershops",
   headline: "A full chair, no double bookings, <em>and every shilling tied to a stylist.</em>",
   sub: "Customers book themselves online. Stylists check out with M-Pesa. You see who earned what.",
-  sample: "Uriri Beauty Spa, 3 stylists",
+  sample: "Sinakuru Beauty Spa, 3 stylists",
   mock: `<div class="row"><div><div class="scr"><div class="bar">Saturday 13 Dec <i>day sheet</i></div><table>
       <tr><th>Time</th><th>Akinyi</th><th>Wanjiru</th><th>Brenda</th></tr>
       <tr><td>09:00</td><td>Knotless braids</td><td>Wash &amp; set</td><td><span class="pill ok">free</span></td></tr>
@@ -183,7 +183,7 @@ const salon = {
       <div class="hbar"><span>Wanjiru</span><div><i class="g" style="width:62%"></i></div><span>9,000</span></div>
       <div class="hbar"><span>Brenda</span><div><i class="o" style="width:57%"></i></div><span>8,300</span></div>
       <div class="hbar"><span>Products sold</span><div><i style="width:46%"></i></div><span>6,600</span></div></div></div></div>
-      <div class="phone"><div class="top">BOOK YOUR SLOT</div><div class="tt">Uriri Beauty Spa</div><div class="mut">Choose a service</div>
+      <div class="phone"><div class="top">BOOK YOUR SLOT</div><div class="tt">Sinakuru Beauty Spa</div><div class="mut">Choose a service</div>
       <div class="it"><span>Knotless braids</span><b>3,500</b></div><div class="it"><span>Silk press</span><b>1,800</b></div><div class="it"><span>Pedicure</span><b>1,000</b></div>
       <div class="mut" style="padding-top:1mm">Sat 13 Dec · 14:00 · Akinyi</div><div class="btn">Confirm booking</div><div class="mut">Taken slots are hidden. No double booking.</div></div></div>`,
   gets: [
@@ -207,15 +207,15 @@ const online = {
   eyebrow: "Zaroda Online Shop · for any shop, supermarket, restaurant or agrovet",
   headline: "Your shop, <em>open online 24 hours</em>, for KES 0 a month.",
   sub: "Put the stock you already have online. Customers order from their phone, pay you by M-Pesa, and a rider delivers.",
-  sample: "Uriri Supermarket online",
+  sample: "Sinakuru Supermarket online",
   stepsTitle: "HOW YOUR CUSTOMER BUYS ONLINE",
-  mock: `<div class="row"><div class="phone"><div class="top">shop.zarodashop.com</div><div class="tt">Uriri Supermarket</div><div class="mut">Open · delivery in Uriri town</div>
+  mock: `<div class="row"><div class="phone"><div class="top">shop.zarodashop.com</div><div class="tt">Sinakuru Supermarket</div><div class="mut">Open · delivery in Sinakuru town</div>
       <div class="it"><span>Unga 2kg ×2</span><b>360</b></div><div class="it"><span>Sugar 2kg ×1</span><b>330</b></div><div class="it"><span>Cooking oil 1L ×1</span><b>330</b></div>
       <div class="it"><span>Goods</span><b>1,020</b></div><div class="it"><span>Convenience fee 3%</span><b>31</b></div><div class="it"><b>Pay now</b><b>1,051</b></div>
       <div class="btn">Pay with M-Pesa</div><div class="mut">Rider fee paid to the rider on delivery.</div></div>
       <div><div class="scr"><div class="bar">Online orders <i>back office</i></div><table>
         <tr><th>#</th><th>Customer</th><th class="r">KES</th><th>Status</th></tr>
-        <tr><td>1043</td><td>Mary A., Uriri</td><td class="r">1,051</td><td><span class="pill ok">paid</span> packing</td></tr>
+        <tr><td>1043</td><td>Mary A., Sinakuru</td><td class="r">1,051</td><td><span class="pill ok">paid</span> packing</td></tr>
         <tr><td>1042</td><td>Tom O., Awendo</td><td class="r">2,884</td><td><span class="pill gold">rider</span> on the way</td></tr>
         <tr><td>1041</td><td>Lucy W.</td><td class="r">640</td><td><span class="pill">pickup</span> ready</td></tr>
         <tr><td>1040</td><td>Peter K.</td><td class="r">4,120</td><td><span class="pill ok">delivered</span> code ✓</td></tr></table></div>
@@ -250,35 +250,35 @@ const online = {
 
 const supplier = {
   file: "07-Zaroda-POS-School-Suppliers",
-  eyebrow: "Zaroda POS · Suppliers of books, uniforms, food and stationery to schools",
+  eyebrow: "Zaroda POS · School suppliers: books, uniforms, food, stationery",
   headline: "Find school tenders, deliver against LPOs, <em>and know which school owes you.</em>",
   sub: "No more writing delivery notes, invoices and receipts by hand. The system makes them, and both you and the school print them.",
-  sample: "Uriri Stationers & Uniforms",
-  mock: `<div class="scr"><div class="bar">This term <i>Uriri Stationers &amp; Uniforms</i></div><div class="pad"><div class="kpis">
+  sample: "Sinakuru Stationers & Uniforms",
+  mock: `<div class="scr"><div class="pad"><div class="kpis">
       <div class="kpi"><small>Open LPOs</small><b>7</b><em>3 to deliver this week</em></div><div class="kpi"><small>Owed by schools</small><b>186,400</b><em class="bad">2 over 60 days</em></div><div class="kpi"><small>Delivered this term</small><b>23</b><em>all signed for</em></div></div></div></div>
     <div class="scr"><div class="bar">Tender adverts from schools</div><table>
       <tr><th>School</th><th>Wants</th><th>Closes</th><th></th></tr>
-      <tr><td>Uriri Junior School</td><td>Exercise books, chalk</td><td>15 Dec</td><td><span class="pill gold">quote</span></td></tr>
+      <tr><td>Sinakuru Junior School</td><td>Exercise books, chalk</td><td>15 Dec</td><td><span class="pill gold">quote</span></td></tr>
       <tr><td>Oyani Mixed Secondary</td><td>Uniforms, 120 sets</td><td>19 Dec</td><td><span class="pill gold">quote</span></td></tr>
 </table></div>
-    <div class="scr"><div class="bar">LPO-0219 · Uriri Junior School <i>✓ received and checked by the school</i></div><table>
+    <div class="scr"><div class="bar">LPO-0219 · Sinakuru Junior School <i>✓ received and checked by the school</i></div><table>
       <tr><th>Item</th><th class="r">Ordered</th><th class="r">Delivered</th><th class="r">KES</th></tr>
       <tr><td>Exercise books A4 96pg</td><td class="r">600</td><td class="r">600</td><td class="r">33,000</td></tr>
       <tr><td>Chalk, white (box)</td><td class="r">40</td><td class="r">40</td><td class="r">4,800</td></tr>
-      <tr class="tot"><td>Total</td><td></td><td></td><td class="r">37,800</td></tr></table>
+      <tr class="tot"><td>Total</td><td></td><td></td><td class="r">37,800</td></tr><tr><td colspan="3">Paid by cheque No. 004512, Equity Bank, 20 Dec</td><td class="r"><span class="pill ok">cleared</span></td></tr></table>
       <div class="pad" style="padding-top:1mm;font-size:7.4pt;line-height:1.65"><b style="color:var(--navy)">Made by the system, nothing handwritten:</b><br>
         <span class="pill ok">✓ Quote</span> <span class="pill ok">✓ Delivery note</span> <span class="pill ok">✓ Invoice</span> <span class="pill ok">✓ Receipt</span> <span class="pill ok">✓ Credit note</span><br>
         <span class="pill gold">🖨 Supplier prints</span> <span class="pill gold">🖨 School prints the same copy</span></div></div>`,
   gets: [
     "<b>Tender adverts from schools</b> come to you; reply with a quote",
-    "<b>Price list per school</b> and contracts for the year",
+    "<b>School price list</b> apart from shop prices; <b>a contract per school</b>: used, left, profit",
     "<b>LPOs and deliveries</b>, stock held for confirmed orders",
     "<b>No more handwriting</b>: delivery notes, invoices and receipts are made by the system, and <b>both you and the school print them</b>",
-    "<b>The school confirms receipt</b>: no more lost delivery notes",
+    "<b>The school confirms receipt</b> online",
+    "<b>Receive cheques</b>, bank transfers, M-Pesa, withholding tax; bounced cheques handled",
     "<b>Who owes you</b>: school by school, oldest first",
-    "<b>Full shop till</b> with M-Pesa for walk-in parents",
   ],
-  steps: POS_STEPS(["Add your schools", "Your price list per school and their contracts."]),
+  steps: POS_STEPS(["Add your schools", "Set your school price list and each school's contract."]),
   plans: [
     { name: "School Supplier", popular: true, price: "12,000", per: "/year", alt: "or 2 termly payments of 6,000", feats: ["Up to 2 devices", "1 branch", "Tenders, LPOs, deliveries", "M-Pesa STK push"] },
     ...POS_PLANS.slice(1).map(({ popular, ...p }) => (p.name === "Online Shop" ? { ...p, popular } : p)),
@@ -293,8 +293,8 @@ const construction = {
   eyebrow: "Zaroda Build · for NCA contractors, from mjengo to NCA 1",
   headline: "Run every site from your phone, <em>and get paid on time.</em>",
   sub: "BQ, site diary, materials, muster roll, valuations and IPCs, with licence-expiry alerts before a tender is lost.",
-  sample: "Uriri Builders Ltd · Uriri Day Secondary Classrooms",
-  mock: `<div class="scr"><div class="bar">PRJ-001 · Uriri Day Secondary Classrooms <i>NCA 6 · PPADA</i></div><div class="pad">
+  sample: "Sinakuru Builders Ltd · Sinakuru Day Secondary Classrooms",
+  mock: `<div class="scr"><div class="bar">PRJ-001 · Sinakuru Day Secondary Classrooms <i>NCA 6 · PPADA</i></div><div class="pad">
       <div class="kpis k4"><div class="kpi"><small>Contract sum</small><b>10,713,000</b><em>+85,000 variation</em></div><div class="kpi"><small>Work done</small><b>59%</b><em>6.42M valued</em></div><div class="kpi"><small>On site today</small><b>24</b><em>muster roll</em></div><div class="kpi"><small>Cement wasted</small><b>6 bags</b><em class="bad">set after rain</em></div></div>
       <div class="hbar" style="margin-top:2mm"><span>Substructure</span><div><i style="width:100%"></i></div><span>2,555,700</span></div>
       <div class="hbar"><span>Superstructure</span><div><i class="g" style="width:78%"></i></div><span>2,845,900</span></div>
@@ -337,7 +337,7 @@ const farm = {
   eyebrow: "Zaroda Shamba · dairy, poultry, pigs, goats and crops",
   headline: "Know what every cow, every flock and every acre <em>really earns you.</em>",
   sub: "Milk and egg records, health and breeding, feed, workers and sales, kept by your herdsman on a phone.",
-  sample: "Uriri Dairy & Poultry Farm, Migori",
+  sample: "Sinakuru Dairy & Poultry Farm, Migori",
   mock: `<div class="scr"><div class="bar">Today on the farm <i>recorded by Joseph, herdsman</i></div><div class="pad"><div class="kpis k4">
       <div class="kpi"><small>Milk today</small><b>412 L</b><em>23 cows milking</em></div><div class="kpi"><small>Eggs today</small><b>58 trays</b><em>87% laying</em></div>
       <div class="kpi"><small>Feed used</small><b>640 kg</b><em>own dairy meal</em></div><div class="kpi"><small>Sales today</small><b>41,700</b><em>milk + eggs</em></div></div>
@@ -381,8 +381,8 @@ const rentals = {
   eyebrow: "Zaroda Rentals · landlords, agents, apartments and short stays",
   headline: "Collect rent <em>without the chasing.</em>",
   sub: "Invoices go out by themselves. Tenants pay your Paybill. Each payment finds the right tenant, with a receipt.",
-  sample: "Uriri Court Apartments, 24 units",
-  mock: `<div class="scr"><div class="bar">December rent <i>Uriri Court Apartments</i></div><div class="pad"><div class="kpis k4">
+  sample: "Sinakuru Court Apartments, 24 units",
+  mock: `<div class="scr"><div class="bar">December rent <i>Sinakuru Court Apartments</i></div><div class="pad"><div class="kpis k4">
       <div class="kpi"><small>Invoiced</small><b>312,000</b><em>23 occupied units</em></div><div class="kpi"><small>Collected</small><b>288,000</b><em>92%</em></div>
       <div class="kpi"><small>Arrears</small><b>24,000</b><em class="bad">2 tenants</em></div><div class="kpi"><small>Vacant</small><b>1</b><em>advertised</em></div></div></div></div>
     <div class="scr"><div class="bar">M-Pesa payments · matched for you</div><table>
@@ -424,7 +424,7 @@ const school = {
   eyebrow: "Zaroda School · CBC / CBE school management for Grade 1–12",
   headline: "Fees collected, books balanced, <em>report cards printed</em>, in one system.",
   sub: "Parents pay the school Paybill and it posts itself. Teachers enter marks once; report cards and mark lists follow.",
-  sample: "Uriri Junior School, 9 streams",
+  sample: "Sinakuru Junior School, 9 streams",
   mock: `<div class="scr"><div class="bar">Term 1 fees <i>bursar's dashboard</i></div><div class="pad"><div class="kpis k4">
       <div class="kpi"><small>Billed</small><b>2,430,000</b><em>405 learners</em></div><div class="kpi"><small>Collected</small><b>1,862,500</b><em>77%</em></div>
       <div class="kpi"><small>Via Paybill</small><b>1,540,000</b><em>posted itself</em></div><div class="kpi"><small>Unmatched</small><b>2</b><em class="bad">assign</em></div></div>
@@ -438,7 +438,7 @@ const school = {
       <tr><td>Integrated Science</td><td class="r">71</td><td><span class="pill ok">ME 2</span></td></tr>
       <tr><td>Kiswahili</td><td class="r">66</td><td><span class="pill gold">ME 1</span></td></tr>
       <tr><td>Pre-Technical Studies</td><td class="r">58</td><td><span class="pill gold">AE 2</span></td></tr></table></div>
-      <div class="phone"><div class="top">PARENT PORTAL</div><div class="tt">Mercy Atieno · G8</div><div class="mut">Uriri Junior School</div>
+      <div class="phone"><div class="top">PARENT PORTAL</div><div class="tt">Mercy Atieno · G8</div><div class="mut">Sinakuru Junior School</div>
       <div class="it"><span>Term 1 fees</span><b>6,000</b></div><div class="it"><span>Paid (M-Pesa)</span><b>4,500</b></div><div class="it"><b>Balance</b><b>1,500</b></div><div class="btn">View report card</div></div></div>`,
   gets: [
     "<b>Fee structures, invoices and receipts</b>; Paybill payments post themselves",
@@ -471,7 +471,7 @@ const books = {
   eyebrow: "Zaroda Books · books of accounts for public schools, for bursars and book keepers",
   headline: "A trial balance that agrees, <em>and audit-ready books by June.</em>",
   sub: "Analysed cash book, vote-head ledger and capitation split to the shilling, for SIMBA, GPA, Operations, Tuition, Infrastructure and Boarding.",
-  sample: "Uriri Primary School · FY 2026/27",
+  sample: "Sinakuru Primary School · FY 2026/27",
   mock: `<div class="scr"><div class="bar">Capitation receipt · Tuition <i>split for you</i></div><div class="pad">
       <div style="font-size:7.6pt;margin-bottom:1.5mm">Received <b>KES 452,400</b>. Enrolment worked out from the circular: <b>624 learners</b>. Split by vote head:</div>
       <div class="hbar"><span>Learning materials</span><div><i style="width:100%"></i></div><span>186,264</span></div>
@@ -517,20 +517,20 @@ const sports = {
   eyebrow: "Zaroda Sports · school and open championships, ball games and athletics",
   headline: "Run your championship like a pro, <em>from registration to champions.</em>",
   sub: "Team registration, call-room check-in, live results, standings, medal tables and printable result sheets.",
-  sample: "Rongo Sub-County Ball Games",
+  sample: "Sinakuru Sub-County Ball Games",
   mock: `<div class="scr"><div class="bar">Football · Boys U16 · Group A <i>live</i></div><table>
       <tr><th>Team</th><th class="r">P</th><th class="r">W</th><th class="r">D</th><th class="r">L</th><th class="r">GD</th><th class="r">Pts</th></tr>
-      <tr><td>Uriri Secondary</td><td class="r">3</td><td class="r">3</td><td class="r">0</td><td class="r">0</td><td class="r">+7</td><td class="r"><b>9</b></td></tr>
+      <tr><td>Sinakuru Secondary</td><td class="r">3</td><td class="r">3</td><td class="r">0</td><td class="r">0</td><td class="r">+7</td><td class="r"><b>9</b></td></tr>
       <tr><td>Oyani Mixed</td><td class="r">3</td><td class="r">1</td><td class="r">1</td><td class="r">1</td><td class="r">+1</td><td class="r"><b>4</b></td></tr>
       <tr><td>Kanyamkago High</td><td class="r">3</td><td class="r">1</td><td class="r">0</td><td class="r">2</td><td class="r">−2</td><td class="r"><b>3</b></td></tr>
       <tr><td>Rongo Boys</td><td class="r">3</td><td class="r">0</td><td class="r">1</td><td class="r">2</td><td class="r">−6</td><td class="r"><b>1</b></td></tr></table>
-      <div class="pad" style="padding-top:0"><div class="alert ok">Uriri Secondary and Oyani Mixed go through to the semi-finals automatically.</div></div></div>
+      <div class="pad" style="padding-top:0"><div class="alert ok">Sinakuru Secondary and Oyani Mixed go through to the semi-finals automatically.</div></div></div>
     <div class="row" style="margin-top:2.5mm"><div class="scr"><div class="bar">Athletics · Girls 1500m final</div><table>
       <tr><th>Pos</th><th>Athlete</th><th>Bib</th><th class="r">Time</th></tr>
       <tr><td>1</td><td>Faith Chebet</td><td>214</td><td class="r">4:41.30</td></tr><tr><td>2</td><td>Mercy Akoth</td><td>187</td><td class="r">4:43.05</td></tr><tr><td>3</td><td>Joy Wanjiru</td><td>232</td><td class="r">4:47.88</td></tr></table></div>
       <div class="scr"><div class="bar">Medal table</div><table>
       <tr><th>School</th><th class="r">🥇</th><th class="r">🥈</th><th class="r">🥉</th></tr>
-      <tr><td>Uriri Sec.</td><td class="r">6</td><td class="r">3</td><td class="r">4</td></tr><tr><td>Rongo Girls</td><td class="r">4</td><td class="r">5</td><td class="r">2</td></tr><tr><td>Oyani Mixed</td><td class="r">2</td><td class="r">4</td><td class="r">5</td></tr></table></div></div>`,
+      <tr><td>Sinakuru Sec.</td><td class="r">6</td><td class="r">3</td><td class="r">4</td></tr><tr><td>Rongo Girls</td><td class="r">4</td><td class="r">5</td><td class="r">2</td></tr><tr><td>Oyani Mixed</td><td class="r">2</td><td class="r">4</td><td class="r">5</td></tr></table></div></div>`,
   gets: [
     "<b>Event setup and team registration</b> by schools online",
     "<b>Heats, lane seeding and call-room check-in</b>",
