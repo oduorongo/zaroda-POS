@@ -9,6 +9,8 @@ The school never sees your back office. Each school gets its own **sign-in to yo
    - **Send your joining link** (Schools → **Invite schools to join**: copy it, or share it on WhatsApp, by text or email). The school fills in its name, contact person, phone, email, county and address, and **chooses its own PIN**. You get an email, and the school appears under **Asking to join**. Use **Change** to set its credit days and limit, then **Approve** (the school is told it can sign in) or **Turn down**. A school cannot sign in or order until you approve it. A school cannot join twice: the form refuses a phone number or a **school name** you already have (spelling, punctuation and short forms like *Sec.* or *Sch.* do not count as a different name). **Stop new schools joining** switches the link off.
    - **Add it yourself** (Schools): its name, contact person, phone, email, **credit days** (how long it has to pay) and, if you like, a **credit limit**. Zaroda gives the school a **PIN**, shown once: share it with the school together with your **ordering link** (shown on Schools).
 
+   - **Put a poster on your door**: Schools → **Print a poster for your door** makes an A4 poster with a QR code to your joining link. Print it, save it as a PDF, or download only the QR code.
+
    A school that buys from several suppliers on Zaroda joins each one with the **same email and phone**: each supplier keeps its own account for the school, with its own PIN, prices and credit terms. A school you supply under a tender or contract is still added here first.
 2. **Put items on the school price list** (School price list): choose which products schools can order and, if it differs from your shop price, the **school price**. Prices are before VAT; the VAT comes from each product's tax class. Schools only see prices after they sign in.
 3. **The school orders**: it signs in with its phone and PIN, picks the items and quantities and gives its own **LPO number**. You and your managers get an alert and an email.
@@ -18,6 +20,14 @@ The school never sees your back office. Each school gets its own **sign-in to yo
 7. **Send a statement**: each school's statement shows its invoices, payments, credit notes and how old the balance is. The school sees the same in its portal.
 
 Every invoice is also recorded as a sale (payment **On account**), so your Sales, Reports, Profit & loss, books and KRA eTIMS all include school business.
+
+### Bring in past balances (starting on Zaroda)
+What schools owed you, and what you owed your suppliers, on the day you start: Schools → **Bring in past balances** (or **Bring in past balances** on Supplier bills).
+1. Download the template (CSV) or type the rows: the school or supplier, the old invoice number, its date, the amount and the due date.
+2. Zaroda checks everything first and shows any problem by row. Schools and suppliers you already have are matched by name, however it is spelled ("Ltd" = "Limited"). A new school needs a phone number and gets a PIN, shown once (download the list).
+3. Press save: each balance becomes an **opening invoice (OB-)** or **opening bill**, owed, aged, chased and paid like any other. The statement shows **Balance brought forward**.
+
+These are not sales or purchases: no stock moves, nothing goes to KRA eTIMS, and they are left out of the profit report. A mistake is voided like any invoice.
 
 ### The school screens
 

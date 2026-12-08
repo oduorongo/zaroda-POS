@@ -18,6 +18,7 @@ You can do everything.
 - **Reports**: all eight reports. Download any of them as Excel, or print or save them as PDF.
 - **Offices & API** (Enterprise plan): branch offices, custom roles and read-only API keys.
 - **Accounts**: the company books, kept for you (see **Accounts** below). Only you can close a period.
+- **Bring in your records** (Settings menu; Director and managers): bring your suppliers, products with opening stock, customers and what you owe suppliers from spreadsheets instead of typing them. Download each template, fill it in and upload it. Every file is checked first and nothing is saved until **Import**; an import can be undone within 14 days.
 
 ## Contracts Manager
 - Same overview on **Home** as the Director.

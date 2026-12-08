@@ -82,6 +82,16 @@ Do this once, as the owner or a manager, in the back office under **Money → KR
 
 **Test first, then live.** Zaroda starts you on KRA's **test** system, where nothing counts as a real tax record, so you can practise safely. Zaroda opens **live** KRA for your business; then disconnect, switch to live and connect each branch again with the live details KRA gave you.
 
+### While you wait for KRA: use KRA's eTIMS app
+KRA's approval can take a while. Meanwhile, when a customer insists on an eTIMS receipt, issue it on **KRA's own eTIMS app** (free on the Play Store and App Store) and keep the record in Zaroda:
+1. Under **Money → KRA eTIMS**, tick **Issue eTIMS invoices on KRA's app or website**.
+2. At the till, the cashier taps **Customer wants an eTIMS invoice** after the sale and types the customer's KRA PIN and name.
+3. A manager opens **Sales → eTIMS invoices waiting**. For each sale Zaroda shows exactly what to type in KRA's app: every item with quantity, price with VAT, discount % and KRA tax type (A Exempt, B VAT 16%, C Zero rated, D Non-VAT, E VAT 8%), and the total. On an Android phone, **Open the eTIMS app** opens KRA's app; on a computer, scan the QR code to carry the sale to your phone.
+4. In KRA's app: **Sales** → green menu → **Search Item** → quantity → customer's PIN → **Query** → **Confirm** → **Payment** → **Confirm** → **Finished Print Journal** or **Send SMS**. Register each item once first under **Admin Menu → Item Management**.
+5. Type KRA's receipt number (**R#**) back in Zaroda and save. Zaroda can WhatsApp or text it to the customer.
+
+This is only for customers who ask: your other sales are not sent to KRA this way. Once KRA approves your business, untick this switch, then switch on **Send sales to KRA**: from then on every sale is sent by itself.
+
 ### If you already use another till system
 
 If your shop sells in-store on another POS that already sends its sales to KRA, and you use Zaroda for your **online shop**, tick **Send only my online shop's sales**. Zaroda then sends only the orders paid in your online shop, and no stock reports, so KRA does not get your stock twice.
@@ -136,7 +146,7 @@ The same screen has the **PLU report** (every item sold between two dates, with 
 | "My neighbour does not use it." | The law covers your neighbour too. When KRA checks, you are ready and they are not, and buyers like schools and hotels come to you because you can give them an eTIMS invoice. |
 | "KRA will see all my money and tax me more." | KRA taxes **profit**, not sales. With Zaroda your costs are recorded too, so you pay only on real profit. Without records KRA can estimate, and an estimate is usually higher. |
 | "I am too small for KRA." | Small businesses must also use eTIMS. Being small most likely means you do not charge VAT, so eTIMS costs you nothing on your prices. |
-| "KRA has a free eTIMS app." | It does. But you would type every sale twice: once in your books and once in the app. Zaroda does it by itself with every sale, and also counts your stock, takes M-Pesa and shows your profit. |
+| "KRA has a free eTIMS app." | It does. But you would type every sale twice: once in your books and once in the app. Zaroda does it by itself with every sale, and also counts your stock, takes M-Pesa and shows your profit. While KRA approves your business, Zaroda helps you use KRA's app for the customers who ask (see part 6). |
 | "What if the internet goes off?" | The till keeps selling for cash. Sales are sent to KRA when the connection is back. |
 
 ## 10. What never to do

@@ -12,6 +12,7 @@ A hotel runs on **rooms and stays**: a guest books, checks in, runs up a bill (t
    - your **cancellation policy** (how many days before arrival a guest can cancel for free, and what share you keep after that);
    - the time of the **night audit** and whether guests get texts.
 4. Each room type gets a product named **Room: <type>** on Products; its tax class sets the tax.
+5. **Room booking poster**: on Rooms & housekeeping, tap **Print a room booking poster**. Its QR code opens your hotel on the marketplace's **Hotels** page, where guests see your rooms, prices and free dates and book with M-Pesa. Tick **Show on the marketplace's Hotels page** on at least one room type first; the poster page warns you if guests would find nothing to book.
 
 ### A stay, step by step
 1. **Book**: on **Front desk → New booking**, or the guest books on the Zaroda marketplace and pays a deposit by M-Pesa. Both use the same rooms, so a room is never sold twice.
