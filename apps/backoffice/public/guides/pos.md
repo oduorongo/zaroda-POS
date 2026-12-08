@@ -145,11 +145,12 @@ On **Suppliers**, add each supplier with their contacts, **payment terms** (how 
 1. **Purchase Orders → New purchase order**: choose the supplier and branch and add the items with quantities and prices.
 2. When the goods arrive, open the order and **receive** them: enter what actually came (part deliveries are fine) and anything **damaged**. Received goods go into stock at the price paid.
 3. Tick **Record what we now owe** to make the **supplier bill** at the same time, with the supplier's invoice number, the **VAT** on it and its **eTIMS invoice number**.
+4. **Forgot to tick it, or the invoice came later?** Open the delivery under **Goods received** (or tap **Record bill** next to it) and use **Record the bill for this delivery**. The total comes from the prices you received the goods at; if a line had no price, type the total on the supplier's invoice. Managers and owners only, one bill per delivery.
 
 Every delivery gets a **goods received note** you can print (**Goods received**).
 
 ### Supplier bills
-**Supplier bills** shows what you owe each supplier and how late it is. Record a **payment** (cash, M-Pesa, bank or cheque) or a **credit note** (damaged goods, a price correction). **Add a bill** for an invoice that did not come with a delivery.
+**Supplier bills** shows what you owe each supplier and how late it is. Record a **payment** (cash, M-Pesa, bank or cheque) or a **credit note** (damaged goods, a price correction). **Add a bill** only for an invoice that did not come with a delivery (transport, repairs). For goods you received, record the bill from the delivery (above): a bill typed in here would count that stock in your books a second time.
 
 To claim the VAT on a bill from KRA, it needs the supplier's **KRA PIN** and the **eTIMS invoice number**, or to be linked to the invoice KRA holds (see **KRA eTIMS**). Otherwise the VAT is treated as a cost.
 
@@ -286,6 +287,15 @@ Until your business is connected to KRA through Zaroda, you can still give an eT
 
 Changing a saved number is for owners and managers. If part of the sale was refunded, issue a credit note in KRA's app too.
 
+### Your other till reports your online sales
+For a shop that already has another till system with eTIMS and sells online through Zaroda. You do not need to wait for KRA to approve Zaroda.
+1. **Switch it on once**: **Settings → eTIMS → My other till system reports my online sales to KRA**. Zaroda then sends none of your sales to KRA. (It cannot be on while **Send sales** is on, so no sale reaches KRA twice.)
+2. **Each day**, open **Online orders to report**. **Waiting** shows every order without a KRA number; **A day** shows any day's orders. Each order lists its items with quantity, price (VAT included), discount and KRA **tax type**.
+3. **On your till**, put each order through as **its own sale** (one eTIMS invoice per order, not one for the whole day).
+4. **Back in Zaroda**, type the **KRA invoice number** your till printed and **Save**. Or **Download the list (CSV)**, fill in the **KRA invoice number** column and **Upload the filled-in list**: Zaroda matches each row by order number and tells you about any it could not use.
+
+The customer then sees the KRA invoice number on their order. Owners and managers get a reminder each morning while orders from earlier days have no number. Cashiers and supervisors can save numbers; changing one already saved is for owners and managers. If part of an order was refunded, issue a credit note on your till too.
+
 ---
 
 ## Online shop (add-on)
@@ -328,7 +338,7 @@ Each sales team's training businesses can have the online shop switched on by Za
 
 <!-- not: HOTEL -->
 ### Online orders
-**Online Orders**: **accept** a paid order, **prepare** it, and hand it over (pickup, or delivery by a rider). Delivery is by your own riders or Zaroda's approved riders, who quote a delivery fee the buyer accepts and are paid cash on delivery.
+**Online Orders**: **accept** a paid order, **prepare** it, and hand it over (pickup, or delivery by a rider). If your own till system reports your online sales to KRA, see **Your other till reports your online sales** under **KRA eTIMS**. Delivery is by your own riders or Zaroda's approved riders, who quote a delivery fee the buyer accepts and are paid cash on delivery.
 
 <!-- not: HOTEL -->
 ### The shopper's convenience fee
