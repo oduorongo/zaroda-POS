@@ -23,10 +23,10 @@ export default function PricingClient() {
         </p>
         <p className="mt-4 text-3xl font-bold text-foreground">
           No commission
-          <span className="text-sm font-normal text-secondary-500"> - shoppers pay a 3% convenience fee on top of their order</span>
+          <span className="text-sm font-normal text-secondary-500"> - shoppers pay a 3% convenience fee on top of their order (at most KES 1,230)</span>
         </p>
         <ul className="mt-4 grid gap-2 text-sm text-secondary-600 sm:grid-cols-2">
-          <li>✓ Nothing is taken from your sales: the 3% convenience fee is paid by your shopper, on top of the price</li>
+          <li>✓ Nothing is taken from your sales: the 3% convenience fee (never more than KES 1,230) is paid by your shopper, on top of the price</li>
           <li>✓ Delivery fees are not charged commission, and Zaroda takes no cut of them</li>
           <li>✓ Shoppers pay you directly, through Tuma or your own M-Pesa Paybill or Till, not through us</li>
           <li>✓ Online orders appear as normal sales in your reports</li>

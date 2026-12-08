@@ -59,6 +59,8 @@ export interface Shop {
   deliveryRadiusKm?: number | null;
   /** Added to the cart at checkout (e.g. 0.03 = 3%, rounded to the nearest shilling); the shop collects it and passes it to Zaroda. */
   convenienceFeeRate: number;
+  /** The fee never goes above this many shillings (KES 1,230). */
+  convenienceFeeCap?: number;
   /** A sales team training shop: checkout pretends to pay, nothing is real. */
   practice?: boolean;
   location: { branchName: string; county: string | null; subCounty: string | null } | null;

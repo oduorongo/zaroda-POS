@@ -1,5 +1,13 @@
 # Changelog
 
+## Online shop: convenience fee capped at KES 1,230 (2026-12-08)
+
+- The shopper's convenience fee is now 3% of the items or KES 1,230, whichever is lower. It never goes above KES 1,230, and never above 3% even for a shop with a higher rate set; a shop with a lower rate keeps it.
+- Charged on the server at checkout and shown the same way in the cart and at checkout. Once the cap is reached the line reads "Convenience fee (3%, capped at KES 1,230)".
+- Orders already placed keep the fee they were charged.
+- Guides, pricing page and sign-up page say "at most KES 1,230".
+- No DB step.
+
 ## School orders: schools type in items not on the price list (2026-12-08)
 
 - **School portal → New order → Type in an item**: a school describes an item and how many it needs, with no price. An order can be typed-in items only.

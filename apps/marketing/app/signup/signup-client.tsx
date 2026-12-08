@@ -165,7 +165,7 @@ export default function SignupClient() {
         {rental
           ? "Free for up to 5 occupied units, no card required. Add your properties and tenants right away, and upgrade only when you need more."
           : onlineOnly
-            ? "Free, with no monthly fee: keep your current POS for in-store sales. Shoppers pay a 3% convenience fee on their orders."
+            ? "Free, with no monthly fee: keep your current POS for in-store sales. Shoppers pay a 3% convenience fee on their orders, at most KES 1,230."
             : "14 days, no card required. Set up your first branch and register now."}
       </p>
 

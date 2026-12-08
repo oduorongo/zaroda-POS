@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { CONVENIENCE_FEE_CAP, convenienceFeeRate } from './convenience-fee';
 import { OnlineOrderStatus } from '@prisma/client';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { TenantTx } from '../common/prisma/tenant-scoped-prisma.service';
@@ -299,8 +300,9 @@ export class ShopCatalogService {
         deliveryReach: shop.deliveryReach,
         deliveryRadiusKm: shop.deliveryRadiusKm,
         practice: shop.practice,
-        // Added to the cart at checkout (rounded to the nearest shilling); the shop collects it and sends it to Zaroda.
-        convenienceFeeRate: shop.commissionRate ?? DEFAULT_COMMISSION_RATE,
+        // Added to the cart at checkout (rounded to the nearest shilling, at most the cap); the shop collects it and sends it to Zaroda.
+        convenienceFeeRate: convenienceFeeRate(shop.commissionRate ?? DEFAULT_COMMISSION_RATE),
+        convenienceFeeCap: CONVENIENCE_FEE_CAP,
         location: branch ? { branchName: branch.name, county: normalizeCounty(branch.county) ?? branch.county, subCounty: branch.subCounty } : null,
         products: products.map((p) => ({
           id: p.id,

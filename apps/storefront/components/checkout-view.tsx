@@ -11,7 +11,7 @@ import { displayPhone, formatQty, kes, variantTitle } from "../lib/format";
 import { checkoutDetails, guestOrderPath, rememberCheckoutDetails, rememberGuestOrder } from "../lib/remember";
 import type { Shop } from "../lib/types";
 import AuthForm from "./auth-form";
-import { cartTotals, percentLabel } from "./cart-summary";
+import { cartTotals, feeLabel } from "./cart-summary";
 import PracticeBanner from "./practice-banner";
 import { useStore } from "./store-provider";
 
@@ -85,7 +85,7 @@ export default function CheckoutView({ shop }: { shop: Shop }) {
     // cartFor changes identity whenever the cart does, which is what we want.
   }, [shop, cartFor]);
 
-  const { amountDue, items: itemsTotal, fee } = cartTotals(lines, shop.convenienceFeeRate);
+  const { amountDue, items: itemsTotal, fee, capped } = cartTotals(lines, shop.convenienceFeeRate, shop.convenienceFeeCap);
   // Where the shop delivers: within a distance of its pin (needs the shopper's location), its counties, or anywhere in Kenya.
   const byDistance = shop.deliveryReach === "RADIUS" && Boolean(shop.deliveryRadiusKm) && shop.lat != null && shop.lng != null;
   const anywhere = shop.deliveryReach === "KENYA";
@@ -384,7 +384,7 @@ export default function CheckoutView({ shop }: { shop: Shop }) {
                 <span className="font-mono">{kes(itemsTotal)}</span>
               </div>
               <div className="flex justify-between">
-                <span>Convenience fee ({percentLabel(shop.convenienceFeeRate)})</span>
+                <span>Convenience fee ({feeLabel(shop.convenienceFeeRate, shop.convenienceFeeCap, capped)})</span>
                 <span className="font-mono">{kes(fee)}</span>
               </div>
             </div>
