@@ -44,9 +44,9 @@ export default function ChooseApp() {
           <a
             key={app.name}
             href={app.href}
-            className="group flex flex-col rounded-xl border border-border bg-surface p-5 no-underline transition-colors hover:border-[#c99a2e]"
+            className="group flex flex-col rounded-xl border border-border bg-surface p-5 no-underline transition-colors hover:border-[#d4af37]"
           >
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#c99a2e]">{app.who}</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#f5820a]">{app.who}</span>
             <span className="mt-1 text-lg font-bold text-foreground">{app.name}</span>
             <span className="mt-2 flex-1 text-sm text-secondary-500">{app.description}</span>
             <span className="mt-4 text-sm font-semibold text-primary-600 group-hover:underline">{app.cta} →</span>

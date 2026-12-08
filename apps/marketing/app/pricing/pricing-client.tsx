@@ -15,8 +15,8 @@ export default function PricingClient() {
       <div className="mt-12">
         <PricingSection />
       </div>
-      <section id="online-shop" className="mt-16 rounded-xl border border-[#c99a2e]/60 bg-surface p-6 sm:p-8">
-        <span className="text-xs font-semibold uppercase tracking-wider text-[#c99a2e]">Add-on</span>
+      <section id="online-shop" className="mt-16 rounded-xl border border-[#d4af37]/60 bg-surface p-6 sm:p-8">
+        <span className="text-xs font-semibold uppercase tracking-wider text-[#f5820a]">Add-on</span>
         <h2 className="mt-1 text-2xl font-bold text-foreground">Online Shop</h2>
         <p className="mt-2 text-secondary-500">
           Sell your till stock online, take M-Pesa payments and offer delivery by riders. Switch it on for your business whenever you are ready.

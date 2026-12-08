@@ -30,7 +30,7 @@ export default function OnlineShopSection({ heading = "Sell online, from the sto
     <section id="online-shop" className="border-y border-border bg-surface py-16">
       <div className="mx-auto max-w-6xl px-6">
         <div className="mx-auto max-w-2xl text-center">
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#c99a2e]">New: Online Shop</span>
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#f5820a]">New: Online Shop</span>
           <h2 className="mt-2 text-2xl font-bold text-foreground">{heading}</h2>
           <p className="mt-2 text-secondary-500">
             Your till, your stock and your sales reports stay in one place. Orders placed online are recorded as normal sales.
@@ -39,7 +39,7 @@ export default function OnlineShopSection({ heading = "Sell online, from the sto
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {POINTS.map((p) => (
             <div key={p.title} className="rounded-xl border border-border bg-background p-5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#060f26] text-[#c99a2e]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0f1f45] text-[#f5820a]">
                 <p.icon size={20} />
               </div>
               <h3 className="mt-3 font-semibold text-foreground">{p.title}</h3>

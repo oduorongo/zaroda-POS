@@ -1,3 +1,4 @@
+import Hero from "../components/hero";
 import type { Metadata } from "next";
 import { RentalsSection } from "../components/rentals-section";
 import Link from "next/link";
@@ -28,6 +29,8 @@ const INTEGRATIONS = [
   },
 ];
 
+const TRADES = ["Supermarkets & minimarts", "Hardware", "Agrovets", "Wines & spirits", "Restaurants & cafés", "Pharmacies", "Hotels & lodges", "Salons & spas", "School suppliers"];
+
 const STEPS = [
   {
     step: "1",
@@ -49,43 +52,22 @@ const STEPS = [
 export default function LandingPage() {
   return (
     <main>
-      <section className="mx-auto max-w-4xl px-6 py-20 text-center">
-        {/* eslint-disable-next-line @next/next/no-img-element -- fixed brand asset */}
-        <img src="/zaroda-logo-navy-gold.png" alt="Zaroda Solutions" width={160} height={132} className="mx-auto mb-6 h-32 w-auto" />
-        <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-          Zaroda Shop — the POS & ERP that runs your whole business
-        </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-lg text-secondary-500">
-          More than a till: one system for selling, stock, buying, staff and payroll, and books that keep
-          themselves, with M-Pesa and KRA eTIMS built in. No hardware to buy, no server to run — just a monthly
-          fee and a phone or tablet. And when you are ready, sell online with delivery by riders.
-        </p>
-        <div className="mt-8 flex items-center justify-center gap-4">
-          <Link href="/signup" className="rounded-md bg-primary-600 px-6 py-3 font-semibold text-white hover:bg-primary-700">
-            Start your 14-day free trial
-          </Link>
-          <Link href="/pricing" className="rounded-md border border-border px-6 py-3 font-semibold text-foreground hover:bg-secondary-500/5">
-            See pricing
-          </Link>
-        </div>
-        <p className="mt-3 text-xs text-secondary-400">No card required to start.</p>
-      </section>
+      <Hero />
 
       <ChooseApp />
 
       <section className="border-y border-border bg-surface py-8">
-        <div className="mx-auto max-w-5xl px-6">
-          <p className="text-center text-xs font-semibold uppercase tracking-wide text-secondary-400">
-            Trusted by shops across Kenya
-          </p>
-          <div className="mt-6 grid grid-cols-2 gap-6 sm:grid-cols-4">
-            {["Retail shop", "Restaurant", "Hardware store"].map((label) => (
-              <div
-                key={label}
-                className="flex h-16 items-center justify-center rounded-md border border-dashed border-border text-xs font-medium text-secondary-400"
+        <div className="mx-auto max-w-5xl px-6 text-center">
+          <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#f5820a]">Made for your trade</p>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            {TRADES.map((t) => (
+              <Link
+                key={t}
+                href="/industries"
+                className="rounded-full border border-border bg-background px-4 py-1.5 text-sm font-medium text-foreground no-underline hover:border-[#d4af37]"
               >
-                {label}
-              </div>
+                {t}
+              </Link>
             ))}
           </div>
         </div>
