@@ -48,6 +48,7 @@ export default function SchoolPricesPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [raise, setRaise] = useState("");
+  const [off, setOff] = useState("");
   const [problems, setProblems] = useState<string[]>([]);
 
   const canEdit = session?.role === "OWNER" || session?.role === "MANAGER";
@@ -136,6 +137,23 @@ export default function SchoolPricesPage() {
     setNotice(`${shown.length} ${shown.length === 1 ? "product now has its" : "products now have their"} school price${pct ? `, and counter prices ${pct}% higher (to the shilling)` : ""}. Check them, then tap Save changes.`);
   }
 
+  /** School prices become the counter price less a percentage, rounded to the shilling. */
+  function discountSchoolPrices() {
+    const pct = Number(off);
+    if (off.trim() === "" || !(pct > 0 && pct < 100)) return setError("Type the discount as a number between 1 and 99, like 10.");
+    setError(null);
+    setProblems([]);
+    setEdits((all) => {
+      const next = { ...all };
+      for (const r of shown) {
+        const e = all[r.variantId];
+        next[r.variantId] = { onSchoolList: true, schoolPrice: String(Math.round(counter(r) * (1 - pct / 100))), ...(e?.price !== undefined ? { price: e.price } : {}) };
+      }
+      return next;
+    });
+    setNotice(`${shown.length} ${shown.length === 1 ? "product now has a school price" : "products now have school prices"} ${pct}% below the counter price (to the shilling). Check them, then tap Save changes.`);
+  }
+
   function download() {
     const out = shown.map((r) => {
       const c = current(r);
@@ -217,7 +235,7 @@ export default function SchoolPricesPage() {
         )}
 
         {canEdit && rows && rows.length > 0 && (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <section className="space-y-2 rounded-lg border border-border bg-surface p-3">
               <h2 className="text-sm font-semibold">Your prices are school prices?</h2>
               <p className="text-xs text-secondary-500">If the prices you brought in are what schools pay, keep them as school prices in one go. You can also raise your counter (walk-in) prices by a percentage at the same time.</p>
@@ -227,6 +245,17 @@ export default function SchoolPricesPage() {
               </label>
               <button onClick={keepAsSchoolPrices} disabled={shown.length === 0} className={ghost}>
                 Keep {search || onlyListed ? `the ${shown.length} shown` : `all ${shown.length}`} as school prices
+              </button>
+            </section>
+            <section className="space-y-2 rounded-lg border border-border bg-surface p-3">
+              <h2 className="text-sm font-semibold">Schools pay less than the counter?</h2>
+              <p className="text-xs text-secondary-500">Set every school price a percentage below its counter (walk-in) price. The counter prices stay as they are. You can still change single items below.</p>
+              <label className="block text-xs text-secondary-500">
+                Schools pay less by (%)
+                <input type="number" min={1} max={99} step="0.5" value={off} onChange={(e) => setOff(e.target.value)} placeholder="e.g. 10" className={`${field} mt-1 w-full`} />
+              </label>
+              <button onClick={discountSchoolPrices} disabled={shown.length === 0} className={ghost}>
+                Give {search || onlyListed ? `the ${shown.length} shown` : `all ${shown.length}`} {off.trim() && Number(off) > 0 ? `${off}% off` : "a discount"}
               </button>
             </section>
             <section className="space-y-2 rounded-lg border border-border bg-surface p-3">
