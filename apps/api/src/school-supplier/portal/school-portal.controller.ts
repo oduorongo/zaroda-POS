@@ -13,6 +13,7 @@ import { Throttle } from '@nestjs/throttler';
 import { Public } from '../../auth/public.decorator';
 import {
   AcceptQuoteDto,
+  AcceptPricesDto,
   CancelOrderDto,
   ConfirmReceiptDto,
   RetentionRequestDto,
@@ -112,6 +113,17 @@ export class SchoolPortalController {
     @Body() dto: CancelOrderDto,
   ) {
     return this.portal.cancelOrder(who, id, dto.reason);
+  }
+
+  /** The school accepts the prices of the items it typed in (and may leave some out). */
+  @Post('orders/:id/accept-prices')
+  @HttpCode(200)
+  acceptPrices(
+    @CurrentSchool() who: SchoolIdentity,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: AcceptPricesDto,
+  ) {
+    return this.portal.acceptPrices(who, id, dto);
   }
 
   @Get('deliveries/:id')

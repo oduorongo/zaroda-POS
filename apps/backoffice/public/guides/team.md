@@ -300,7 +300,7 @@ These are your **best customers for the online shop**. They already believe in s
 1. **Add the school:** send it the joining link, or add it yourself. Set how many days it has to pay (the credit days).
 2. **School price list:** choose which products schools can order and at what price. For a long list, the supplier downloads it, types the school prices in Excel and uploads it back. If the prices it brought in were school prices, **Keep all as school prices** fixes them in one go and can set the walk-in prices a percentage lower (or higher) than the school prices.
 3. **The school orders:** it signs in on the supplier's ordering page with its phone and PIN, and gives its own order number (the LPO).
-4. **Confirm the order,** after checking the LPO.
+4. **Confirm the order,** after checking the LPO. If the school typed in items that are not on the price list, the supplier adds each one at a price (one of its products, or a new one made right there) or says it cannot supply it. The school then accepts the prices before anything is delivered.
 5. **Deliver,** all at once or in parts. Each delivery makes a **delivery note** and an **invoice**, and the stock goes down.
 6. **Get paid:** record the cheque, bank transfer or M-Pesa. The payment clears the oldest invoice first, and a receipt is made.
 7. **Statement:** each school can see what it owes. Late payers show up in **Chasing**.
@@ -313,9 +313,9 @@ Each supplier gets its own **online ordering page** for schools. The school neve
 
 1. **Join:** the supplier shares its **joining link** by WhatsApp, SMS or email. The school fills in its name, contact person, phone, email and county, and **chooses its own PIN**. The supplier approves it and sets its credit days. (Or the supplier adds the school and gives it a PIN and the ordering link.)
 2. **Sign in:** the school opens the ordering link and signs in with its **phone number and PIN**. Only then can it see prices.
-3. **New order:** the school searches the supplier's **school price list**, picks items and quantities, types its **LPO number** and sends the order. The supplier gets an alert and an email.
+3. **New order:** the school searches the supplier's **school price list**, picks items and quantities, types its **LPO number** and sends the order. The supplier gets an alert and an email. Something not on the list? The school taps **Type in an item**, describes it and says how many. The supplier prices it, and the school sees **Prices for you to accept** under My orders. It unticks anything it does not want and taps **Accept the prices**. Nothing is delivered until it does.
 4. **Quotations:** if the supplier sent a quotation, the school can **accept** it there, and it becomes an order at the quoted prices.
-5. **My orders:** the school follows each order: waiting for the supplier, confirmed and on its way, part delivered, delivered. When the goods arrive, it taps **We received these goods** and types who received them.
+5. **My orders:** the school follows each order: waiting for the supplier, prices to accept, confirmed and on its way, part delivered, delivered. When the goods arrive, it taps **We received these goods** and types who received them.
 6. **Invoices and statement:** the school sees every invoice, credit note and payment receipt, and how much it owes. It can print its statement.
 7. **Tender adverts:** the school can post what it wants to buy, and suppliers on Zaroda get an email so they can bid.
 

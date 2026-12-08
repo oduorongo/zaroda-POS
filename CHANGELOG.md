@@ -1,5 +1,14 @@
 # Changelog
 
+## School orders: schools type in items not on the price list (2026-12-08)
+
+- **School portal → New order → Type in an item**: a school describes an item and how many it needs, with no price. An order can be typed-in items only.
+- **School orders** (back office): typed-in items show under **Typed in by the school**. For each, the supplier adds **one of its products** at a price for the school, or makes **a new product** right there (name, counter price, VAT; it goes on the school price list), or marks it **Can't supply** with a reason. **Undo** takes an answer back while the order is new.
+- The order cannot be confirmed until every typed-in item is answered. Confirming an order with priced typed-in items sends it to the new status **School to accept prices** (filter on School orders), and the school gets an SMS or email.
+- **School portal → My orders**: the school sees the prices, unticks any typed-in item it does not want and taps **Accept the prices** with its name. The order is then confirmed and can be delivered. It can still withdraw the order instead.
+- Guides: school supplier and team guides.
+- **DB step:** migration `20270210100000_school_typed_items` (new table `school_order_requests`, new order status `AWAITING_SCHOOL`, two columns on `school_orders`), then re-run `rls.sql` (row-level security for the new table).
+
 ## School price list: counter prices lower than school prices (2026-12-08)
 
 - **Keep all as school prices** can now set counter (walk-in) prices a percentage **lower** than the school prices, the usual case for a school supplier, as well as higher. Rounded to the shilling; check, then **Save changes**.

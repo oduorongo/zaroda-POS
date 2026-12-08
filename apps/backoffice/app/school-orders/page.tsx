@@ -39,7 +39,7 @@ interface Order {
   contract: { id: string; contractNumber: string; title: string } | null;
   lpoVerifiedAt: string | null;
   lpoVerifiedByName: string | null;
-  status: "SUBMITTED" | "CONFIRMED" | "PARTIALLY_DELIVERED" | "DELIVERED" | "CANCELLED";
+  status: "SUBMITTED" | "AWAITING_SCHOOL" | "CONFIRMED" | "PARTIALLY_DELIVERED" | "DELIVERED" | "CANCELLED";
   school: { id: string; name: string; phone: string };
   notes: string | null;
   deliveryAddress: string | null;
@@ -51,11 +51,32 @@ interface Order {
   cancelledBy: string | null;
   balanceClosedNote: string | null;
   hasBalance: boolean;
+  schoolAcceptedBy: string | null;
+  typedItems: TypedItem[];
   deliveries: Delivery[];
   lines: Line[];
   subtotal: number;
   taxAmount: number;
   total: number;
+}
+interface TypedItem {
+  id: string;
+  description: string;
+  quantity: number;
+  status: "PENDING" | "ADDED" | "UNAVAILABLE";
+  lineId: string | null;
+  supplierNote: string | null;
+}
+interface Product {
+  variantId: string;
+  title: string;
+  sku: string;
+  price: number;
+  schoolPrice: number | null;
+}
+interface TaxClass {
+  id: string;
+  name: string;
 }
 interface Branch {
   id: string;
@@ -72,16 +93,130 @@ const shortOf = (o: Order, l: Line, stock: Record<string, number>, reserved: Rec
 };
 const kes = (n: number) => `KES ${n.toLocaleString("en-KE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const field = "mt-1 w-full rounded-md border border-border bg-surface p-2 text-sm";
-const STATUS_LABEL: Record<Order["status"], string> = { SUBMITTED: "Waiting for you", CONFIRMED: "Confirmed", PARTIALLY_DELIVERED: "Balance to deliver", DELIVERED: "Delivered", CANCELLED: "Cancelled" };
-const STATUS_TONE: Record<Order["status"], string> = { SUBMITTED: "bg-amber-900 text-amber-200", CONFIRMED: "bg-blue-900 text-blue-200", PARTIALLY_DELIVERED: "bg-orange-900 text-orange-200", DELIVERED: "bg-green-900 text-green-200", CANCELLED: "bg-secondary-500/20 text-secondary-500" };
+const STATUS_LABEL: Record<Order["status"], string> = { SUBMITTED: "Waiting for you", AWAITING_SCHOOL: "School to accept prices", CONFIRMED: "Confirmed", PARTIALLY_DELIVERED: "Balance to deliver", DELIVERED: "Delivered", CANCELLED: "Cancelled" };
+const STATUS_TONE: Record<Order["status"], string> = { SUBMITTED: "bg-amber-900 text-amber-200", AWAITING_SCHOOL: "bg-purple-900 text-purple-200", CONFIRMED: "bg-blue-900 text-blue-200", PARTIALLY_DELIVERED: "bg-orange-900 text-orange-200", DELIVERED: "bg-green-900 text-green-200", CANCELLED: "bg-secondary-500/20 text-secondary-500" };
 const FILTERS: [string, string][] = [
   ["SUBMITTED", "Waiting"],
+  ["AWAITING_SCHOOL", "School to accept prices"],
   ["CONFIRMED", "To deliver"],
   ["PARTIALLY_DELIVERED", "Balance to deliver"],
   ["DELIVERED", "Delivered"],
   ["CANCELLED", "Cancelled"],
   ["", "All"],
 ];
+
+const pendingTyped = (o: Order) => o.typedItems.filter((t) => t.status === "PENDING").length;
+
+/** One item the school typed in: add it as one of your products (or a new one) at a price, or say you cannot supply it. */
+function TypedItemRow({ o, t, products, taxClasses, canAnswer, busy, act }: { o: Order; t: TypedItem; products: Product[]; taxClasses: TaxClass[]; canAnswer: boolean; busy: boolean; act: (path: string, body: unknown, done: string, closeAfter?: boolean) => Promise<void> }) {
+  const [mode, setMode] = useState<"existing" | "new">("existing");
+  const [pick, setPick] = useState("");
+  const [name, setName] = useState(t.description);
+  const [counter, setCounter] = useState("");
+  const [price, setPrice] = useState("");
+  const [taxClassId, setTaxClassId] = useState("");
+  const [note, setNote] = useState("");
+  const chosen = products.find((p) => `${p.title} (${p.sku})` === pick);
+  const base = `/school-supplier/orders/${o.id}/typed-items/${t.id}`;
+  const line = o.lines.find((l) => l.id === t.lineId);
+  const money = (v: string) => /^\d+(\.\d{1,2})?$/.test(v.trim());
+  const ready = money(price) && (mode === "existing" ? !!chosen : name.trim().length >= 2 && money(counter));
+
+  return (
+    <li className="space-y-2 rounded-md border border-border p-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p>
+          <span className="font-semibold">{t.description}</span> <span className="text-secondary-500">× {t.quantity}</span>
+        </p>
+        {t.status === "ADDED" && <span className="text-xs text-green-400">Added{line ? `: ${line.title} at ${line.unitPrice.toFixed(2)}` : ""}</span>}
+        {t.status === "UNAVAILABLE" && <span className="text-xs text-secondary-500">Cannot supply{t.supplierNote ? `: ${t.supplierNote}` : ""}</span>}
+        {t.status === "PENDING" && <span className="text-xs text-amber-400">To price</span>}
+      </div>
+      {t.status !== "PENDING" && canAnswer && (
+        <button disabled={busy} onClick={() => void act(`${base}/undo`, {}, "Answer taken back.", false)} className="text-xs text-primary-600 hover:underline disabled:opacity-50">
+          Undo
+        </button>
+      )}
+      {t.status === "PENDING" && canAnswer && (
+        <div className="space-y-2">
+          <div className="flex flex-wrap gap-3 text-xs">
+            <label className="flex items-center gap-1"><input type="radio" checked={mode === "existing"} onChange={() => setMode("existing")} /> One of my products</label>
+            <label className="flex items-center gap-1"><input type="radio" checked={mode === "new"} onChange={() => setMode("new")} /> A new product</label>
+          </div>
+          {mode === "existing" ? (
+            <label className="block text-xs text-secondary-500">
+              Product
+              <input
+                list={`products-${t.id}`}
+                value={pick}
+                onChange={(e) => {
+                  setPick(e.target.value);
+                  const p = products.find((x) => `${x.title} (${x.sku})` === e.target.value);
+                  if (p) setPrice(String(p.schoolPrice ?? p.price));
+                }}
+                placeholder="Type to search your products"
+                className={field}
+              />
+              <datalist id={`products-${t.id}`}>
+                {products.map((p) => (
+                  <option key={p.variantId} value={`${p.title} (${p.sku})`} />
+                ))}
+              </datalist>
+            </label>
+          ) : (
+            <div className="grid gap-2 sm:grid-cols-3">
+              <label className="block text-xs text-secondary-500 sm:col-span-3">
+                Product name
+                <input maxLength={200} value={name} onChange={(e) => setName(e.target.value)} className={field} />
+              </label>
+              <label className="block text-xs text-secondary-500">
+                Counter price
+                <input inputMode="decimal" value={counter} onChange={(e) => setCounter(e.target.value)} placeholder="Walk-in price" className={field} />
+              </label>
+              <label className="block text-xs text-secondary-500 sm:col-span-2">
+                VAT
+                <select value={taxClassId} onChange={(e) => setTaxClassId(e.target.value)} className={field}>
+                  <option value="">No VAT class</option>
+                  {taxClasses.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          )}
+          <label className="block text-xs text-secondary-500">
+            Price for the school (before VAT)
+            <input inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} className={field} />
+          </label>
+          <div className="flex flex-wrap items-end gap-2">
+            <button
+              disabled={busy || !ready}
+              onClick={() =>
+                void act(
+                  `${base}/add`,
+                  mode === "existing"
+                    ? { variantId: chosen?.variantId, unitPrice: Number(price) }
+                    : { newProduct: { name: name.trim(), price: Number(counter), taxClassId: taxClassId || undefined }, unitPrice: Number(price) },
+                  mode === "existing" ? `${t.description} added to the order.` : `${name.trim()} made as a product, put on your school price list and added to the order.`,
+                  false,
+                )
+              }
+              className="rounded-md bg-primary-600 px-3 py-1.5 text-white hover:bg-primary-700 disabled:opacity-50"
+            >
+              Add to order
+            </button>
+          </div>
+          <div className="flex flex-wrap items-end gap-2">
+            <input maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Why not (optional)" className="min-w-0 flex-1 rounded-md border border-border bg-surface p-1.5 text-sm" />
+            <button disabled={busy} onClick={() => void act(`${base}/unavailable`, { note: note.trim() || undefined }, `${t.description}: marked as one you cannot supply.`, false)} className="rounded-md border border-border px-3 py-1.5 hover:bg-secondary-500/10 disabled:opacity-50">
+              Can&apos;t supply
+            </button>
+          </div>
+        </div>
+      )}
+    </li>
+  );
+}
 
 /** Orders from schools: confirm what you can supply, then deliver with a delivery note and invoice. */
 export default function SchoolOrdersPage() {
@@ -107,6 +242,8 @@ export default function SchoolOrdersPage() {
   const [contracts, setContracts] = useState<{ id: string; contractNumber: string; title: string }[]>([]);
   // and how much of it other confirmed orders are still waiting for
   const [reserved, setReserved] = useState<Record<string, number>>({});
+  const [products, setProducts] = useState<Product[]>([]);
+  const [taxClasses, setTaxClasses] = useState<TaxClass[]>([]);
 
   const canEdit = session?.role === "OWNER" || session?.role === "MANAGER";
 
@@ -181,6 +318,13 @@ export default function SchoolOrdersPage() {
     };
   }, [openId, orders]);
 
+  const needsProducts = !!orders?.some((o) => o.id === openId && o.status === "SUBMITTED" && pendingTyped(o) > 0);
+  useEffect(() => {
+    if (!needsProducts || products.length > 0) return;
+    void apiGet<Product[]>("/school-supplier/price-list").then(setProducts).catch(() => undefined);
+    void apiGet<TaxClass[]>("/tax-classes").then(setTaxClasses).catch(() => undefined);
+  }, [needsProducts, products.length]);
+
   function open(o: Order) {
     if (openId === o.id) {
       setOpenId(null);
@@ -194,7 +338,7 @@ export default function SchoolOrdersPage() {
     setQtys(Object.fromEntries(o.lines.map((l) => [l.id, String(o.status === "CONFIRMED" ? (l.quantityConfirmed ?? l.quantityOrdered) : o.status === "PARTIALLY_DELIVERED" ? l.balance : l.quantityOrdered)])));
   }
 
-  const lineBody = (o: Order) => o.lines.map((l) => ({ lineId: l.id, quantity: Number(qtys[l.id] ?? 0) }));
+  const lineBody = (o: Order) => o.lines.map((l) => ({ lineId: l.id, quantity: qtys[l.id] === undefined ? wanted(o, l) : Number(qtys[l.id]) }));
 
   async function act(path: string, body: unknown, done: string, closeAfter = true) {
     setBusy(true);
@@ -264,6 +408,7 @@ export default function SchoolOrdersPage() {
                   <span className={`rounded px-2 py-0.5 text-xs ${STATUS_TONE[o.status]}`}>{STATUS_LABEL[o.status]}</span>
                   <p className="mt-1 font-mono font-semibold">{kes(o.total)}</p>
                   {o.overCreditLimit && o.status === "SUBMITTED" && <p className="text-xs text-red-400">Over their credit limit</p>}
+                  {o.status === "SUBMITTED" && pendingTyped(o) > 0 && <p className="text-xs text-amber-400">{pendingTyped(o)} typed-in {pendingTyped(o) === 1 ? "item" : "items"} to price</p>}
                 </div>
               </button>
 
@@ -302,6 +447,20 @@ export default function SchoolOrdersPage() {
                       {!o.lpoVerifiedAt && (o.status === "CONFIRMED" || o.status === "PARTIALLY_DELIVERED") && <span className="text-xs text-amber-400">- not checked yet</span>}
                     </label>
                   )}
+                  {o.typedItems.length > 0 && (
+                    <div className="space-y-2">
+                      <p className="text-xs uppercase text-secondary-500">Typed in by the school (not on your price list)</p>
+                      {o.status === "SUBMITTED" && canEdit && pendingTyped(o) > 0 && (
+                        <p className="text-xs text-secondary-500">Add each one to the order at a price, or say you cannot supply it. A new product goes on your school price list, so the school can pick it next time. When you confirm, the school accepts the prices before you deliver.</p>
+                      )}
+                      <ul className="space-y-2">
+                        {o.typedItems.map((t) => (
+                          <TypedItemRow key={t.id} o={o} t={t} products={products} taxClasses={taxClasses} canAnswer={o.status === "SUBMITTED" && canEdit} busy={busy} act={act} />
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {o.lines.length > 0 && (
                   <table className="w-full">
                     <thead>
                       <tr className="text-left text-xs uppercase text-secondary-500">
@@ -350,6 +509,7 @@ export default function SchoolOrdersPage() {
                       ))}
                     </tbody>
                   </table>
+                  )}
                   {stock && (o.status === "SUBMITTED" || o.status === "CONFIRMED" || o.status === "PARTIALLY_DELIVERED") && o.lines.some((l) => shortOf(o, l, stock, reserved) > 0) && (
                     <p className="rounded-md bg-amber-950 p-2 text-xs text-amber-200">
                       {o.lines.filter((l) => shortOf(o, l, stock, reserved) > 0).length} of {o.lines.length} items are short of stock{branches.length > 1 ? ` at ${branches.find((b) => b.id === branchId)?.name ?? "this branch"}` : ""}.{" "}
@@ -368,10 +528,11 @@ export default function SchoolOrdersPage() {
                         Message to the school <span className="text-secondary-500">(optional)</span>
                         <input maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Only 80 books today" className={field} />
                       </label>
-                      <div className="flex flex-wrap gap-2">
-                        <button disabled={busy} onClick={() => void act(`/school-supplier/orders/${o.id}/confirm`, { lines: lineBody(o), note: note.trim() || undefined }, `Order ${o.orderNumber} confirmed. The school has been told.`)} className="rounded-md bg-primary-600 px-4 py-2 font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
-                          Confirm order
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button disabled={busy || pendingTyped(o) > 0} onClick={() => void act(`/school-supplier/orders/${o.id}/confirm`, { lines: lineBody(o), note: note.trim() || undefined }, o.typedItems.some((t) => t.status === "ADDED") ? `Order ${o.orderNumber}: prices sent. The school accepts them before you deliver.` : `Order ${o.orderNumber} confirmed. The school has been told.`)} className="rounded-md bg-primary-600 px-4 py-2 font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
+                          {o.typedItems.some((t) => t.status === "ADDED") ? "Confirm and send prices to the school" : "Confirm order"}
                         </button>
+                        {pendingTyped(o) > 0 && <span className="text-xs text-amber-400">Price or answer the typed-in items first.</span>}
                       </div>
                     </div>
                   )}
@@ -401,7 +562,12 @@ export default function SchoolOrdersPage() {
                     </div>
                   )}
 
-                  {(o.status === "SUBMITTED" || o.status === "CONFIRMED") && canEdit && (
+                  {o.status === "AWAITING_SCHOOL" && (
+                    <p className="rounded-md bg-purple-950 p-2 text-xs text-purple-200">Waiting for {o.school.name} to accept the prices of the items they typed in. You can deliver once they accept.</p>
+                  )}
+                  {o.schoolAcceptedBy && <p className="text-xs text-green-400">Prices accepted by {o.schoolAcceptedBy}.</p>}
+
+                  {(o.status === "SUBMITTED" || o.status === "AWAITING_SCHOOL" || o.status === "CONFIRMED") && canEdit && (
                     <div className="flex flex-wrap items-end gap-2 border-t border-border pt-3">
                       <label className="flex-1">
                         Cancel this order - reason

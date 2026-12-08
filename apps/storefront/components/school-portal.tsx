@@ -7,6 +7,7 @@ import { ApiError } from "../lib/api";
 import { kes } from "../lib/format";
 import {
   schoolAcceptQuote,
+  schoolAcceptPrices,
   schoolCancelOrder,
   schoolDeclineQuote,
   schoolQuotes,
@@ -54,6 +55,7 @@ const field = "mt-1 w-full rounded-md border border-border bg-surface p-3 text-b
 const primary = "rounded-md bg-primary-600 px-4 py-3 font-semibold text-white hover:bg-primary-700 disabled:opacity-50";
 const STATUS: Record<SchoolOrder["status"], [string, string]> = {
   SUBMITTED: ["Waiting for the supplier", "bg-warning-50 text-warning-900"],
+  AWAITING_SCHOOL: ["Prices for you to accept", "bg-warning-50 text-warning-900"],
   CONFIRMED: ["Confirmed - on its way", "bg-primary-50 text-primary-900"],
   PARTIALLY_DELIVERED: ["Part delivered - the rest is to come", "bg-warning-50 text-warning-900"],
   DELIVERED: ["Delivered", "bg-success-50 text-success-900"],
@@ -208,7 +210,7 @@ function Portal({ slug, token, onSignOut }: { slug: string; token: string; onSig
     void refresh();
   }, [refresh]);
 
-  const waiting = orders?.filter((o) => o.status === "SUBMITTED" || o.status === "CONFIRMED").length ?? 0;
+  const waiting = orders?.filter((o) => o.status === "SUBMITTED" || o.status === "AWAITING_SCHOOL" || o.status === "CONFIRMED").length ?? 0;
   const openQuotes = quotes?.filter((q) => q.status === "ISSUED").length ?? 0;
 
   return (
@@ -399,8 +401,10 @@ function NewOrder({ token, guard, onPlaced }: { token: string; guard: Guard; onP
   const [lpo, setLpo] = useState("");
   const [notes, setNotes] = useState("");
   const [wantedBy, setWantedBy] = useState("");
+  const [typed, setTyped] = useState<{ description: string; quantity: string }[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const typedReady = typed.filter((t) => t.description.trim().length >= 2 && Number(t.quantity) > 0);
 
   useEffect(() => {
     schoolPriceList(token)
@@ -434,8 +438,10 @@ function NewOrder({ token, guard, onPlaced }: { token: string; guard: Guard; onP
         notes: notes.trim() || undefined,
         requestedDate: wantedBy || undefined,
         lines: chosen.map((i) => ({ variantId: i.variantId, quantity: Number(qtys[i.variantId]) })),
+        typedItems: typedReady.map((t) => ({ description: t.description.trim(), quantity: Number(t.quantity) })),
       });
       setQtys({});
+      setTyped([]);
       setLpo("");
       setNotes("");
       setWantedBy("");
@@ -449,10 +455,13 @@ function NewOrder({ token, guard, onPlaced }: { token: string; guard: Guard; onP
   }
 
   if (!items) return <p className="py-6 text-center text-secondary-500">Loading the price list...</p>;
-  if (items.length === 0) return <p className="rounded-lg border border-border bg-surface p-4 text-sm text-secondary-500">Your supplier has not put any items on the price list yet.</p>;
 
   return (
     <div className="space-y-4">
+      {items.length === 0 ? (
+        <p className="rounded-lg border border-border bg-surface p-4 text-sm text-secondary-500">Your supplier has not put any items on the price list yet. You can still type in what you need below.</p>
+      ) : (
+      <>
       <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search the price list" className={field} />
       <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
         {shown.map((i) => (
@@ -478,6 +487,31 @@ function NewOrder({ token, guard, onPlaced }: { token: string; guard: Guard; onP
         ))}
         {shown.length === 0 && <li className="p-3 text-sm text-secondary-500">Nothing matches that.</li>}
       </ul>
+      </>
+      )}
+
+      <div className="space-y-3 rounded-lg border border-border bg-surface p-4">
+        <div>
+          <p className="font-semibold">Not on the list? Type it in</p>
+          <p className="text-xs text-secondary-500">Describe each item and how many you need. There is no price yet: the supplier adds it, and you accept the prices before anything is delivered.</p>
+        </div>
+        {typed.map((t, i) => (
+          <div key={i} className="flex items-end gap-2">
+            <label className="min-w-0 flex-1 text-sm">
+              Item
+              <input maxLength={200} value={t.description} onChange={(e) => setTyped((all) => all.map((x, j) => (j === i ? { ...x, description: e.target.value } : x)))} placeholder="e.g. Wall clock, 30 cm" className={field} />
+            </label>
+            <label className="w-24 text-sm">
+              How many
+              <input type="number" inputMode="decimal" min={0} step="any" value={t.quantity} onChange={(e) => setTyped((all) => all.map((x, j) => (j === i ? { ...x, quantity: e.target.value } : x)))} className={field} />
+            </label>
+            <button onClick={() => setTyped((all) => all.filter((_, j) => j !== i))} aria-label="Remove this item" className="mb-1 px-2 py-3 text-error-600">✕</button>
+          </div>
+        ))}
+        <button onClick={() => setTyped((all) => [...all, { description: "", quantity: "1" }])} disabled={typed.length >= 50} className="rounded-md border border-border px-4 py-2 text-sm hover:bg-secondary-500/10 disabled:opacity-50">
+          + Type in an item
+        </button>
+      </div>
 
       <div className="space-y-3 rounded-lg border border-border bg-surface p-4">
         <div className="grid gap-3 sm:grid-cols-2">
@@ -496,10 +530,11 @@ function NewOrder({ token, guard, onPlaced }: { token: string; guard: Guard; onP
         </div>
         <p className="text-sm text-secondary-500">
           {chosen.length} {chosen.length === 1 ? "item" : "items"} · before VAT {kes(totals.net)} · VAT {kes(totals.tax)} · <strong className="text-foreground">Total {kes(totals.total)}</strong>
+          {typedReady.length > 0 && <> · plus {typedReady.length} typed-in {typedReady.length === 1 ? "item" : "items"} to be priced</>}
         </p>
         <p className="text-xs text-secondary-500">The supplier will confirm your order, then deliver it with a delivery note and invoice. You pay later, as agreed.</p>
         {error && <p className="rounded-md bg-error-50 p-3 text-sm text-error-900">{error}</p>}
-        <button disabled={busy || chosen.length === 0} onClick={() => void place()} className={`${primary} w-full`}>
+        <button disabled={busy || (chosen.length === 0 && typedReady.length === 0)} onClick={() => void place()} className={`${primary} w-full`}>
           {busy ? "Sending..." : "Send order"}
         </button>
       </div>
@@ -512,6 +547,29 @@ function Orders({ token, slug, orders, guard, onChanged }: { token: string; slug
   const [error, setError] = useState<string | null>(null);
   const [receivedBy, setReceivedBy] = useState("");
   const [confirming, setConfirming] = useState<string | null>(null);
+  const [drop, setDrop] = useState<Record<string, boolean>>({});
+  const [acceptName, setAcceptName] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function acceptPrices(o: SchoolOrder) {
+    if (acceptName.trim().length < 2) {
+      setError("Enter your name to accept the prices.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const dropLineIds = o.typedItems.filter((t) => t.lineId && drop[t.lineId]).map((t) => t.lineId as string);
+      await schoolAcceptPrices(token, o.id, { name: acceptName.trim(), dropLineIds });
+      setDrop({});
+      setError(null);
+      await onChanged();
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) guard(err, "");
+      else setError(err instanceof ApiError ? err.message : "Could not accept the prices.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function confirmReceived(deliveryId: string) {
     if (receivedBy.trim().length < 2) {
@@ -569,6 +627,7 @@ function Orders({ token, slug, orders, guard, onChanged }: { token: string; slug
                   <thead>
                     <tr className="text-left text-xs uppercase text-secondary-500">
                       <th className="py-1">Item</th>
+                      <th className="py-1 text-right">Price</th>
                       <th className="py-1 text-right">Asked</th>
                       {o.status !== "SUBMITTED" && o.status !== "CANCELLED" && <th className="py-1 text-right">Confirmed</th>}
                       {o.deliveries.length > 0 && <th className="py-1 text-right">Delivered</th>}
@@ -578,7 +637,11 @@ function Orders({ token, slug, orders, guard, onChanged }: { token: string; slug
                   <tbody>
                     {o.lines.map((l) => (
                       <tr key={l.id} className="border-t border-border">
-                        <td className="py-1">{l.title}</td>
+                        <td className="py-1">
+                          {l.title}
+                          {o.typedItems.some((t) => t.lineId === l.id) && <span className="block text-xs text-secondary-500">You typed this in</span>}
+                        </td>
+                        <td className="py-1 text-right">{l.unitPrice.toFixed(2)}</td>
                         <td className="py-1 text-right">{l.quantityOrdered}</td>
                         {o.status !== "SUBMITTED" && o.status !== "CANCELLED" && <td className="py-1 text-right">{l.quantityConfirmed ?? l.quantityOrdered}</td>}
                         {o.deliveries.length > 0 && <td className="py-1 text-right">{l.quantityDelivered}</td>}
@@ -587,10 +650,47 @@ function Orders({ token, slug, orders, guard, onChanged }: { token: string; slug
                     ))}
                   </tbody>
                 </table>
+                {o.typedItems.some((t) => t.status !== "ADDED") && (
+                  <ul className="space-y-1">
+                    {o.typedItems
+                      .filter((t) => t.status !== "ADDED")
+                      .map((t) => (
+                        <li key={t.id} className="text-secondary-600">
+                          {t.description} × {t.quantity}:{" "}
+                          {t.status === "PENDING" ? <span className="text-warning-900">the supplier will add a price</span> : <span>the supplier cannot supply it{t.supplierNote ? ` (${t.supplierNote})` : ""}</span>}
+                        </li>
+                      ))}
+                  </ul>
+                )}
+                {o.status === "AWAITING_SCHOOL" && (
+                  <div className="space-y-3 rounded-md border border-warning-600/40 bg-warning-50 p-3 text-warning-900">
+                    <p className="font-semibold">The supplier priced the items you typed in</p>
+                    <p className="text-xs">Check the prices above. Untick anything you do not want, then accept. Nothing is delivered until you do.</p>
+                    {o.typedItems
+                      .filter((t) => t.status === "ADDED" && t.lineId)
+                      .map((t) => {
+                        const l = o.lines.find((x) => x.id === t.lineId);
+                        return (
+                          <label key={t.id} className="flex items-center gap-2">
+                            <input type="checkbox" checked={!drop[t.lineId as string]} onChange={(e) => setDrop((d) => ({ ...d, [t.lineId as string]: !e.target.checked }))} className="h-5 w-5" />
+                            {l?.title ?? t.description}: {kes(l?.unitPrice ?? 0)} × {l?.quantityConfirmed ?? l?.quantityOrdered ?? t.quantity}
+                          </label>
+                        );
+                      })}
+                    <label className="block text-sm">
+                      Your name
+                      <input maxLength={100} value={acceptName} onChange={(e) => setAcceptName(e.target.value)} className={field} />
+                    </label>
+                    <button disabled={busy} onClick={() => void acceptPrices(o)} className={`${primary} w-full`}>
+                      {busy ? "Sending..." : "Accept the prices"}
+                    </button>
+                  </div>
+                )}
+                {o.schoolAcceptedBy && <p className="text-secondary-600">Prices accepted by {o.schoolAcceptedBy}.</p>}
                 {o.confirmationNote && <p className="text-secondary-600">Supplier&apos;s note: {o.confirmationNote}</p>}
                 {o.status === "CANCELLED" && <p className="text-secondary-600">Cancelled by {o.cancelledBy === "SCHOOL" ? "you" : "the supplier"}: {o.cancelReason}</p>}
                 <div className="flex flex-wrap gap-4">
-                  {o.status === "SUBMITTED" && <button onClick={() => void cancel(o)} className="text-error-600 hover:underline">Withdraw this order</button>}
+                  {(o.status === "SUBMITTED" || o.status === "AWAITING_SCHOOL") && <button onClick={() => void cancel(o)} className="text-error-600 hover:underline">Withdraw this order</button>}
                 </div>
                 {o.balanceClosedNote && <p className="text-secondary-600">The supplier closed this order with what was delivered. Reason: {o.balanceClosedNote}</p>}
                 {o.deliveries.length > 0 && (

@@ -4424,10 +4424,17 @@ enum SchoolStatus {
 
 enum SchoolOrderStatus {
   SUBMITTED // the school has sent it; the supplier has not answered yet
+  AWAITING_SCHOOL // the supplier priced items the school typed in; the school accepts before anything is delivered
   CONFIRMED // the supplier has confirmed it (maybe with changed quantities) and will deliver
   PARTIALLY_DELIVERED // some goods have gone out (each delivery has its own delivery note and invoice); a balance is still to come
   DELIVERED // everything confirmed has been delivered (or the supplier closed the balance)
   CANCELLED
+}
+
+enum SchoolOrderRequestStatus {
+  PENDING // typed in by the school, not answered yet
+  ADDED // the supplier added it to the order as a product line with a price
+  UNAVAILABLE // the supplier cannot supply it
 }
 
 enum SchoolTenderStatus {
@@ -4868,6 +4875,9 @@ model SchoolOrder {
   /// Set when the supplier closed the order with some of it never delivered (the balance is dropped).
   balanceClosedAt    DateTime?
   balanceClosedNote  String?
+  /// The school accepted the prices of the items it had typed in (who, and when).
+  schoolAcceptedAt   DateTime?
+  schoolAcceptedBy   String?
   cancelledAt        DateTime?
   cancelledBy        String? // SCHOOL | SUPPLIER
   cancelReason       String?
@@ -4877,6 +4887,7 @@ model SchoolOrder {
   organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   school       SupplierSchool    @relation(fields: [schoolId], references: [id])
   lines        SchoolOrderLine[]
+  requests     SchoolOrderRequest[]
   deliveries   SchoolDelivery[]
   invoices     SupplierInvoice[]
   quote        SchoolQuote?
@@ -4907,9 +4918,33 @@ model SchoolOrderLine {
   order         SchoolOrder          @relation(fields: [orderId], references: [id], onDelete: Cascade)
   variant       ProductVariant       @relation(fields: [variantId], references: [id])
   deliveryLines SchoolDeliveryLine[]
+  request       SchoolOrderRequest?
 
   @@index([orderId])
   @@map("school_order_lines")
+}
+
+/// An item the school typed in because it is not on the price list. The supplier adds it as a product line with a price
+/// (or says it cannot supply it), and the school accepts the prices before delivery.
+model SchoolOrderRequest {
+  id           String                   @id @default(uuid())
+  orderId      String
+  /// 0, 1, 2... in the order the school typed them.
+  position     Int                      @default(0)
+  description  String
+  quantity     Decimal                  @db.Decimal(14, 3)
+  status       SchoolOrderRequestStatus @default(PENDING)
+  /// The order line it became.
+  lineId       String?                  @unique
+  supplierNote String?
+  createdAt    DateTime                 @default(now())
+  updatedAt    DateTime                 @updatedAt
+
+  order SchoolOrder      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  line  SchoolOrderLine? @relation(fields: [lineId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@map("school_order_requests")
 }
 
 /// One drop of goods to a school: its own delivery note and its own invoice. An order may have several (the rest of it follows later).

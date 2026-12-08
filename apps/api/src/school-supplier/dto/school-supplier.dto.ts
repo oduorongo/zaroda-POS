@@ -229,6 +229,19 @@ export class OrderLineInputDto {
   quantity!: number;
 }
 
+/** An item the school types in because it is not on the price list: no price, the supplier prices it. */
+export class TypedItemDto {
+  @IsString()
+  @MinLength(2)
+  @MaxLength(200)
+  description!: string;
+
+  @IsNumber({ maxDecimalPlaces: 3 })
+  @Min(0.001)
+  @Max(1_000_000)
+  quantity!: number;
+}
+
 export class SubmitSchoolOrderDto {
   /** The school's own order number (LPO). */
   @IsString()
@@ -251,11 +264,85 @@ export class SubmitSchoolOrderDto {
   requestedDate?: string;
 
   @IsArray()
-  @ArrayMinSize(1)
   @ArrayMaxSize(200)
   @ValidateNested({ each: true })
   @Type(() => OrderLineInputDto)
   lines!: OrderLineInputDto[];
+
+  @IsArray()
+  @ArrayMaxSize(50)
+  @ValidateNested({ each: true })
+  @Type(() => TypedItemDto)
+  @IsOptional()
+  typedItems?: TypedItemDto[];
+}
+
+export class NewProductDto {
+  @IsString()
+  @MinLength(2)
+  @MaxLength(200)
+  name!: string;
+
+  /** The counter (walk-in) price. */
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(100_000_000)
+  price!: number;
+
+  @IsUUID()
+  @IsOptional()
+  taxClassId?: string;
+
+  /** Left out: a code is made up. */
+  @IsString()
+  @IsOptional()
+  @MaxLength(64)
+  sku?: string;
+}
+
+/** The supplier adds a typed-in item to the order: an existing product, or a new one made now, at a price for the school. */
+export class AddTypedItemDto {
+  @IsUUID()
+  @IsOptional()
+  variantId?: string;
+
+  @ValidateNested()
+  @Type(() => NewProductDto)
+  @IsOptional()
+  newProduct?: NewProductDto;
+
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(100_000_000)
+  unitPrice!: number;
+
+  /** Left out: the quantity the school asked for. */
+  @IsNumber({ maxDecimalPlaces: 3 })
+  @Min(0.001)
+  @Max(1_000_000)
+  @IsOptional()
+  quantity?: number;
+}
+
+export class TypedItemUnavailableDto {
+  @IsString()
+  @IsOptional()
+  @MaxLength(300)
+  note?: string;
+}
+
+/** The school accepts the prices the supplier gave its typed-in items, maybe dropping some of them. */
+export class AcceptPricesDto {
+  @IsString()
+  @MinLength(2)
+  @MaxLength(100)
+  name!: string;
+
+  @IsArray()
+  @ArrayMaxSize(50)
+  @IsUUID('all', { each: true })
+  @IsOptional()
+  dropLineIds?: string[];
 }
 
 export class CancelOrderDto {
