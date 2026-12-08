@@ -43,6 +43,8 @@ import {
   KraAppListQueryDto,
   RequestKraAppInvoiceDto,
 } from './dto/etims-kra-app.dto';
+import { EtimsOwnTillService } from './etims-own-till.service';
+import { OwnTillListQueryDto, OwnTillNumbersDto } from './dto/etims-own-till.dto';
 
 // eTIMS is the business's tax setup, so it is for owners and managers; an auditor can look.
 const WRITERS = [Role.MANAGER, Role.OWNER];
@@ -62,6 +64,7 @@ export class EtimsController {
     private readonly extras: EtimsExtrasService,
     private readonly purchases: EtimsPurchasesService,
     private readonly kraApp: EtimsKraAppService,
+    private readonly ownTill: EtimsOwnTillService,
   ) {}
 
   @Roles(...READERS)
@@ -350,6 +353,20 @@ export class EtimsController {
     @Body() dto: IssueKraAppInvoiceDto,
   ) {
     return this.kraApp.issue(saleId, dto);
+  }
+
+  // ── Online orders reported to KRA by the shop's own till system ──
+  @Roles(...TILL_AND_READERS)
+  @Get('own-till')
+  ownTillList(@Query() q: OwnTillListQueryDto) {
+    return this.ownTill.list(q.day);
+  }
+
+  @Roles(Role.CASHIER, Role.SUPERVISOR, ...WRITERS)
+  @Post('own-till/numbers')
+  @HttpCode(200)
+  ownTillRecord(@Body() dto: OwnTillNumbersDto) {
+    return this.ownTill.record(dto);
   }
 
   // ── Purchases ──

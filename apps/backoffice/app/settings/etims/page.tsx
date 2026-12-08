@@ -26,6 +26,9 @@ interface Overview {
   salesStartAt: string | null;
   onlineSalesOnly: boolean;
   kraAppMode: boolean;
+  ownTillOnline: boolean;
+  ownTillStartAt: string | null;
+  ownTillWaiting: number;
   onlineShop: boolean;
   unsentOnlineSales: number;
   productionAvailable: boolean;
@@ -171,6 +174,32 @@ export default function EtimsSettingsPage() {
 
         {data && (
           <>
+            {data.onlineShop && (
+              <section className="space-y-3 rounded-xl border border-border bg-surface p-4">
+                <h2 className="font-semibold">My other till system reports my online sales</h2>
+                <p className="text-sm text-secondary-500">
+                  For a shop that already uses another till system with eTIMS. Zaroda sends nothing to KRA. Each day you put your online
+                  orders through your own till, one invoice per order, and record the KRA invoice number it gives. Your customer then sees
+                  that number on their order, and your till&apos;s stock stays right. Only one system reports each sale, so KRA never gets one twice.
+                </p>
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" disabled={!canWrite || busy !== null || data.sendSales} checked={data.ownTillOnline} onChange={(e) => void run("own-till", () => apiPut("/etims/settings", { ownTillOnline: e.target.checked }), e.target.checked ? "On: put each day's online orders through your till and record their KRA numbers." : "Off.")} />
+                  My other till system reports my online sales to KRA
+                </label>
+                {data.sendSales && <p className="text-xs text-secondary-500">Zaroda already sends your sales to KRA. Stop that first, or KRA would get your online sales twice.</p>}
+                {data.ownTillOnline && (
+                  <>
+                    {data.ownTillWaiting > 0 ? (
+                      <p className="rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-sm text-amber-500">{data.ownTillWaiting} online {data.ownTillWaiting === 1 ? "order is" : "orders are"} waiting for a KRA invoice number.</p>
+                    ) : (
+                      <p className="text-sm text-secondary-500">Every online order since {data.ownTillStartAt ? new Date(data.ownTillStartAt).toLocaleDateString() : "you switched this on"} has its KRA invoice number.</p>
+                    )}
+                    <Link href="/settings/etims/own-till" className={`${primary} inline-block`}>Online orders to report</Link>
+                  </>
+                )}
+              </section>
+            )}
+
             <section className="space-y-3 rounded-xl border border-border bg-surface p-4">
               <h2 className="font-semibold">Issue invoices on KRA&apos;s eTIMS app</h2>
               <p className="text-sm text-secondary-500">
@@ -257,13 +286,17 @@ export default function EtimsSettingsPage() {
               <h2 className="font-semibold">Send sales to KRA</h2>
               <p className="text-sm text-secondary-500">When this is on, each finished sale is sent to KRA with the stock it used, a refund of a whole sale is sent as a credit note, and stock changes that are not sales (adjustments, waste, transfers, repacking, production, deliveries) are reported too. Only sales made <strong>after you switch it on</strong> are sent. Every product on a sale must be registered with KRA first (Products and KRA); a sale with an unregistered product waits until it is.</p>
               <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" disabled={!canWrite || busy !== null || !data.enabled || !anyActive} checked={data.sendSales} onChange={(e) => {
+                <input type="checkbox" disabled={!canWrite || busy !== null || !data.enabled || !anyActive || (data.ownTillOnline && !data.sendSales)} checked={data.sendSales} onChange={(e) => {
                   if (!e.target.checked && !window.confirm(`${KRA_WARNING}\n\nStop sending sales to KRA?`)) return;
                   void run("send", () => apiPut("/etims/settings", { sendSales: e.target.checked }), e.target.checked ? `Sales are now sent to KRA (the ${data.environment === "PRODUCTION" ? "live" : "test"} system), starting from now.` : "Sales are no longer sent to KRA.");
                 }} />
                 Send my sales to KRA
               </label>
-              {!data.sendSales && <p className="rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-xs text-amber-500">{KRA_WARNING}</p>}
+              {data.ownTillOnline ? (
+                !data.sendSales && <p className="text-xs text-secondary-500">Your own till system reports your online sales, so Zaroda does not send them. Turn that off above first to send from Zaroda.</p>
+              ) : (
+                !data.sendSales && <p className="rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-xs text-amber-500">{KRA_WARNING}</p>
+              )}
               {data.sendSales && data.salesStartAt && <p className="text-xs text-secondary-500">Sending started on {new Date(data.salesStartAt).toLocaleString()}.</p>}
               {data.onlineShop && (
                 <label className="flex items-start gap-2 text-sm">
@@ -281,7 +314,9 @@ export default function EtimsSettingsPage() {
             {data.onlineShop && (
               <section className="space-y-3 rounded-xl border border-border bg-surface p-4">
                 <h2 className="font-semibold">Online shop sales</h2>
-                {data.unsentOnlineSales > 0 ? (
+                {data.ownTillOnline ? (
+                  <p className="text-sm text-secondary-500">Your own till system reports these. See <Link href="/settings/etims/own-till" className="underline">Online orders to report</Link>.</p>
+                ) : data.unsentOnlineSales > 0 ? (
                   <p className="rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-sm text-amber-500">
                     {data.unsentOnlineSales} online {data.unsentOnlineSales === 1 ? "sale" : "sales"} in the last 30 days {data.unsentOnlineSales === 1 ? "has" : "have"} not been sent to KRA.{" "}
                     {data.sendSales ? "Sales made before sending was switched on are never sent: record them on your own till system or the KRA eTIMS portal." : "Switch on sending above, or record them on your own till system or the KRA eTIMS portal."}

@@ -2,13 +2,14 @@ import { Injectable } from '@nestjs/common';
 import { CommissionInvoiceStatus, OnlineOrderStatus, Role, SchoolOrderStatus, TableReservationStatus } from '@prisma/client';
 import { TenantScopedPrismaService } from '../common/prisma/tenant-scoped-prisma.service';
 import { getTenantStore } from '../common/tenant/tenant-context';
-import { dayOf, FEE_KIND, nairobiHour, pauseDate } from '../online-store/commission.util';
+import { dayBounds, dayOf, FEE_KIND, nairobiHour, pauseDate } from '../online-store/commission.util';
+import { waitingWhere } from '../etims/etims-own-till.service';
 import { feeOrderWhere } from '../online-store/fee-orders';
 
 export interface StaffAlert {
   /** Stable for as long as the thing is waiting, so the app can ring once per new item and not on every refresh. */
   key: string;
-  kind: 'ORDER' | 'RESERVATION' | 'FEES' | 'SCHOOL_ORDER';
+  kind: 'ORDER' | 'RESERVATION' | 'FEES' | 'SCHOOL_ORDER' | 'KRA';
   title: string;
   body: string;
   /** A page in the back office where it is dealt with. */
@@ -33,7 +34,7 @@ export class AlertsService {
     const canPay = role === Role.OWNER || role === Role.MANAGER;
     const now = new Date();
     return this.tenantPrisma.run(async (tx) => {
-      const [orders, reservations, unsentFees, unpaidFeeInvoices, schoolOrders] = await Promise.all([
+      const [orders, reservations, unsentFees, unpaidFeeInvoices, schoolOrders, etims] = await Promise.all([
         tx.onlineOrder.findMany({
           where: { status: OnlineOrderStatus.PAID },
           orderBy: { createdAt: 'desc' },
@@ -56,6 +57,7 @@ export class AlertsService {
           take: MAX_PER_KIND,
           select: { id: true, orderNumber: true, submittedAt: true, school: { select: { name: true } } },
         }),
+        canPay ? tx.etimsSetting.findFirst({ select: { ownTillOnline: true, ownTillStartAt: true } }) : Promise.resolve(null),
       ]);
 
       const items: StaffAlert[] = [
@@ -110,6 +112,19 @@ export class AlertsService {
           href: '/settings/online-shop',
           createdAt: now,
         });
+      }
+      // online orders from before today that the shop's own till has not yet reported to KRA: rings again each morning
+      if (etims?.ownTillOnline && etims.ownTillStartAt) {
+        const late = await tx.onlineOrder.count({ where: waitingWhere(etims.ownTillStartAt, dayBounds(today).start) });
+        if (late > 0)
+          items.push({
+            key: `kra-own-till:${today}`,
+            kind: 'KRA',
+            title: `${late} online ${late === 1 ? 'order' : 'orders'} not yet reported to KRA`,
+            body: 'Put them through your till and record the KRA invoice number for each.',
+            href: '/settings/etims/own-till',
+            createdAt: now,
+          });
       }
       items.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
       return { items };

@@ -3028,6 +3028,10 @@ model OnlineOrder {
   cancelledAt    DateTime?
   cancelledBy    String? // "BUYER" | "BUSINESS"
   cancelReason   String?
+  /// The eTIMS invoice number KRA gave when the shop's own till system reported this order (EtimsSetting.ownTillOnline).
+  kraInvoiceNo   String?
+  kraInvoiceAt   DateTime?
+  kraInvoiceBy   String?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
@@ -5514,6 +5518,10 @@ model EtimsSetting {
   liveApprovedBy  String?
   /// Until the direct link is approved: invoices a customer asks for are issued by hand on KRA's own eTIMS app or website, and ZARODA keeps the KRA invoice number.
   kraAppMode      Boolean          @default(false)
+  /// The shop's other till system reports the online shop's sales to KRA: ZARODA sends none and keeps each order's KRA invoice number.
+  ownTillOnline   Boolean          @default(false)
+  /// When that was last switched on: online sales from then on are expected to get a KRA invoice number.
+  ownTillStartAt  DateTime?
   updatedAt       DateTime         @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)

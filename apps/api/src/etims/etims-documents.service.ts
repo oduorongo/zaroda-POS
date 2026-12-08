@@ -168,6 +168,7 @@ export class EtimsDocumentsService {
         SELECT s.id, s."branchId" FROM sales s
         WHERE s.status = 'COMPLETED' AND s."branchId" = ANY(${branchIds}::text[]) AND s."createdAt" >= ${startText}::timestamp
           AND (${!onlineOnly} OR s."clientId" LIKE ${onlinePrefix})
+          AND (${!setting.ownTillOnline} OR s."clientId" NOT LIKE ${onlinePrefix})
           AND NOT EXISTS (SELECT 1 FROM etims_documents d WHERE d."organizationId" = s."organizationId" AND d."sourceKey" = 'SALE:' || s.id)
         ORDER BY s."createdAt" ASC LIMIT ${ENQUEUE_BATCH}`;
       if (sales.length) {

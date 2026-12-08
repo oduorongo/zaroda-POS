@@ -36,6 +36,11 @@ export class UpdateEtimsSettingsDto {
   @IsBoolean()
   kraAppMode?: boolean;
 
+  /** The shop's other till system reports the online shop's sales to KRA; ZARODA sends none and keeps their KRA invoice numbers. */
+  @IsOptional()
+  @IsBoolean()
+  ownTillOnline?: boolean;
+
   @IsOptional()
   @IsEnum(EtimsEnvironment)
   environment?: EtimsEnvironment;

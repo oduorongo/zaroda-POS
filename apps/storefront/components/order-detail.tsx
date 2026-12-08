@@ -337,6 +337,7 @@ export default function OrderDetail({ orderId, guestKey }: { orderId: string; gu
         {order.mpesaReceiptNumber && (
           <p className="text-xs text-secondary-500">{order.practice ? "Practice order: no money was taken." : `Paid by M-Pesa, receipt ${order.mpesaReceiptNumber}`}</p>
         )}
+        {order.kraInvoiceNo && <p className="text-xs text-secondary-500">KRA eTIMS invoice {order.kraInvoiceNo}</p>}
       </section>
 
       <section className="rounded-lg border border-border bg-surface p-4 text-sm">

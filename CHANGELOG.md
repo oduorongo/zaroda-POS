@@ -1,5 +1,12 @@
 # Changelog
 
+## Online sales reported by the shop's own till (2026-12-08)
+
+- New eTIMS setting for a shop that already has another till system with eTIMS: **My other till system reports my online sales to KRA**. Zaroda then sends none of the online shop's sales to KRA, and it cannot be on while Zaroda sends sales, so KRA never gets a sale twice.
+- **Online orders to report** (eTIMS settings): each online order with its items, prices with VAT, discounts and KRA tax type, to put through the till one invoice per order. Save the KRA invoice number on each order, or download the list, fill in the numbers and upload it back. Look up any day, too.
+- Owners and managers get a warning each morning while orders from earlier days still have no KRA number. The customer sees the KRA invoice number on their order page.
+- DB step: two columns on `etims_settings` and three on `online_orders` (migration `20270206100000_own_till_online_sales`).
+
 ## Record the bill for a delivery already received (2026-12-07)
 
 - A goods receipt saved without ticking "Record what we now owe this supplier" can now get its bill afterwards: **Record the bill for this delivery** on the receipt's page (/goods-receipts/<id>; "Record bill" in the Goods received list). Managers and owners. New endpoint `POST /goods-receipts/:id/bill`.
