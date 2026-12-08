@@ -1,0 +1,116 @@
+{
+ "all": "00-Zaroda-All-Flyers.pdf",
+ "items": [
+  {
+   "kind": "flyer",
+   "title": "All Zaroda products",
+   "image": "00-Zaroda-Solutions-Overview.jpg",
+   "pdf": "00-Zaroda-Solutions-Overview.pdf"
+  },
+  {
+   "kind": "flyer",
+   "title": "Supermarkets & shops",
+   "image": "01-Zaroda-POS-Retail-Supermarkets.jpg",
+   "pdf": "01-Zaroda-POS-Retail-Supermarkets.pdf"
+  },
+  {
+   "kind": "flyer",
+   "title": "Restaurants & cafés",
+   "image": "02-Zaroda-POS-Restaurants-Cafes.jpg",
+   "pdf": "02-Zaroda-POS-Restaurants-Cafes.pdf"
+  },
+  {
+   "kind": "flyer",
+   "title": "Pharmacies & agrovets",
+   "image": "03-Zaroda-POS-Pharmacies-Agrovets.jpg",
+   "pdf": "03-Zaroda-POS-Pharmacies-Agrovets.pdf"
+  },
+  {
+   "kind": "flyer",
+   "title": "Hotels & lodges",
+   "image": "04-Zaroda-POS-Hotels-Lodges.jpg",
+   "pdf": "04-Zaroda-POS-Hotels-Lodges.pdf"
+  },
+  {
+   "kind": "flyer",
+   "title": "Salons, spas & barbers",
+   "image": "05-Zaroda-POS-Salons-Spas-Barbers.jpg",
+   "pdf": "05-Zaroda-POS-Salons-Spas-Barbers.pdf"
+  },
+  {
+   "kind": "flyer",
+   "title": "Online shop",
+   "image": "06-Zaroda-Online-Shop.jpg",
+   "pdf": "06-Zaroda-Online-Shop.pdf"
+  },
+  {
+   "kind": "flyer",
+   "title": "School suppliers",
+   "image": "07-Zaroda-POS-School-Suppliers.jpg",
+   "pdf": "07-Zaroda-POS-School-Suppliers.pdf"
+  },
+  {
+   "kind": "flyer",
+   "title": "Zaroda Build (contractors)",
+   "image": "08-Zaroda-Build-Construction.jpg",
+   "pdf": "08-Zaroda-Build-Construction.pdf"
+  },
+  {
+   "kind": "flyer",
+   "title": "Zaroda Shamba (farms)",
+   "image": "09-Zaroda-Shamba-Farms.jpg",
+   "pdf": "09-Zaroda-Shamba-Farms.pdf"
+  },
+  {
+   "kind": "flyer",
+   "title": "Zaroda Rentals (landlords)",
+   "image": "10-Zaroda-Rentals-Landlords.jpg",
+   "pdf": "10-Zaroda-Rentals-Landlords.pdf"
+  },
+  {
+   "kind": "flyer",
+   "title": "Zaroda School (schools)",
+   "image": "11-Zaroda-School-Management-System.jpg",
+   "pdf": "11-Zaroda-School-Management-System.pdf"
+  },
+  {
+   "kind": "flyer",
+   "title": "Zaroda Books (school accounts)",
+   "image": "12-Zaroda-Books-School-Accounts.jpg",
+   "pdf": "12-Zaroda-Books-School-Accounts.pdf"
+  },
+  {
+   "kind": "flyer",
+   "title": "Zaroda Sports (championships)",
+   "image": "13-Zaroda-Sports-Championships.jpg",
+   "pdf": "13-Zaroda-Sports-Championships.pdf"
+  },
+  {
+   "kind": "flyer",
+   "title": "Online shop for shops with a POS",
+   "image": "14-Zaroda-Online-Shop-For-Shops-With-A-POS.jpg",
+   "pdf": "14-Zaroda-Online-Shop-For-Shops-With-A-POS.pdf"
+  },
+  {
+   "kind": "sticker",
+   "title": "Door sticker (sample)",
+   "image": "15-Zaroda-Door-Sticker-Sample.jpg",
+   "pdf": "15-Zaroda-Door-Sticker-Sample.pdf"
+  },
+  {
+   "kind": "status",
+   "title": "Status 1: the question",
+   "image": "WhatsApp-Status-Online-Shop-1-question.jpg"
+  },
+  {
+   "kind": "status",
+   "title": "Status 2: the answer",
+   "image": "WhatsApp-Status-Online-Shop-2-answer.jpg"
+  },
+  {
+   "kind": "status",
+   "title": "Status 3: how to start",
+   "image": "WhatsApp-Status-Online-Shop-3-start.jpg"
+  }
+ ]
+}

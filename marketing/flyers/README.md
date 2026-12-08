@@ -40,3 +40,9 @@ node marketing/flyers/src/build.mjs --png
 Flyers with a `web:` slug in `flyers.mjs` also become pages at `zarodashop.com/industries/{slug}`.
 `build.mjs` writes `apps/marketing/lib/industries.json`, the scoped `app/industries/[slug]/mock.css`
 and copies the PDFs to `apps/marketing/public/flyers/`. Edit the flyer, rebuild, and the page follows.
+
+## Flyers in the apps
+
+`kit.mjs` (run after `build.mjs` and `status.mjs`) writes phone-sized JPEGs, the PDFs and `kit.json` to
+`apps/backoffice/public/marketing-kit/`. Sales teams see them on **Flyers** in the ZARODA Team app (`/team/flyers`);
+platform admins on **Marketing** in Platform Admin. Both use `MarketingKit` from `@zaroda/ui`.

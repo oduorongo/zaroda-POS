@@ -21,6 +21,7 @@ const LINKS = [
   { href: "/hospitality", label: "Hotels & dining" },
   { href: "/riders", label: "Riders" },
   { href: "/teams", label: "Teams" },
+  { href: "/marketing", label: "Marketing" },
   { href: "/analytics", label: "Analytics" },
   { href: "/accounting", label: "Accounts" },
 ];
