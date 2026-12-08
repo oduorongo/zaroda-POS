@@ -60,7 +60,7 @@ Already have your suppliers, products, customers or what you owe in a spreadshee
 
 - Rows with the same product name become **options** of one product. The tax class must already exist under **Tax Settings**.
 <!-- for: SCHOOL_SUPPLIER UNIFORM_MAKER -->
-- **School prices:** put your counter (walk-in) price under **price** and what schools pay under **school_price**. A row with a school price goes on your **School price list**. Already brought them in with the school price as the price? Fix it in one go on the School price list (**Keep all as school prices**).
+- **School prices:** put your counter (walk-in) price under **price** and what schools pay under **school_price**. A row with a school price goes on your **School price list**. Already brought them in with the school price as the price? Fix it in one go on the School price list (**Keep all as school prices**), which can also set your counter prices a percentage lower than the school prices.
 - Your **first import of each kind** is not stopped by your plan's limits.
 - **Undo**: within 14 days you can undo an import, with a reason, as long as nothing has been recorded against it since (Zaroda lists what is in the way).
 - Not sure how? Zaroda's staff can bring the records in for you. You get an email saying what was brought in, it shows under **Past imports** marked **(by ZARODA)**, and you can undo it within 14 days.

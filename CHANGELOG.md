@@ -3,7 +3,7 @@
 ## School price list: counter prices lower than school prices (2026-12-08)
 
 - **Keep all as school prices** can now set counter (walk-in) prices a percentage **lower** than the school prices, the usual case for a school supplier, as well as higher. Rounded to the shilling; check, then **Save changes**.
-- Guides: the school price changes merged in the previous release missed the shop, uniform maker and team guides; they are in this one, with the lower option.
+- Guides: the school price changes merged in the previous release missed the shop, uniform maker and team guides; they are in this one. The school supplier, uniform maker, shop (**Bring in your records**) and team guides all explain the lower option.
 - No DB step, no API change.
 
 ## School price list: keep prices as school prices, edit in a spreadsheet, fits a phone (2026-12-08)
