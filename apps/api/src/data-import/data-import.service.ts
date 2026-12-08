@@ -25,6 +25,7 @@ import {
 } from './data-import.util';
 import { RunImportDto } from './dto/data-import.dto';
 import { ImportKind, ImportProblem } from './import-kind';
+import { forType } from './templates-by-type';
 
 /** ZARODA staff running an import for the business from platform-admin (assisted import). */
 export interface Staff {
@@ -84,7 +85,8 @@ export class DataImportService {
 
   async kinds() {
     return this.tenantPrisma.run(async (tx) => {
-      const kinds = this.kindsFor(await this.industryType(tx));
+      const industryType = await this.industryType(tx);
+      const kinds = this.kindsFor(industryType);
       const last = await tx.dataImport.findMany({
         where: { status: 'DONE' },
         orderBy: { createdAt: 'desc' },
@@ -93,11 +95,9 @@ export class DataImportService {
       const done = new Set(last.map((i) => i.kind));
       return Promise.all(
         kinds.map(async (k) => ({
+          ...forType(k, industryType),
           kind: k.kind,
-          label: k.label,
-          help: k.help,
           needs: k.needs ?? [],
-          columns: k.columns,
           needsFirst: (k.requires ?? []).filter((r) => !done.has(r)),
           locked: k.locked ? await k.locked(tx) : null,
           firstImportExempt: !done.has(k.kind),
@@ -108,12 +108,13 @@ export class DataImportService {
   }
 
   async template(kind: string) {
-    const k = await this.tenantPrisma.run(
-      async (tx) => (await this.kind(tx, kind)).k,
-    );
+    const t = await this.tenantPrisma.run(async (tx) => {
+      const { k, industryType } = await this.kind(tx, kind);
+      return forType(k, industryType);
+    });
     return {
-      buffer: await templateXlsx(k),
-      fileName: `${k.label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-template.xlsx`,
+      buffer: await templateXlsx(t),
+      fileName: `${t.label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-template.xlsx`,
     };
   }
 

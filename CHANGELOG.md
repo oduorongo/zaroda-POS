@@ -7,6 +7,38 @@
 - The bill is linked to the receipt, so the books clear what the delivery is owed instead of adding the stock again, which a bill typed in on Supplier bills would do. One bill per delivery; a voided one can be replaced. Written to the audit log.
 - No DB step.
 
+## Bounced cheques: the bank's charge, a fee to the school, a message and a warning (2026-12-08)
+
+- "Did not clear" on a school's receipt (Invoices & payments > Payments received) now opens a short form: why, what the bank charged you, and an optional fee to charge the school.
+- The bank's charge is recorded under Expenses as "M-Pesa and bank charges", linked to the cheque. The fee is added to the school's account as its own invoice ("Bounced cheque fee" on the invoice list and the statement): owed like any invoice, but not a sale (nothing to KRA, no stock), and booked as other income.
+- The school is sent a message (SMS or email) that the cheque was returned unpaid, the amount is owing again, and any fee added.
+- Marking a cheque bounced is now written to the audit log (reason, invoices reopened, bank charge, fee).
+- Receiving a cheque from a school whose cheques have bounced before shows a warning; the Schools list returns `bouncedCheques`.
+- **DB step:** migration `20270205100000_bounced_cheque_costs` (two nullable columns: `supplier_invoices.bouncedPaymentId`, `supplier_payments.bounceExpenseId`). No new tables, so rls.sql is unchanged.
+
+## Import templates match the business type (2026-12-08)
+
+- **Bring in your records**: each business type gets its own template examples and wording, with the same columns and checks. A farm's products template has fresh milk, eggs and maize bags ("Farm products and opening stock"), its customers are **Buyers** (the co-op, hotels); a contractor brings in **Materials** (cement, Y12 steel, ballast) and **Clients**; a pharmacy, restaurant, hotel, salon, production business, garage, school supplier, uniform maker and landlord each get their own examples. A general shop keeps groceries. Each template has several example rows.
+- Unknown types fall back to the shop examples. Test: templates-by-type.spec.ts (every type's example products pass the product checks).
+- No DB step.
+
+## Guides brought up to date (2026-12-08)
+
+- Shop guide: **Bring in your records** (order, templates, checks, first import exempt from plan limits, undo within 14 days, imports done by ZARODA staff), unsent sales when setting a till up again, **Waiting for KRA? Use KRA's eTIMS app** (switch, till button, Open the eTIMS app, QR code, KRA app steps, R# number), **Posters for your door**, and three new common questions.
+- Salon: Stylists & chairs and the booking poster. Hotel: room booking poster. School supplier: joining poster and **Bring in past balances**.
+- eTIMS explained: using KRA's eTIMS app while approval waits. Team guide: Bring in your records in the answers and the first-day steps, KRA's app before approval, two self-check questions.
+- Rentals, Build and Shamba (page and docs/farm/USER-GUIDE.md): Bring in your records.
+- Text only. No DB step, no API change.
+
+## eTIMS: QR code to carry a sale from the computer to the phone (2026-12-08)
+
+- On a computer, the KRA-app screen shows a QR code in place of the Open the eTIMS app button. Scanning it with an Android phone opens the same sale there, with the button that opens KRA's eTIMS app.
+- If the phone is not signed in to ZARODA, signing in goes straight back to that sale (only this screen; any other address is ignored).
+
+## eTIMS: Open the eTIMS app button (2026-12-08)
+
+- On Android phones, the KRA-app screen has an **Open the eTIMS app** button that opens KRA's eTIMS app (ke.go.kra.etims.app), or its Play Store page if it is not installed. The Play Store link now goes straight to KRA's app instead of a search.
+
 ## eTIMS on KRA's phone app: receipt numbers (R#) and discount in % (2026-12-07)
 
 - The KRA-app screen now accepts KRA's short receipt numbers (R# 1, 2, ...) and no longer refuses a number used on another sale, because each phone or branch on KRA's app counts its own receipts from 1.

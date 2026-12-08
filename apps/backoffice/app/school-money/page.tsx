@@ -13,11 +13,13 @@ interface SchoolLite {
   name: string;
   owed: number;
   credit: number;
+  bouncedCheques?: number;
 }
 interface Invoice {
   id: string;
   invoiceNumber: string;
   isOpening?: boolean;
+  bounceFee?: boolean;
   status: "ISSUED" | "PARTIALLY_PAID" | "PAID" | "VOID" | "WRITTEN_OFF";
   issueDate: string;
   dueDate: string;
@@ -208,6 +210,7 @@ export default function SchoolMoneyPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [bounceFor, setBounceFor] = useState<{ id: string; reason: string; bankCharge: string; fee: string } | null>(null);
 
   // Receive a payment
   const [showForm, setShowForm] = useState(false);
@@ -376,14 +379,32 @@ export default function SchoolMoneyPage() {
   }
 
   async function bounce(p: Payment) {
-    const why = window.prompt(`Why did ${kes(p.amount)} (${p.receiptNumber}) not clear? e.g. "Cheque returned - insufficient funds"`);
-    if (!why || why.trim().length < 3) return;
+    if (!bounceFor || bounceFor.reason.trim().length < 3) return;
+    setBusy(true);
+    setError(null);
     try {
-      await apiPost(`/school-supplier/payments/${p.id}/bounce`, { reason: why.trim() });
-      setNotice(`${p.receiptNumber} marked as not cleared. The invoices it paid are owing again.`);
+      const r = await apiPost<{ bouncedCheques: number; feeInvoiceNumber: string | null }>(`/school-supplier/payments/${p.id}/bounce`, {
+        reason: bounceFor.reason.trim(),
+        bankCharge: bounceFor.bankCharge ? Number(bounceFor.bankCharge) : undefined,
+        fee: bounceFor.fee ? Number(bounceFor.fee) : undefined,
+      });
+      setNotice(
+        [
+          `${p.receiptNumber} marked as not cleared. The invoices it paid are owing again.`,
+          bounceFor.bankCharge ? `The bank's charge of ${kes(Number(bounceFor.bankCharge))} is recorded under Expenses (bank charges).` : null,
+          r.feeInvoiceNumber ? `A fee of ${kes(Number(bounceFor.fee))} was added to ${p.school.name}'s account (invoice ${r.feeInvoiceNumber}).` : null,
+          `${p.school.name} has been sent a message saying so.`,
+          r.bouncedCheques > 1 ? `${p.school.name} has now had ${r.bouncedCheques} cheques bounce - consider asking for bank transfer or M-Pesa only.` : null,
+        ]
+          .filter(Boolean)
+          .join(" "),
+      );
+      setBounceFor(null);
       await load();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not do that.");
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -512,6 +533,11 @@ export default function SchoolMoneyPage() {
                       ))}
                     </select>
                   </label>
+                  {method === "CHEQUE" && (schools.find((s) => s.id === schoolId)?.bouncedCheques ?? 0) > 0 && (
+                    <p className="rounded-md border border-warning-600/40 bg-warning-50 p-2 text-sm text-warning-700 sm:col-span-2">
+                      {schools.find((s) => s.id === schoolId)!.bouncedCheques === 1 ? "A cheque" : `${schools.find((s) => s.id === schoolId)!.bouncedCheques} cheques`} from this school bounced before. You may want to wait for this one to clear, or ask for a bank transfer or M-Pesa.
+                    </p>
+                  )}
                   <label className="text-sm">
                     {method === "CHEQUE" ? "Cheque number" : method === "MPESA" ? "M-Pesa code" : taxOnly ? "Withholding certificate number" : "Reference"} {method !== "CHEQUE" && <span className="text-secondary-500">(optional)</span>}
                     <input required={method === "CHEQUE"} maxLength={60} value={reference} onChange={(e) => setReference(e.target.value)} className={field} />
@@ -788,6 +814,7 @@ export default function SchoolMoneyPage() {
                     <p className="font-semibold">
                       {i.school.name} <span className="font-mono text-xs text-secondary-500">{i.invoiceNumber}</span>
                       {i.isOpening && <span className="ml-1 rounded bg-warning-50 px-1.5 py-0.5 text-xs font-normal text-warning-700">Opening balance</span>}
+                      {i.bounceFee && <span className="ml-1 rounded bg-warning-50 px-1.5 py-0.5 text-xs font-normal text-warning-700">Bounced cheque fee</span>}
                     </p>
                     <p className="text-xs text-secondary-500">
                       Issued {i.issueDate} · due {i.dueDate}
@@ -1414,8 +1441,47 @@ export default function SchoolMoneyPage() {
                     {p.status === "BOUNCED" && <p className="text-xs text-red-400">Did not clear: {p.bounceReason}</p>}
                     <p className="mt-1 flex gap-4 text-xs">
                       <Link href={`/school-print/receipt/${p.id}`} target="_blank" className="text-primary-600 hover:underline">Print receipt</Link>
-                      {canEdit && p.status === "RECEIVED" && p.method !== "WITHHOLDING_TAX" && <button onClick={() => void bounce(p)} className="text-error-600 hover:underline">Did not clear</button>}
+                      {canEdit && p.status === "RECEIVED" && p.method !== "WITHHOLDING_TAX" && bounceFor?.id !== p.id && (
+                        <button onClick={() => setBounceFor({ id: p.id, reason: "", bankCharge: "", fee: "" })} className="text-error-600 hover:underline">
+                          Did not clear
+                        </button>
+                      )}
                     </p>
+                    {bounceFor?.id === p.id && (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          void bounce(p);
+                        }}
+                        className="mt-2 grid max-w-xl gap-2 rounded-md border border-error-600/40 p-3 sm:grid-cols-2"
+                      >
+                        <label className="text-sm sm:col-span-2">
+                          Why did it not clear?
+                          <input required minLength={3} maxLength={200} value={bounceFor.reason} onChange={(e) => setBounceFor({ ...bounceFor, reason: e.target.value })} placeholder="e.g. Returned - insufficient funds" className={field} />
+                        </label>
+                        <label className="text-sm">
+                          What the bank charged you (KES) <span className="text-secondary-500">(optional)</span>
+                          <input type="number" inputMode="decimal" min={0} step="0.01" value={bounceFor.bankCharge} onChange={(e) => setBounceFor({ ...bounceFor, bankCharge: e.target.value })} className={field} />
+                          <span className="text-xs text-secondary-500">Recorded under Expenses as a bank charge.</span>
+                        </label>
+                        <label className="text-sm">
+                          Charge the school a fee (KES) <span className="text-secondary-500">(optional)</span>
+                          <input type="number" inputMode="decimal" min={0} step="0.01" value={bounceFor.fee} onChange={(e) => setBounceFor({ ...bounceFor, fee: e.target.value })} className={field} />
+                          <span className="text-xs text-secondary-500">Added to the school&apos;s account as its own invoice.</span>
+                        </label>
+                        <p className="text-xs text-secondary-500 sm:col-span-2">
+                          {kes(p.amount)} will be owing again on the invoices this receipt paid, and {p.school.name} is sent a message saying the cheque was returned unpaid.
+                        </p>
+                        <div className="flex gap-2 sm:col-span-2">
+                          <button type="submit" disabled={busy} className="rounded-md bg-error-600 px-3 py-2 text-sm font-medium text-white disabled:opacity-50">
+                            {busy ? "Saving..." : "Mark as not cleared"}
+                          </button>
+                          <button type="button" onClick={() => setBounceFor(null)} className="rounded-md border border-border px-3 py-2 text-sm">
+                            Cancel
+                          </button>
+                        </div>
+                      </form>
+                    )}
                   </div>
                   <div className="text-right">
                     <p className={`font-mono font-semibold ${p.status === "BOUNCED" ? "text-secondary-500 line-through" : ""}`}>{kes(p.amount)}</p>

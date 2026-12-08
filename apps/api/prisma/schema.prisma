@@ -4977,6 +4977,8 @@ model SupplierInvoice {
   writtenOffAmount     Decimal               @default(0) @db.Decimal(12, 2)
   /// Brought in from before the business used Zaroda: owed, but not a sale (no lines, nothing to KRA, not revenue in the reports).
   isOpening            Boolean               @default(false)
+  /// A bounced-cheque fee charged to the school: the receipt whose cheque bounced. Owed, but not a sale (no lines, nothing to KRA).
+  bouncedPaymentId     String?               @unique
   /// "INV-2026-0001"
   invoiceNumber        String
   issueDate            DateTime              @db.Date
@@ -5260,6 +5262,8 @@ model SupplierPayment {
   status                   SupplierPaymentStatus @default(RECEIVED)
   bouncedAt                DateTime?
   bounceReason             String?
+  /// What the bank charged us for the bounce, recorded as a bank-charges expense.
+  bounceExpenseId          String?               @unique
   notes                    String?
   recordedById             String?
   /// For tax withheld by the school: the certificate it issues (number, and the day it reached us). Missing until we have it.

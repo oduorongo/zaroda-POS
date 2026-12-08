@@ -52,6 +52,17 @@ The owner or a manager connects one of these, typing the keys themselves on thei
 
 Zaroda checks the keys with Tuma or Safaricom before saving, stores them encrypted and never shows them again. If you have only connected M-Pesa for the **online shop**, the till uses that until you connect here. Test it with a small sale to your own phone.
 
+### Bring in your records
+Already have your suppliers, products, customers or what you owe in a spreadsheet or a book? Bring them in instead of typing them one by one: **Bring in your records** (Stock menu; owner or manager).
+1. Do them **in this order**: **Suppliers**, **Products and opening stock**, **Customers**, then **What you owe suppliers** (bills from before you started on Zaroda).
+2. For each, **download the template**, fill it in on a computer (Excel or Google Sheets) and upload it (.xlsx or .csv). For products, choose the **branch** that holds the opening stock.
+3. Zaroda **checks the whole file first** and lists every problem by row and column (you can download the list). Fix them and upload again. Nothing is saved until you press **Import**, and then all of the file is saved or none of it.
+
+- Rows with the same product name become **options** of one product. The tax class must already exist under **Tax Settings**.
+- Your **first import of each kind** is not stopped by your plan's limits.
+- **Undo**: within 14 days you can undo an import, with a reason, as long as nothing has been recorded against it since (Zaroda lists what is in the way).
+- Not sure how? Zaroda's staff can bring the records in for you. You get an email saying what was brought in, it shows under **Past imports** marked **(by ZARODA)**, and you can undo it within 14 days.
+
 <!-- not: HOTEL RESTAURANT SALON SERVICE -->
 ### Coming from QuickBooks POS
 If your shop used **QuickBooks Desktop Point of Sale**, bring your lists across instead of typing them again: **Stock → Switch from QuickBooks** (owner or manager).
@@ -150,6 +161,8 @@ To claim the VAT on a bill from KRA, it needs the supplier's **KRA PIN** and the
 Open the till app on the tablet or phone, choose **Set up this till**, sign in with an owner or manager email (if it works in more than one business, pick which one this till is for), and choose which **terminal** this device is. From then on, staff sign in with their PIN.
 
 Set the till up again after adding **services**, so it knows which items are services (see **Work done later**).
+
+If the device still holds **sales it never sent**, setting it up again shows them (amount, time and why they were not accepted) with two choices: **Go back to the old till and send them** (best: connect to the internet and let them send), or **Remove them from this till** (asks first; a removed sale is lost from Zaroda).
 
 ### Start a shift
 "**Who's selling?**": the cashier taps their **PIN**. If no shift is open on this till, they open one with the **opening float** (the cash in the drawer at the start).
@@ -261,6 +274,18 @@ Under **Settings → eTIMS** (once your business has its eTIMS details from KRA)
 - **Reports**: the X and Z reports, items sold and closing stock, as KRA asks for.
 - **From KRA**: notices, imported items, and checking a customer's KRA PIN.
 
+### Waiting for KRA? Use KRA's eTIMS app
+Until your business is connected to KRA through Zaroda, you can still give an eTIMS receipt to a customer who asks for one, using **KRA's own eTIMS app** on your phone (free on the Play Store and App Store).
+1. **Switch it on once**: **Settings → eTIMS → Issue eTIMS invoices on KRA's app or website**. (It cannot be on while **Send sales** is on, so no sale reaches KRA twice.)
+2. **At the till**: after the sale, tap **Customer wants an eTIMS invoice** on the receipt screen and type the customer's KRA PIN and name.
+3. **Open the sale** in the back office (**Sales → eTIMS invoices waiting**, or the sale's **eTIMS invoice (KRA's app)** button). It lists what to type in KRA's app: the customer, each item with quantity, price (VAT included), discount % and KRA **tax type** (A Exempt, B VAT 16%, C Zero rated, D Non-VAT, E VAT 8%), and the total KRA's should match.
+   - On an **Android phone**, **Open the eTIMS app** opens KRA's app straight away.
+   - On a **computer**, scan the QR code with your Android phone: the sale opens on the phone with that button.
+4. **In KRA's app**: Sales → green menu → **Search Item** → pick each item and type the quantity → customer's KRA PIN → **Query** → **Confirm** → green menu → **Payment** → Cash or Mobile wallet → **Confirm** → **Finished Print Journal** or **Send SMS**. First time only: add each item under **Admin Menu → Item Management** with the tax type Zaroda shows.
+5. **Back in Zaroda**: type KRA's receipt number (**R#**, e.g. 12) and **Save**. You can then WhatsApp or text it to the customer.
+
+Changing a saved number is for owners and managers. If part of the sale was refunded, issue a credit note in KRA's app too.
+
 ---
 
 ## Online shop (add-on)
@@ -297,6 +322,9 @@ Your shop appears on the Zaroda marketplace and at its own link. Shoppers who sh
 
 ### Practice shops (sales team training)
 Each sales team's training businesses can have the online shop switched on by Zaroda (platform admin: **Teams**, open the team, **Training accounts**, **Switch on online shop**). A practice shop needs no M-Pesa: publish it in **Online Shop** and open its link. It is marked **Practice shop** everywhere, checkout pretends to pay (the order is marked paid at once with a PRACTICE receipt), no money is taken, no rider is called, and it is never listed where real shoppers browse. Accept, prepare and complete the order in **Online Orders** to show the whole flow.
+
+### Posters for your door
+**Online Shop → Print a poster with a QR code** makes an A4 poster with a **QR code** customers scan with their phone camera, plus your phone number: an **order poster** for shops and pharmacies, a **menu poster** for restaurants, a **booking poster** for salons and a **room booking poster** for hotels. Print it, or save it as a PDF. The page warns you if the code would open nothing yet (shop not live, no stylists or chairs, no rooms on the marketplace's Hotels page).
 
 <!-- not: HOTEL -->
 ### Online orders
@@ -356,5 +384,11 @@ Each plan covers a number of **tills (devices)** and **branches**. After the fre
 **QuickBooks Online shows "Waiting for accounts" for a day.** That day used a Zaroda account with no QuickBooks account matched. Match it under **Money → QuickBooks Online** and save; the day is sent within the hour (or press **Send now**).
 
 **The totals in QuickBooks are not the same as Zaroda's.** Check that the first day to send was right, and that nobody changed Zaroda's ZR- entries in QuickBooks. Use **Send again** on a day to put Zaroda's figures back.
+
+**Setting up a till again says it has unsent sales.** Choose **Go back to the old till and send them** and connect it to the internet so they send. Remove them only if you are sure they are not needed.
+
+**A customer wants an eTIMS receipt but we are not connected to KRA yet.** Use KRA's eTIMS app (see **Waiting for KRA? Use KRA's eTIMS app**) and record its R# number on the sale.
+
+**An import says some rows have problems.** Download the list of problems, fix those rows in your file and upload it again. Nothing was saved.
 
 **Where do I get help?** Contact Zaroda Solutions from zarodashop.com.

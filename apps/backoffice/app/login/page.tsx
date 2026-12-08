@@ -12,6 +12,18 @@ import { constructionUrl, openApp, rentalsUrl, shambaUrl } from "../../lib/produ
 const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:3001";
 const TERMINAL_URL = process.env.NEXT_PUBLIC_TERMINAL_URL ?? "https://pos.zarodashop.com";
 const LAST_BUSINESS_KEY = "zaroda-last-business";
+const RETURN_PATH_KEY = "zaroda-return-path";
+
+/** A screen opened from a QR code before signing in (only the eTIMS sale screen), so sign-in goes back to it. */
+function takeReturnPath() {
+  try {
+    const p = sessionStorage.getItem(RETURN_PATH_KEY);
+    sessionStorage.removeItem(RETURN_PATH_KEY);
+    return p && /^\/sales\/[\w-]+\/kra-app$/.test(p) ? p : null;
+  } catch {
+    return null;
+  }
+}
 
 /** The business signed in to last on this device goes first. */
 function lastFirst(list: BusinessChoice[]) {
@@ -59,7 +71,9 @@ export default function LoginPage() {
         return;
       }
       setSession({ apiBaseUrl, accessToken, role, email: email.trim(), industryType: org.industryType, orgName: org.name });
-      openApp(homePath(role, org.industryType), accessToken, email.trim(), (p) => router.replace(p));
+      const back = takeReturnPath();
+      if (back) router.replace(back);
+      else openApp(homePath(role, org.industryType), accessToken, email.trim(), (p) => router.replace(p));
     } catch (err) {
       if (err instanceof ChooseBusinessError) {
         setBusinesses(err.businesses);

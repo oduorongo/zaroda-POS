@@ -151,12 +151,13 @@ export function undoWindowOpen(createdAt: Date, now = new Date()): boolean {
 
 /** The template: the columns with an example row, and a Help sheet saying what goes in each. */
 export async function templateXlsx(
-  kind: Pick<ImportKind, 'label' | 'help' | 'columns'>,
+  kind: Pick<ImportKind, 'label' | 'help' | 'columns'> & { rows?: string[][] },
 ): Promise<Buffer> {
   const book = new Workbook();
   const sheet = book.addWorksheet(kind.label.slice(0, 31));
   sheet.addRow(kind.columns.map((c) => c.name));
-  sheet.addRow(kind.columns.map((c) => c.example ?? ''));
+  for (const r of kind.rows ?? [kind.columns.map((c) => c.example ?? '')])
+    sheet.addRow(r);
   sheet.getRow(1).font = { bold: true };
   kind.columns.forEach((c, i) => {
     const col = sheet.getColumn(i + 1);
@@ -167,7 +168,7 @@ export async function templateXlsx(
   help.addRow([kind.label]).font = { bold: true };
   help.addRow([kind.help]);
   help.addRow([
-    'Fill in the first sheet, one row per record, and delete the example row. Keep the column names.',
+    'Fill in the first sheet, one row per record, and delete the example rows. Keep the column names.',
   ]);
   help.addRow([]);
   help.addRow(['Column', 'Required', 'What to put']).font = { bold: true };

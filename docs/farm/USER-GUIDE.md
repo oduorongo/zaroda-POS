@@ -20,6 +20,8 @@ Plans: Kienyeji (free), Mkulima (KES 1,000 a month), Farmer (KES 2,500), Commerc
   - **Farm products** (Selling > Farm products & prices) are what the farm **produces**, to sell or to use in making other products: milk, eggs, harvests, honey, and home-mixed feed. These are what you sell at the till and to buyers, and what milk, egg and harvest records go into.
   - Each screen offers the right list: field work and spraying pick from farm inputs; harvests, milk, eggs, other produce and buyer deliveries go into farm products; feed rations can use both (bought ingredients and your own maize).
 
+- **Bring in your records** (Farm setup menu; owners and farm managers): already keep your suppliers, products, buyers or what you owe suppliers in a spreadsheet or a book? Download each template, fill it in and upload it, in the order shown: **Suppliers**, **Products and opening stock**, **Customers** (your buyers), then **What you owe suppliers**. Every file is checked first, with each problem shown by row; nothing is saved until **Import**, and then all of it or none. An import can be undone within 14 days if nothing has been recorded against it since.
+
 ## 3. Animals and flocks
 
 - **Animals:** add cows, goats, sheep and pigs one by one with ear tag, name, breed, sex, birth date, dam and sire (or the AI bull's code), and where they came from.

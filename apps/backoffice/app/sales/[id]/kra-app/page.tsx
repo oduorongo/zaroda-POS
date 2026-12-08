@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import QRCode from "qrcode";
 import { apiGet, apiPost, ApiError } from "../../../../lib/api";
 import { getSession } from "../../../../lib/auth";
 
@@ -33,7 +34,10 @@ interface Data {
   invoice: Invoice | null;
 }
 
-const PLAY_URL = "https://play.google.com/store/search?q=eTIMS%20KRA&c=apps";
+const ANDROID_APP_ID = "ke.go.kra.etims.app";
+const PLAY_URL = `https://play.google.com/store/apps/details?id=${ANDROID_APP_ID}`;
+/** Opens KRA's eTIMS app on Android, or its Play Store page when it is not installed. */
+const OPEN_APP_URL = `intent://#Intent;package=${ANDROID_APP_ID};S.browser_fallback_url=${encodeURIComponent(PLAY_URL)};end`;
 const APPLE_URL = "https://apps.apple.com/app/id6502436062";
 const TAX: Record<Line["letter"], string> = {
   A: "A - Exempt",
@@ -94,6 +98,8 @@ export default function KraAppInvoicePage() {
   const [number, setNumber] = useState("");
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
+  const [android, setAndroid] = useState(false);
+  const [qr, setQr] = useState<string | null>(null);
 
   async function load() {
     try {
@@ -108,7 +114,14 @@ export default function KraAppInvoicePage() {
   }
 
   useEffect(() => {
+    setAndroid(/android/i.test(navigator.userAgent));
+    void QRCode.toDataURL(window.location.href, { margin: 1, width: 300, color: { dark: "#0f1f45", light: "#ffffff" } }).then(setQr);
     if (!getSession()) {
+      try {
+        sessionStorage.setItem("zaroda-return-path", window.location.pathname);
+      } catch {
+        /* private window */
+      }
       router.replace("/login");
       return;
     }
@@ -191,6 +204,19 @@ export default function KraAppInvoicePage() {
                 Open KRA&apos;s eTIMS phone app and sign in with the business&apos;s login
                 {data.seller.pin ? ` (KRA PIN ${data.seller.pin})` : ""}.
               </p>
+              {android ? (
+                <a href={OPEN_APP_URL} className="block w-full rounded-md bg-primary-600 px-4 py-3 text-center font-semibold text-white hover:bg-primary-500">Open the eTIMS app</a>
+              ) : (
+                qr && (
+                  <div className="flex items-center gap-4 rounded-lg border border-border p-3">
+                    <img src={qr} alt="QR code to open this sale on your phone" className="h-32 w-32 shrink-0 rounded bg-white" />
+                    <p className="text-sm text-secondary-500">
+                      Working on a computer? Scan this with your Android phone&apos;s camera. This sale opens on the phone with an
+                      <strong> Open the eTIMS app</strong> button. Sign in to ZARODA on the phone if it asks.
+                    </p>
+                  </div>
+                )
+              )}
               <ol className="list-decimal space-y-1 pl-5 text-sm text-secondary-500">
                 <li>Tap <strong>Sales</strong>, then the green menu button, then <strong>Search Item</strong>.</li>
                 <li>Pick each item below and type its <strong>Quantity</strong>. Use <strong>Discount (%)</strong> if shown.</li>

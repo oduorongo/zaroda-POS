@@ -40,6 +40,7 @@ export const SOURCE_LABELS: Record<string, string> = {
   PAYROLL: 'Payroll',
   SCHOOL_RECEIPT: 'Receipt from a school',
   SCHOOL_BOUNCE: 'Bounced cheque',
+  SCHOOL_CHARGE: 'Bounced cheque fee',
   WRITE_OFF: 'Bad debt written off',
   WRITE_OFF_REVERSAL: 'Write-off put back',
   PROVISION: 'Bad debt provision',
