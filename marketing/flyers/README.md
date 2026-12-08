@@ -25,3 +25,12 @@ Prices, the phone number and the QR links are in `src/flyers.mjs`. To rebuild af
 npm i qrcode
 node marketing/flyers/src/build.mjs --png
 ```
+
+## WhatsApp status and door sticker
+
+- `status/WhatsApp-Status-Online-Shop-1..3.png`: three 1080×1920 slides for WhatsApp status, aimed at shop owners
+  (the customer's question, the answer, sign-up QR). Post them in order. Viewers can't scan a QR on their own
+  screen, so slide 3 also shows the website and the WhatsApp number. Rebuild: `node marketing/flyers/src/status.mjs`.
+- `pdf/15-Zaroda-Door-Sticker-Sample.pdf`: a sample of the 200 mm door sticker for showing to prospects. Each shop prints
+  its own, with its own QR code, from the back office: Settings → Online Shop → Poster → Door sticker
+  (`apps/backoffice/app/settings/online-shop/poster/door-sticker.tsx`).

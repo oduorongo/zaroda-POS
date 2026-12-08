@@ -9,6 +9,7 @@ import { getSession, clearSession, isBackofficeRole, type Session } from "../../
 import { Nav } from "../../../../components/nav";
 import { PageHeader } from "../../../../components/page-header";
 import { Button, EmptyState, LoadingState } from "@zaroda/ui";
+import { DoorSticker } from "./door-sticker";
 
 interface OnlineStore {
   addonActive: boolean;
@@ -24,20 +25,23 @@ const STOREFRONT_URL = (process.env.NEXT_PUBLIC_STOREFRONT_URL ?? "https://shop.
 const NAVY = "#060f26";
 const GOLD = "#c99a2e";
 
-type PosterKind = "shop" | "menu" | "salon" | "pharmacy" | "hotel";
+type PosterKind = "shop" | "menu" | "salon" | "pharmacy" | "hotel" | "door";
 
 // Posters exist for retail shops, restaurants, salons, pharmacies and hotels. Salons point at the booking page, hotels at
 // their page on the hotels list (where guests book rooms), the rest at the shop's online page. A restaurant with rooms on
 // offer can print either the menu or the room poster.
 const KIND_BY_INDUSTRY: Record<string, PosterKind> = { RETAIL: "shop", RESTAURANT: "menu", SALON: "salon", PHARMACY: "pharmacy", HOTEL: "hotel" };
-const TITLE: Record<PosterKind, string> = { shop: "Shop poster", menu: "Menu poster", salon: "Booking poster", pharmacy: "Pharmacy poster", hotel: "Room booking poster" };
+const TITLE: Record<PosterKind, string> = { shop: "Shop poster", menu: "Menu poster", salon: "Booking poster", pharmacy: "Pharmacy poster", hotel: "Room booking poster", door: "Door sticker" };
 const WHAT_THEY_SEE: Record<PosterKind, string> = {
   shop: "lands on your shop and can see what you have in stock and order",
   menu: "lands on your menu and can order",
   salon: "lands on your booking page and can choose a service and a time",
   pharmacy: "lands on your pharmacy page and can see your products and order",
   hotel: "lands on your hotel page and can see your rooms, prices and free dates, and book",
+  door: "lands on your shop and can see what you have in stock and order",
 };
+// the door sticker opens the shop's online page, so it is offered wherever that page is the poster's target
+const WITH_DOOR: PosterKind[] = ["shop", "pharmacy", "menu"];
 
 interface RoomTypeRow {
   isListed: boolean;
@@ -115,7 +119,10 @@ export default function ShopPosterPage() {
   }, [router]);
 
   const baseKind: PosterKind | null = session ? (KIND_BY_INDUSTRY[session.industryType] ?? null) : null;
-  const kinds: PosterKind[] = baseKind === "menu" && listedRooms > 0 ? ["menu", "hotel"] : baseKind ? [baseKind] : [];
+  const kinds: PosterKind[] = [
+    ...(baseKind === "menu" && listedRooms > 0 ? (["menu", "hotel"] as PosterKind[]) : baseKind ? [baseKind] : []),
+    ...(baseKind && WITH_DOOR.includes(baseKind) ? (["door"] as PosterKind[]) : []),
+  ];
   const kind: PosterKind | null = choice && kinds.includes(choice) ? choice : baseKind;
   const targetUrl =
     kind === "salon"
@@ -167,7 +174,7 @@ export default function ShopPosterPage() {
         .poster-zoom { zoom: 0.4; }
         @media (min-width: 440px) { .poster-zoom { zoom: 0.5; } }
         @media (min-width: 640px) { .poster-zoom { zoom: 0.62; } }
-        @page { size: A4; margin: 0; }
+        @page { size: ${kind === "door" ? "200mm 200mm" : "A4"}; margin: 0; }
         @media print {
           html, body { background: #fff !important; }
           .poster-zoom { zoom: 1; }
@@ -187,7 +194,10 @@ export default function ShopPosterPage() {
           <h1 className="text-xl font-bold">{kind ? TITLE[kind] : "Poster"}</h1>
           {kind && (
             <p className="text-sm text-secondary-500">
-              Print this and pin it where your customers pass - at your counter, your gate, a notice board. Anyone who scans the code with their phone camera {WHAT_THEY_SEE[kind]}.
+              {kind === "door"
+                ? "Print it on sticker paper, 200 mm square, and stick it on your door or window, where passers-by see it even when you are closed."
+                : "Print this and pin it where your customers pass - at your counter, your gate, a notice board."}{" "}
+              Anyone who scans the code with their phone camera {WHAT_THEY_SEE[kind]}.
             </p>
           )}
           {!kind && <EmptyState title="Posters are not available for this business type" description="QR posters are available for retail shops, restaurants, salons, pharmacies and hotels." />}
@@ -262,7 +272,9 @@ export default function ShopPosterPage() {
         {kind && isManager && qr && shopUrl && (
           <div className="poster-stage mt-6 flex justify-center bg-secondary-500/10 p-4 print:mt-0 print:block print:bg-white print:p-0">
             <div className="poster-zoom">
-              {kind === "menu" ? (
+              {kind === "door" ? (
+                <DoorSticker qr={qr} shopName={shopName} shopUrl={shopUrl} phone={phone} ways={ways} />
+              ) : kind === "menu" ? (
                 <MenuPoster qr={qr} shopName={shopName} shopUrl={shopUrl} phone={phone} />
               ) : kind === "salon" ? (
                 <SalonPoster qr={qr} shopName={shopName} shopUrl={shopUrl} phone={phone} />
