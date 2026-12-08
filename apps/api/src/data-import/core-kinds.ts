@@ -135,6 +135,12 @@ export class CoreImportKinds {
           example: '60',
         },
         { name: 'cost', help: 'What one costs you, in KES.', example: '42' },
+        {
+          name: 'school_price',
+          help: 'What schools pay, before VAT, if it is not the selling price. A row with a school price goes on your school price list.',
+          example: '55',
+          forTypes: ['SCHOOL_SUPPLIER', 'UNIFORM_MAKER'],
+        },
         { name: 'barcode', help: 'Barcode, if it has one.', example: '' },
         {
           name: 'quantity_mode',

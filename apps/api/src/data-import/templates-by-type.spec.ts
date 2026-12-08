@@ -10,7 +10,7 @@ const products = {
   help: 'Your stock list.',
   columns: ['product_name', 'category', 'tax_class', 'variant_name', 'sku', 'price', 'cost', 'barcode', 'quantity_mode', 'opening_stock'].map((n) =>
     col(n, ['product_name', 'sku', 'price'].includes(n)),
-  ),
+  ).concat({ ...col('school_price'), forTypes: ['SCHOOL_SUPPLIER', 'UNIFORM_MAKER'] } as ReturnType<typeof col>),
 };
 const customers = { kind: 'CUSTOMERS', label: 'Customers', help: 'Your customers.', columns: [col('name', true), col('phone'), col('kra_pin')] };
 const empty = () => ({ skus: new Set<string>(), barcodes: new Set<string>(), taxClasses: new Map(), categories: new Map(), products: new Map() });
@@ -32,6 +32,16 @@ describe('import templates by business type', () => {
     expect(forType(customers, 'FARM').label).toBe('Buyers');
     expect(forType(customers, 'CONSTRUCTION').label).toBe('Clients');
     expect(forType(customers, 'RETAIL').label).toBe('Customers');
+  });
+
+  it('gives the school price column only to school suppliers and uniform makers, with an example school price', () => {
+    const school = forType(products, 'SCHOOL_SUPPLIER');
+    const at = school.columns.findIndex((c) => c.name === 'school_price');
+    expect(at).toBeGreaterThan(-1);
+    expect(school.rows[0][at]).toBe('55');
+    expect(forType(products, 'UNIFORM_MAKER').columns.some((c) => c.name === 'school_price')).toBe(true);
+    expect(forType(products, 'RETAIL').columns.some((c) => c.name === 'school_price')).toBe(false);
+    expect(forType(products, 'FARM').columns.some((c) => c.name === 'school_price')).toBe(false);
   });
 
   it('keeps the columns and falls back to the shop examples for an unknown type', () => {

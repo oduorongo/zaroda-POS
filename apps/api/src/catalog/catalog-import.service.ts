@@ -170,6 +170,7 @@ export class CatalogImportService {
         name: v.variantName ?? undefined,
         price: v.price,
         cost: v.cost ?? undefined,
+        ...(v.schoolPrice !== null ? { schoolPrice: v.schoolPrice, onSchoolList: true } : {}),
         barcode: v.barcode ?? undefined,
         quantityMode: v.quantityMode,
         ...stamp,

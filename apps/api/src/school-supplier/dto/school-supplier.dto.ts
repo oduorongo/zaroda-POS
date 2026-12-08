@@ -178,6 +178,13 @@ export class PriceListEntryDto {
   @Max(100_000_000)
   @IsOptional()
   schoolPrice?: number | null;
+
+  /** A new counter (walk-in) price, when it changes too. */
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(100_000_000)
+  @IsOptional()
+  price?: number;
 }
 
 export class SavePriceListDto {
