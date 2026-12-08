@@ -1089,6 +1089,13 @@ CREATE POLICY tenant_isolation ON school_order_lines
   USING (EXISTS (SELECT 1 FROM school_orders p WHERE p.id = school_order_lines."orderId" AND p."organizationId" = current_setting('app.current_tenant', true)))
   WITH CHECK (EXISTS (SELECT 1 FROM school_orders p WHERE p.id = school_order_lines."orderId" AND p."organizationId" = current_setting('app.current_tenant', true)));
 
+ALTER TABLE school_order_requests ENABLE ROW LEVEL SECURITY;
+ALTER TABLE school_order_requests FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON school_order_requests;
+CREATE POLICY tenant_isolation ON school_order_requests
+  USING (EXISTS (SELECT 1 FROM school_orders p WHERE p.id = school_order_requests."orderId" AND p."organizationId" = current_setting('app.current_tenant', true)))
+  WITH CHECK (EXISTS (SELECT 1 FROM school_orders p WHERE p.id = school_order_requests."orderId" AND p."organizationId" = current_setting('app.current_tenant', true)));
+
 ALTER TABLE supplier_invoice_lines ENABLE ROW LEVEL SECURITY;
 ALTER TABLE supplier_invoice_lines FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation ON supplier_invoice_lines;

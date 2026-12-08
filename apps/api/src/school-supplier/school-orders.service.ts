@@ -10,6 +10,7 @@ import {
   InventoryTxnType,
   Prisma,
   Role,
+  SchoolOrderRequestStatus,
   SchoolOrderStatus,
   SchoolStatus,
 } from '@prisma/client';
@@ -21,12 +22,15 @@ import { getTenantStore } from '../common/tenant/tenant-context';
 import { variantTitle } from '../catalog/variant-title';
 import { InventoryTransactionsService } from '../inventory/inventory-transactions.service';
 import {
+  AcceptPricesDto,
+  AddTypedItemDto,
   CancelOrderDto,
   CloseBalanceDto,
   ConfirmOrderDto,
   ConfirmReceiptDto,
   DeliverOrderDto,
   SubmitSchoolOrderDto,
+  TypedItemUnavailableDto,
 } from './dto/school-supplier.dto';
 import { DocumentNumbersService } from './document-numbers.service';
 import {
@@ -49,6 +53,7 @@ import { recordSchoolSale } from './school-sale';
 
 const include = {
   lines: { orderBy: { productName: 'asc' as const } },
+  requests: { orderBy: { position: 'asc' as const } },
   school: {
     select: {
       id: true,
@@ -141,6 +146,17 @@ export function toOrderView(o: OrderWithLines) {
     cancelledAt: o.cancelledAt,
     cancelledBy: o.cancelledBy,
     cancelReason: o.cancelReason,
+    schoolAcceptedAt: o.schoolAcceptedAt,
+    schoolAcceptedBy: o.schoolAcceptedBy,
+    /** Items the school typed in because they are not on the price list, and what the supplier did with each. */
+    typedItems: o.requests.map((r) => ({
+      id: r.id,
+      description: r.description,
+      quantity: Number(r.quantity),
+      status: r.status,
+      lineId: r.lineId,
+      supplierNote: r.supplierNote,
+    })),
     /** True while some of what was agreed has not been delivered. */
     hasBalance: open && lines.some((l) => l.balance > 0),
     /** Each drop of goods: its own delivery note and its own invoice. */
@@ -212,6 +228,13 @@ export class SchoolOrdersService {
     const merged = new Map<string, number>();
     for (const l of dto.lines)
       merged.set(l.variantId, (merged.get(l.variantId) ?? 0) + l.quantity);
+    const typed = (dto.typedItems ?? [])
+      .map((t) => ({ description: t.description.trim(), quantity: t.quantity }))
+      .filter((t) => t.description.length >= 2);
+    if (merged.size === 0 && typed.length === 0)
+      throw new BadRequestException(
+        'Add at least one item from the price list, or type in what you need.',
+      );
 
     const order = await this.tenantPrisma.run(async (tx) => {
       const school = await tx.supplierSchool.findUnique({
@@ -288,6 +311,9 @@ export class SchoolOrdersService {
               quantityOrdered: p.quantity,
             })),
           },
+          requests: {
+            create: typed.map((t, position) => ({ ...t, position })),
+          },
         },
         include,
       });
@@ -295,14 +321,21 @@ export class SchoolOrdersService {
     const view = toOrderView(order);
     await this.tellStaff(
       `New school order ${order.orderNumber} from ${order.school.name}`,
-      `${order.school.name} has placed order ${order.orderNumber}${order.lpoNumber ? ` (LPO ${order.lpoNumber})` : ''} for KES ${view.total.toFixed(2)}${order.overCreditLimit ? ' - this takes them over their credit limit' : ''}. Open School orders to confirm it.`,
+      `${order.school.name} has placed order ${order.orderNumber}${order.lpoNumber ? ` (LPO ${order.lpoNumber})` : ''}${view.lines.length ? ` for KES ${view.total.toFixed(2)}` : ''}${order.overCreditLimit ? ' - this takes them over their credit limit' : ''}.${typed.length ? ` It also asks for ${typed.length} ${typed.length === 1 ? 'item' : 'items'} not on your price list: add each with a price (or say you cannot supply it), then confirm. The school accepts the prices before delivery.` : ' Open School orders to confirm it.'}`,
       detailTable(
         ['Item', 'Qty', 'Amount'],
-        view.lines.map((l) => [
-          l.title,
-          String(l.quantityOrdered),
-          (l.unitPrice * l.quantityOrdered).toFixed(2),
-        ]),
+        [
+          ...view.lines.map((l) => [
+            l.title,
+            String(l.quantityOrdered),
+            (l.unitPrice * l.quantityOrdered).toFixed(2),
+          ]),
+          ...typed.map((t) => [
+            `${t.description} (typed in)`,
+            String(t.quantity),
+            'to price',
+          ]),
+        ],
       ),
     );
     return view;
@@ -399,7 +432,13 @@ export class SchoolOrdersService {
   async cancelBySchool(schoolId: string, orderId: string, reason?: string) {
     const order = await this.tenantPrisma.run(async (tx) => {
       const res = await tx.schoolOrder.updateMany({
-        where: { id: orderId, schoolId, status: SchoolOrderStatus.SUBMITTED },
+        where: {
+          id: orderId,
+          schoolId,
+          status: {
+            in: [SchoolOrderStatus.SUBMITTED, SchoolOrderStatus.AWAITING_SCHOOL],
+          },
+        },
         data: {
           status: SchoolOrderStatus.CANCELLED,
           cancelledAt: new Date(),
@@ -441,6 +480,72 @@ export class SchoolOrdersService {
     );
     if (!row) throw new NotFoundException('Order not found');
     return toOrderView(row);
+  }
+
+  /**
+   * The school accepts the prices the supplier gave the items it typed in, maybe dropping some of them. Only then is the
+   * order confirmed and open for delivery.
+   */
+  async acceptPrices(schoolId: string, orderId: string, dto: AcceptPricesDto) {
+    const before = new Map<string, number>();
+    const order = await this.tenantPrisma.run(async (tx) => {
+      const current = await tx.schoolOrder.findFirst({
+        where: { id: orderId, schoolId },
+        include,
+      });
+      if (!current) throw new NotFoundException('Order not found');
+      if (current.status !== SchoolOrderStatus.AWAITING_SCHOOL)
+        throw new ConflictException(
+          'This order is not waiting for you to accept prices.',
+        );
+      for (const l of current.lines) before.set(l.id, agreedQty(l));
+      const wanted = new Map((dto.lines ?? []).map((l) => [l.lineId, l.quantity]));
+      for (const [lineId, qty] of Array.from(wanted)) {
+        const line = current.lines.find((l) => l.id === lineId);
+        if (!line)
+          throw new BadRequestException('One of the lines is not part of this order');
+        if (qty > agreedQty(line))
+          throw new BadRequestException(
+            `${line.productName}: you can take at most ${agreedQty(line)}, what the supplier confirmed`,
+          );
+      }
+      if (!current.lines.some((l) => (wanted.get(l.id) ?? agreedQty(l)) > 0))
+        throw new BadRequestException(
+          'Nothing would be left to deliver. Cancel the order instead.',
+        );
+      for (const l of current.lines)
+        if (wanted.has(l.id) && wanted.get(l.id) !== agreedQty(l))
+          await tx.schoolOrderLine.update({
+            where: { id: l.id },
+            data: { quantityConfirmed: wanted.get(l.id) },
+          });
+      const res = await tx.schoolOrder.updateMany({
+        where: { id: orderId, status: SchoolOrderStatus.AWAITING_SCHOOL },
+        data: {
+          status: SchoolOrderStatus.CONFIRMED,
+          confirmedAt: new Date(),
+          schoolAcceptedAt: new Date(),
+          schoolAcceptedBy: dto.name.trim(),
+        },
+      });
+      if (res.count === 0)
+        throw new ConflictException('This order was just changed. Please refresh.');
+      return tx.schoolOrder.findUniqueOrThrow({ where: { id: orderId }, include });
+    });
+    const view = toOrderView(order);
+    await this.tellStaff(
+      `${order.school.name} accepted the prices on order ${order.orderNumber}`,
+      `${dto.name.trim()} at ${order.school.name} accepted the prices on order ${order.orderNumber}. Total KES ${view.total.toFixed(2)}. The order is confirmed and ready to deliver.`,
+      detailTable(
+        ['Item', 'You confirmed', 'The school takes'],
+        view.lines.map((l) => [
+          l.title,
+          String(before.get(l.id) ?? l.quantityOrdered),
+          String(l.quantityConfirmed ?? l.quantityOrdered),
+        ]),
+      ),
+    );
+    return view;
   }
 
   /** The school says the goods of one delivery arrived. The supplier is told, and sees it on the order. */
@@ -506,6 +611,165 @@ export class SchoolOrdersService {
     return toOrderView(row);
   }
 
+  /** A typed-in item the supplier may still answer: the order is new and the item belongs to it. */
+  private async typedItem(tx: TenantTx, orderId: string, requestId: string) {
+    const order = await tx.schoolOrder.findUnique({
+      where: { id: orderId },
+      select: { status: true },
+    });
+    if (!order) throw new NotFoundException('Order not found');
+    if (order.status !== SchoolOrderStatus.SUBMITTED)
+      throw new ConflictException(
+        'Typed-in items can only be answered while the order is new.',
+      );
+    const req = await tx.schoolOrderRequest.findFirst({
+      where: { id: requestId, orderId },
+    });
+    if (!req) throw new NotFoundException('Item not found on this order');
+    return req;
+  }
+
+  private async freeCode(tx: TenantTx) {
+    for (let i = 0; i < 10; i++) {
+      const code = `REQ-${randomUUID().slice(0, 6).toUpperCase()}`;
+      const taken = await tx.productVariant.findFirst({
+        where: { OR: [{ sku: code }, { barcode: code }] },
+        select: { id: true },
+      });
+      if (!taken) return code;
+    }
+    throw new ConflictException('Could not make a free product code - please type one');
+  }
+
+  /**
+   * Adds an item the school typed in as an order line at the price given: an existing product, or a new one made now (it
+   * goes on the school price list at that price, so the school can pick it next time).
+   */
+  async addTypedItem(orderId: string, requestId: string, dto: AddTypedItemDto) {
+    const { organizationId } = getTenantStore();
+    if (!dto.variantId === !dto.newProduct)
+      throw new BadRequestException(
+        'Choose one of your products, or give the new product a name and price.',
+      );
+    const order = await this.tenantPrisma.run(async (tx) => {
+      const req = await this.typedItem(tx, orderId, requestId);
+      if (req.status !== SchoolOrderRequestStatus.PENDING)
+        throw new ConflictException('This item was already answered. Undo it first.');
+      let variantId = dto.variantId;
+      if (dto.newProduct) {
+        const np = dto.newProduct;
+        if (
+          np.taxClassId &&
+          !(await tx.taxClass.findUnique({ where: { id: np.taxClassId } }))
+        )
+          throw new BadRequestException('That VAT class was not found');
+        const sku = np.sku?.trim() || (await this.freeCode(tx));
+        const clash = await tx.productVariant.findFirst({
+          where: { OR: [{ sku }, { barcode: sku }] },
+          select: { id: true },
+        });
+        if (clash)
+          throw new ConflictException(
+            `The product code ${sku} is already used. Choose a different code.`,
+          );
+        const product = await tx.product.create({
+          data: {
+            organizationId,
+            name: np.name.trim(),
+            taxClassId: np.taxClassId ?? null,
+            variants: {
+              create: {
+                sku,
+                price: np.price,
+                schoolPrice: dto.unitPrice,
+                onSchoolList: true,
+              },
+            },
+          },
+          include: { variants: true },
+        });
+        variantId = product.variants[0].id;
+      }
+      const v = await tx.productVariant.findUnique({
+        where: { id: variantId },
+        include: {
+          product: {
+            select: {
+              name: true,
+              isActive: true,
+              taxClass: { select: { rate: true, isExempt: true } },
+            },
+          },
+        },
+      });
+      if (!v || !v.product.isActive)
+        throw new BadRequestException('That product was not found');
+      const tc = v.product.taxClass;
+      const line = await tx.schoolOrderLine.create({
+        data: {
+          orderId,
+          variantId: v.id,
+          productName: variantTitle(v.product.name, v.name),
+          variantSku: v.sku,
+          unitPrice: dto.unitPrice,
+          taxRate: tc && !tc.isExempt ? Number(tc.rate) : 0,
+          quantityOrdered: dto.quantity ?? Number(req.quantity),
+        },
+      });
+      await tx.schoolOrderRequest.update({
+        where: { id: requestId },
+        data: {
+          status: SchoolOrderRequestStatus.ADDED,
+          lineId: line.id,
+          supplierNote: null,
+        },
+      });
+      return tx.schoolOrder.findUniqueOrThrow({ where: { id: orderId }, include });
+    });
+    return toOrderView(order);
+  }
+
+  /** The supplier cannot supply a typed-in item. The school sees the note. */
+  async typedItemUnavailable(
+    orderId: string,
+    requestId: string,
+    dto: TypedItemUnavailableDto,
+  ) {
+    const order = await this.tenantPrisma.run(async (tx) => {
+      const req = await this.typedItem(tx, orderId, requestId);
+      if (req.status !== SchoolOrderRequestStatus.PENDING)
+        throw new ConflictException('This item was already answered. Undo it first.');
+      await tx.schoolOrderRequest.update({
+        where: { id: requestId },
+        data: {
+          status: SchoolOrderRequestStatus.UNAVAILABLE,
+          supplierNote: dto.note?.trim() || null,
+        },
+      });
+      return tx.schoolOrder.findUniqueOrThrow({ where: { id: orderId }, include });
+    });
+    return toOrderView(order);
+  }
+
+  /** Takes back an answer while the order is still new: the line it made is removed (a product made for it stays). */
+  async undoTypedItem(orderId: string, requestId: string) {
+    const order = await this.tenantPrisma.run(async (tx) => {
+      const req = await this.typedItem(tx, orderId, requestId);
+      await tx.schoolOrderRequest.update({
+        where: { id: requestId },
+        data: {
+          status: SchoolOrderRequestStatus.PENDING,
+          lineId: null,
+          supplierNote: null,
+        },
+      });
+      if (req.lineId)
+        await tx.schoolOrderLine.delete({ where: { id: req.lineId } });
+      return tx.schoolOrder.findUniqueOrThrow({ where: { id: orderId }, include });
+    });
+    return toOrderView(order);
+  }
+
   /** Accepts the order, optionally supplying less than was asked (0 = cannot supply that line). The school is told. */
   async confirm(id: string, dto: ConfirmOrderDto) {
     const order = await this.tenantPrisma.run(async (tx) => {
@@ -516,6 +780,10 @@ export class SchoolOrdersService {
       if (!current) throw new NotFoundException('Order not found');
       if (current.status !== SchoolOrderStatus.SUBMITTED)
         throw new ConflictException('Only a new order can be confirmed');
+      if (current.requests.some((r) => r.status === SchoolOrderRequestStatus.PENDING))
+        throw new BadRequestException(
+          'Answer the items the school typed in first: add each to the order with a price, or say you cannot supply it.',
+        );
 
       const chosen = new Map(
         (dto.lines ?? []).map((l) => [l.lineId, l.quantity]),
@@ -527,6 +795,8 @@ export class SchoolOrdersService {
           );
       }
       let anything = false;
+      let typedKept = false;
+      const typedLines = new Set(current.requests.map((r) => r.lineId));
       for (const l of current.lines) {
         const qty = chosen.has(l.id)
           ? chosen.get(l.id)!
@@ -536,6 +806,7 @@ export class SchoolOrdersService {
             `${l.productName}: you cannot confirm more than the school ordered`,
           );
         if (qty > 0) anything = true;
+        if (qty > 0 && typedLines.has(l.id)) typedKept = true;
         await tx.schoolOrderLine.update({
           where: { id: l.id },
           data: { quantityConfirmed: qty },
@@ -549,8 +820,10 @@ export class SchoolOrdersService {
       const res = await tx.schoolOrder.updateMany({
         where: { id, status: SchoolOrderStatus.SUBMITTED },
         data: {
-          status: SchoolOrderStatus.CONFIRMED,
-          confirmedAt: new Date(),
+          status: typedKept
+            ? SchoolOrderStatus.AWAITING_SCHOOL
+            : SchoolOrderStatus.CONFIRMED,
+          confirmedAt: typedKept ? null : new Date(),
           confirmationNote: dto.note?.trim() || null,
         },
       });
@@ -561,6 +834,24 @@ export class SchoolOrdersService {
       return tx.schoolOrder.findUniqueOrThrow({ where: { id }, include });
     });
     const view = toOrderView(order);
+    if (order.status === SchoolOrderStatus.AWAITING_SCHOOL) {
+      await this.tell(
+        order,
+        `Order ${order.orderNumber}: please accept the prices`,
+        `we have priced the items you typed in on order ${order.orderNumber}${order.lpoNumber ? ` (LPO ${order.lpoNumber})` : ''}. Total KES ${view.total.toFixed(2)}. Open the portal to accept the prices (you can leave items out). We deliver once you accept.`,
+        detailTable(
+          ['Item', 'We will supply', 'Price'],
+          view.lines
+            .filter((l) => (l.quantityConfirmed ?? l.quantityOrdered) > 0)
+            .map((l) => [
+              l.title,
+              String(l.quantityConfirmed ?? l.quantityOrdered),
+              l.unitPrice.toFixed(2),
+            ]),
+        ),
+      );
+      return view;
+    }
     await this.tell(
       order,
       `Order ${order.orderNumber} confirmed`,
@@ -583,7 +874,11 @@ export class SchoolOrdersService {
         where: {
           id,
           status: {
-            in: [SchoolOrderStatus.SUBMITTED, SchoolOrderStatus.CONFIRMED],
+            in: [
+              SchoolOrderStatus.SUBMITTED,
+              SchoolOrderStatus.AWAITING_SCHOOL,
+              SchoolOrderStatus.CONFIRMED,
+            ],
           },
         },
         data: {

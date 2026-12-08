@@ -14,6 +14,8 @@ import {
 import { Role, WriteOffStatus } from '@prisma/client';
 import { Roles } from '../auth/roles.decorator';
 import {
+  AddTypedItemDto,
+  TypedItemUnavailableDto,
   BouncePaymentDto,
   CertificateDto,
   BadDebtSettingsDto,
@@ -217,6 +219,39 @@ export class SchoolSupplierController {
     @Body() dto: ConfirmOrderDto,
   ) {
     return this.orders.confirm(id, dto);
+  }
+
+  /** Adds an item the school typed in to the order, at a price. */
+  @Roles(Role.MANAGER, Role.OWNER)
+  @Post('orders/:id/typed-items/:itemId/add')
+  @HttpCode(200)
+  addTypedItem(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('itemId', ParseUUIDPipe) itemId: string,
+    @Body() dto: AddTypedItemDto,
+  ) {
+    return this.orders.addTypedItem(id, itemId, dto);
+  }
+
+  @Roles(Role.MANAGER, Role.OWNER)
+  @Post('orders/:id/typed-items/:itemId/unavailable')
+  @HttpCode(200)
+  typedItemUnavailable(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('itemId', ParseUUIDPipe) itemId: string,
+    @Body() dto: TypedItemUnavailableDto,
+  ) {
+    return this.orders.typedItemUnavailable(id, itemId, dto);
+  }
+
+  @Roles(Role.MANAGER, Role.OWNER)
+  @Post('orders/:id/typed-items/:itemId/undo')
+  @HttpCode(200)
+  undoTypedItem(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('itemId', ParseUUIDPipe) itemId: string,
+  ) {
+    return this.orders.undoTypedItem(id, itemId);
   }
 
   @Roles(Role.MANAGER, Role.OWNER)

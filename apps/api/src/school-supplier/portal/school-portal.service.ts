@@ -4,6 +4,7 @@ import { TenantScopedPrismaService } from '../../common/prisma/tenant-scoped-pri
 import { tenantContext } from '../../common/tenant/tenant-context';
 import { variantTitle } from '../../catalog/variant-title';
 import {
+  AcceptPricesDto,
   AcceptQuoteDto,
   ConfirmReceiptDto,
   RetentionRequestDto,
@@ -127,6 +128,11 @@ export class SchoolPortalService {
   cancelOrder(who: SchoolIdentity, id: string, reason?: string) {
     return this.asSchool(who, () =>
       this.orders.cancelBySchool(who.schoolId, id, reason),
+    );
+  }
+  acceptPrices(who: SchoolIdentity, id: string, dto: AcceptPricesDto) {
+    return this.asSchool(who, () =>
+      this.orders.acceptPrices(who.schoolId, id, dto),
     );
   }
   getDelivery(who: SchoolIdentity, id: string) {
