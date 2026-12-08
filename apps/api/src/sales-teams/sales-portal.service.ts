@@ -8,6 +8,7 @@ import { effectiveStatus, isFreePlan, monthlyPrice, needsDeviceSubscription, ONL
 import { CreateShopRiderDto } from '../riders/dto/rider.dto';
 import { RidersService } from '../riders/riders.service';
 import { AddMemberDto, OnboardTenantByAgentDto } from './dto/sales-portal.dto';
+import { UpdateSalesAgentDto } from './dto/sales-team.dto';
 import type { AuthenticatedAgent } from './sales-agent-auth';
 
 /** School suppliers and uniform makers go on the School Supplier (seasonal) plan. */
@@ -224,6 +225,11 @@ export class SalesPortalService {
   async setMemberStatus(agent: AuthenticatedAgent, memberId: string, status: SalesAgentStatus) {
     await this.ownMember(agent, memberId);
     return this.teams.setAgentStatus(null, memberId, status);
+  }
+
+  async updateMember(agent: AuthenticatedAgent, memberId: string, dto: UpdateSalesAgentDto) {
+    await this.ownMember(agent, memberId);
+    return this.teams.updateAgent(null, memberId, dto);
   }
 
   async resetMemberPassword(agent: AuthenticatedAgent, memberId: string) {

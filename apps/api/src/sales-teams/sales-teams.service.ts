@@ -7,7 +7,7 @@ import { PrismaService } from '../common/prisma/prisma.service';
 import { AfricasTalkingSmsProvider } from '../notifications/africas-talking-sms.provider';
 import { ResendEmailProvider } from '../notifications/resend-email.provider';
 import { normalizeKenyanPhone } from '../online-orders/online-orders.util';
-import { CreateSalesAgentDto, CreateSalesTeamDto, UpdateSalesTeamDto } from './dto/sales-team.dto';
+import { CreateSalesAgentDto, CreateSalesTeamDto, UpdateSalesAgentDto, UpdateSalesTeamDto } from './dto/sales-team.dto';
 import { UpdatePayoutDetailsDto } from './dto/sales-earnings.dto';
 import { AssignShopDto, SetSelfSignupsDto } from './dto/sales-shop.dto';
 import { selfSignupAgent } from './self-signups';
@@ -254,6 +254,36 @@ ${link ? `<p><a href="${link}" style="display:inline-block;background:#0f1f45;co
     const updated = await this.prisma.salesAgent.update({ where: { id: agentId }, data: { status } });
     await this.audit(platformAdminId, status === SalesAgentStatus.ACTIVE ? 'sales_agent.reactivate' : 'sales_agent.suspend', 'SalesAgent', agentId);
     return toAgentView(updated);
+  }
+
+  /**
+   * Fixes a person's name, email or phone (e.g. added with a wrong email). The email is their sign-in, so it must be free.
+   * Someone who has not yet set their own password never got a usable welcome message: they are sent a new temporary
+   * password at the corrected address. Someone who has, keeps their password and signs in with the new email.
+   */
+  async updateAgent(platformAdminId: string | null, agentId: string, dto: UpdateSalesAgentDto) {
+    const agent = await this.prisma.salesAgent.findUnique({ where: { id: agentId } });
+    if (!agent) throw new NotFoundException('Person not found');
+    const email = dto.email === undefined ? agent.email : dto.email.trim().toLowerCase();
+    const emailChanged = email !== agent.email;
+    if (emailChanged) {
+      const taken = await this.prisma.salesAgent.findUnique({ where: { email } });
+      if (taken) throw new ConflictException(`${taken.fullName} already signs in with that email`);
+    }
+    const resend = emailChanged && agent.mustChangePassword;
+    const temporaryPassword = resend ? generateTempPassword() : null;
+    const updated = await this.prisma.salesAgent.update({
+      where: { id: agentId },
+      data: {
+        fullName: dto.fullName === undefined ? undefined : dto.fullName.trim(),
+        email,
+        phone: dto.phone === undefined ? undefined : dto.phone.trim() || null,
+        ...(temporaryPassword ? { passwordHash: await bcrypt.hash(temporaryPassword, SALT_ROUNDS) } : {}),
+      },
+    });
+    await this.audit(platformAdminId, 'sales_agent.update_details', 'SalesAgent', agentId);
+    const sent = temporaryPassword ? await this.sendCredentials(updated, temporaryPassword, true) : undefined;
+    return { agent: toAgentView(updated), emailChanged, temporaryPassword, sent, loginUrl: this.teamLoginUrl() };
   }
 
   /** A forgotten password: issue a new temporary one (shown once), which the person must replace at next sign-in. */

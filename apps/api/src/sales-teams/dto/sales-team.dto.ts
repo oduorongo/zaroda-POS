@@ -123,6 +123,24 @@ export class CreateSalesAgentDto {
   replaceExistingLeader?: boolean;
 }
 
+/** Fixes a person's name, email (their sign-in) or phone. Left out = unchanged; an empty phone clears it. */
+export class UpdateSalesAgentDto {
+  @IsOptional()
+  @IsString()
+  @MinLength(2)
+  @MaxLength(100)
+  fullName?: string;
+
+  @IsOptional()
+  @IsEmail()
+  @MaxLength(200)
+  email?: string;
+
+  @IsOptional()
+  @Matches(/^$|^(\+?254|0)\d{9}$/, { message: 'Enter a Kenyan phone number, e.g. 0712 345 678' })
+  phone?: string;
+}
+
 export class SetSalesAgentStatusDto {
   @IsEnum(SalesAgentStatus)
   status!: SalesAgentStatus;

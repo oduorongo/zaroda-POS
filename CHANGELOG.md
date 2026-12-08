@@ -1,5 +1,12 @@
 # Changelog
 
+## Team members: fix a wrong name, email or phone (2026-12-08)
+
+- **Edit** on each person, both on the team leader's **Members** page (their own members only) and on the platform admin's team page (anyone): name, email (their sign-in) and phone.
+- The email must be free. A person who has not signed in yet never got a usable welcome message, so saving a new email sends a new temporary password to it (shown once, as when adding). A person who already set their password keeps it and simply signs in with the new email.
+- The platform admin's changes are written to the platform audit log.
+- No DB step.
+
 ## Online shop: convenience fee capped at KES 1,230 (2026-12-08)
 
 - The shopper's convenience fee is now 3% of the items or KES 1,230, whichever is lower. It never goes above KES 1,230, and never above 3% even for a shop with a higher rate set; a shop with a lower rate keeps it.
