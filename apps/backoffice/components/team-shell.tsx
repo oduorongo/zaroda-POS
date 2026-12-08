@@ -11,7 +11,7 @@ import { teamMe, type TeamMe } from "../lib/team-api";
 import { TeamInstall, TeamInstallLink } from "./team-install";
 import { TeamShareButton } from "./team-share";
 
-type Page = "home" | "shops" | "schools" | "riders" | "members" | "earnings" | "setup-fees";
+type Page = "home" | "shops" | "schools" | "riders" | "members" | "earnings" | "setup-fees" | "flyers";
 
 /**
  * The frame for every marketing-team screen: the navy ribbon, the sign-in check, and a hold on everything but the
@@ -79,6 +79,9 @@ export function TeamShell({ active, children }: { active: Page; children: (me: T
             </RibbonLink>
             <RibbonLink href="/team/setup-fees" LinkComponent={Link} active={active === "setup-fees"}>
               Setup fees
+            </RibbonLink>
+            <RibbonLink href="/team/flyers" LinkComponent={Link} active={active === "flyers"}>
+              Flyers
             </RibbonLink>
             {isLeader && (
               <RibbonLink href="/team/members" LinkComponent={Link} active={active === "members"}>
