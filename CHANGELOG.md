@@ -1,11 +1,18 @@
 # Changelog
 
+## School price list: counter prices lower than school prices (2026-12-08)
+
+- **Keep all as school prices** can now set counter (walk-in) prices a percentage **lower** than the school prices, the usual case for a school supplier, as well as higher. Rounded to the shilling; check, then **Save changes**.
+- Guides: the school price changes merged in the previous release missed the shop, uniform maker and team guides; they are in this one. The school supplier, uniform maker, shop (**Bring in your records**) and team guides all explain the lower option.
+- No DB step, no API change.
+
 ## School price list: keep prices as school prices, edit in a spreadsheet, fits a phone (2026-12-08)
 
 - **Keep all as school prices** (School price list): the counter prices of the products shown become their school prices and the products go on the list, for a supplier whose imported prices were school prices. A percentage can raise the counter (walk-in) prices at the same time, rounded to the shilling. Changes show for checking before **Save changes**.
 - **Download the list (CSV)** and **Upload the filled-in list**: code, product, category, VAT, counter price, school price and on the list. Rows are matched by code; codes not found and prices that are not numbers are listed. A counter price changed this way is written to the audit log (`catalog.counter_price_changed`).
 - The list fits a phone: each product is a card with its counter and school price, instead of a table cut off at the side.
 - **Bring in your records**: the products template for school suppliers and uniform makers has a **school_price** column; a row with one goes on the school price list. Other business types do not see the column.
+- Guides: school supplier, uniform maker, the shop guide's **Bring in your records** (school suppliers and uniform makers only) and the team guide explain the new tools.
 - No DB step.
 
 ## Guides: where to find the own-till setting (2026-12-08)

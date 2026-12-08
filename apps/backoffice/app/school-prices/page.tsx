@@ -48,6 +48,7 @@ export default function SchoolPricesPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [raise, setRaise] = useState("");
+  const [lower, setLower] = useState(true);
   const [problems, setProblems] = useState<string[]>([]);
 
   const canEdit = session?.role === "OWNER" || session?.role === "MANAGER";
@@ -119,21 +120,21 @@ export default function SchoolPricesPage() {
     for (const r of shown.slice(0, PAGE)) if (!current(r).onSchoolList) change(r, { onSchoolList: true });
   }
 
-  /** The prices as they are now become the school prices (and go on the list); the counter prices can go up by a percentage. */
+  /** The prices as they are now become the school prices (and go on the list); the counter prices can move down or up by a percentage. */
   function keepAsSchoolPrices() {
     const pct = raise.trim() === "" ? 0 : Number(raise);
-    if (!(pct >= 0 && pct <= 500)) return setError("Type the percentage as a number, like 10, or leave it empty.");
+    if (!(pct >= 0 && pct <= (lower ? 99 : 500))) return setError("Type the percentage as a number, like 10, or leave it empty.");
     setError(null);
     setProblems([]);
     setEdits((all) => {
       const next = { ...all };
       for (const r of shown) {
         const now = counter(r);
-        next[r.variantId] = { onSchoolList: true, schoolPrice: String(now), ...(pct ? { price: Math.round(now * (1 + pct / 100)) } : {}) };
+        next[r.variantId] = { onSchoolList: true, schoolPrice: String(now), ...(pct ? { price: Math.round(now * (1 + (lower ? -pct : pct) / 100)) } : {}) };
       }
       return next;
     });
-    setNotice(`${shown.length} ${shown.length === 1 ? "product now has its" : "products now have their"} school price${pct ? `, and counter prices ${pct}% higher (to the shilling)` : ""}. Check them, then tap Save changes.`);
+    setNotice(`${shown.length} ${shown.length === 1 ? "product now has its" : "products now have their"} school price${pct ? `, and counter prices ${pct}% ${lower ? "lower" : "higher"} (to the shilling)` : ""}. Check them, then tap Save changes.`);
   }
 
   function download() {
@@ -220,10 +221,17 @@ export default function SchoolPricesPage() {
           <div className="grid gap-3 sm:grid-cols-2">
             <section className="space-y-2 rounded-lg border border-border bg-surface p-3">
               <h2 className="text-sm font-semibold">Your prices are school prices?</h2>
-              <p className="text-xs text-secondary-500">If the prices you brought in are what schools pay, keep them as school prices in one go. You can also raise your counter (walk-in) prices by a percentage at the same time.</p>
+              <p className="text-xs text-secondary-500">If the prices you brought in are what schools pay, keep them as school prices in one go. Your counter (walk-in) prices can go down or up by a percentage at the same time.</p>
               <label className="block text-xs text-secondary-500">
-                Raise counter prices by (%), optional
-                <input type="number" min={0} max={500} step="0.5" value={raise} onChange={(e) => setRaise(e.target.value)} placeholder="e.g. 10" className={`${field} mt-1 w-full`} />
+                Counter prices
+                <select value={lower ? "lower" : "higher"} onChange={(e) => setLower(e.target.value === "lower")} className={`${field} mt-1 w-full`}>
+                  <option value="lower">Lower than school prices</option>
+                  <option value="higher">Higher than school prices</option>
+                </select>
+              </label>
+              <label className="block text-xs text-secondary-500">
+                By (%), optional
+                <input type="number" min={0} max={lower ? 99 : 500} step="0.5" value={raise} onChange={(e) => setRaise(e.target.value)} placeholder="e.g. 10" className={`${field} mt-1 w-full`} />
               </label>
               <button onClick={keepAsSchoolPrices} disabled={shown.length === 0} className={ghost}>
                 Keep {search || onlyListed ? `the ${shown.length} shown` : `all ${shown.length}`} as school prices
