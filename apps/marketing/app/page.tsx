@@ -29,7 +29,19 @@ const INTEGRATIONS = [
   },
 ];
 
-const TRADES = ["Supermarkets & minimarts", "Hardware", "Agrovets", "Wines & spirits", "Restaurants & cafés", "Pharmacies", "Hotels & lodges", "Salons & spas", "School suppliers"];
+const TRADES: [string, string][] = [
+  ["Supermarkets & minimarts", "retail"],
+  ["Hardware", "retail"],
+  ["Agrovets", "pharmacies"],
+  ["Wines & spirits", "retail"],
+  ["Restaurants & cafés", "restaurants"],
+  ["Pharmacies", "pharmacies"],
+  ["Hotels & lodges", "hotels"],
+  ["Salons & spas", "salons"],
+  ["School suppliers", "school-suppliers"],
+  ["Online shop", "online-shop"],
+  ["Already have a POS?", "already-have-a-pos"],
+];
 
 const STEPS = [
   {
@@ -60,10 +72,10 @@ export default function LandingPage() {
         <div className="mx-auto max-w-5xl px-6 text-center">
           <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#f5820a]">Made for your trade</p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
-            {TRADES.map((t) => (
+            {TRADES.map(([t, slug]) => (
               <Link
                 key={t}
-                href="/industries"
+                href={`/industries/${slug}`}
                 className="rounded-full border border-border bg-background px-4 py-1.5 text-sm font-medium text-foreground no-underline hover:border-[#d4af37]"
               >
                 {t}

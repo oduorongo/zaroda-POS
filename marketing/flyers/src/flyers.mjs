@@ -22,6 +22,7 @@ const POS_URL = "https://zarodashop.com/signup";
 
 const retail = {
   file: "01-Zaroda-POS-Retail-Supermarkets",
+  web: "retail",
   eyebrow: "Zaroda POS · Supermarkets, minimarts, hardware, agrovets, wines & spirits",
   headline: "Know every shilling and every item in your shop, <em>even when you are away.</em>",
   sub: "A till that takes M-Pesa, works offline and counts your stock for you, with the reports on your phone.",
@@ -60,6 +61,7 @@ const retail = {
 
 const restaurant = {
   file: "02-Zaroda-POS-Restaurants-Cafes",
+  web: "restaurants",
   eyebrow: "Zaroda POS · Restaurants, cafés, eateries and bars",
   headline: "Guests scan, order and pay <em>from the table.</em> The kitchen sees it at once.",
   sub: "QR table ordering, kitchen stations, M-Pesa at the table and a report that shows which dishes make you money.",
@@ -98,6 +100,7 @@ const restaurant = {
 
 const pharmacy = {
   file: "03-Zaroda-POS-Pharmacies-Agrovets",
+  web: "pharmacies",
   eyebrow: "Zaroda POS · Pharmacies, chemists and agrovets",
   headline: "Never sell an expired drug. <em>Never lose a prescription record.</em>",
   sub: "Expiry alerts, prescription sales and a controlled-substance register, on the same till that takes M-Pesa.",
@@ -134,6 +137,7 @@ const pharmacy = {
 
 const hotel = {
   file: "04-Zaroda-POS-Hotels-Lodges",
+  web: "hotels",
   eyebrow: "Zaroda POS · Hotels, lodges, guest houses and resorts",
   headline: "Every room, every guest bill, <em>every night</em>, balanced before you sleep.",
   sub: "Online booking, front desk, housekeeping, room charges from the bar and restaurant, and a night audit.",
@@ -167,6 +171,7 @@ const hotel = {
 
 const salon = {
   file: "05-Zaroda-POS-Salons-Spas-Barbers",
+  web: "salons",
   eyebrow: "Zaroda POS · Salons, spas and barbershops",
   headline: "A full chair, no double bookings, <em>and every shilling tied to a stylist.</em>",
   sub: "Customers book themselves online. Stylists check out with M-Pesa. You see who earned what.",
@@ -204,6 +209,7 @@ const salon = {
 
 const online = {
   file: "06-Zaroda-Online-Shop",
+  web: "online-shop",
   eyebrow: "Zaroda Online Shop · for any shop, supermarket, restaurant or agrovet",
   quote: true,
   headline: "&ldquo;Why must I come to your shop to see your stock, when I have <em>M-Pesa on my phone</em> and <em>riders everywhere?</em>&rdquo;",
@@ -251,6 +257,7 @@ const online = {
 
 const supplier = {
   file: "07-Zaroda-POS-School-Suppliers",
+  web: "school-suppliers",
   eyebrow: "Zaroda POS · School suppliers: books, uniforms, food, stationery",
   headline: "Find school tenders, deliver against LPOs, <em>and know which school owes you.</em>",
   sub: "No more writing delivery notes, invoices and receipts by hand. The system makes them, and both you and the school print them.",
@@ -612,6 +619,7 @@ const overview = {
 
 const otherPos = {
   file: "14-Zaroda-Online-Shop-For-Shops-With-A-POS",
+  web: "already-have-a-pos",
   eyebrow: "Zaroda Online Shop · for shops that already have a POS",
   quote: true,
   headline: "&ldquo;Why must I come to your shop to see your stock, when I have <em>M-Pesa on my phone</em> and <em>riders everywhere?</em>&rdquo;",

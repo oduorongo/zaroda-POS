@@ -34,3 +34,9 @@ node marketing/flyers/src/build.mjs --png
 - `pdf/15-Zaroda-Door-Sticker-Sample.pdf`: a sample of the 200 mm door sticker for showing to prospects. Each shop prints
   its own, with its own QR code, from the back office: Settings → Online Shop → Poster → Door sticker
   (`apps/backoffice/app/settings/online-shop/poster/door-sticker.tsx`).
+
+## Website industry pages
+
+Flyers with a `web:` slug in `flyers.mjs` also become pages at `zarodashop.com/industries/{slug}`.
+`build.mjs` writes `apps/marketing/lib/industries.json`, the scoped `app/industries/[slug]/mock.css`
+and copies the PDFs to `apps/marketing/public/flyers/`. Edit the flyer, rebuild, and the page follows.

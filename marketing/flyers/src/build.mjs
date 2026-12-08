@@ -1,4 +1,4 @@
-import { readFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
@@ -85,3 +85,23 @@ for (const f of FLYERS) {
 await tab.setContent(html(pages.join("")), { waitUntil: "load" });
 await tab.pdf({ path: join(out, "00-Zaroda-All-Flyers.pdf"), format: "A4", printBackground: true });
 await browser.close();
+
+// The marketing site's industry pages are built from the same content: the flyers with a "web" slug.
+const site = join(here, "..", "..", "..", "apps", "marketing");
+const web = FLYERS.filter((f) => f.web);
+writeFileSync(
+  join(site, "lib", "industries.json"),
+  JSON.stringify(web.map(({ web: slug, file, eyebrow, headline, quote, sub, sample, demoLabel, mock, gets, stepsTitle, steps, plans, planNote, url, cta }) => ({ slug, file, eyebrow, headline, quote: !!quote, sub, sample, demoLabel, mock, gets, stepsTitle, steps, plans, planNote, url, cta })), null, 1) + "\n",
+);
+mkdirSync(join(site, "public", "flyers"), { recursive: true });
+for (const f of web) copyFileSync(join(out, `${f.file}.pdf`), join(site, "public", "flyers", `${f.file}.pdf`));
+const scoped = css
+  .replace(/@page[^}]*}/g, "")
+  .replace(/([^{}]+){/g, (_, sel) =>
+    sel.trim().startsWith("/*") && !sel.includes("*/") ? `${sel}{` : `${sel.replace(/\/\*[\s\S]*?\*\//g, "").split(",").map((x) => {
+      x = x.trim();
+      return x === ":root" || x === "body" ? ".ind-mock" : x === "*" ? ".ind-mock *" : `.ind-mock ${x}`;
+    }).join(", ")} {`,
+  );
+writeFileSync(join(site, "app", "industries", "[slug]", "mock.css"), "/* Generated from marketing/flyers/src/flyer.css by build.mjs: do not edit. */\n" + scoped.replace(/}\s*/g, "}\n"));
+console.log("wrote", web.length, "industry pages' content");
