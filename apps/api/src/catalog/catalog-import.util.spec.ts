@@ -221,3 +221,16 @@ describe('validateImport', () => {
     expect(r.errors).toHaveLength(2);
   });
 });
+
+describe('school price', () => {
+  it('is read when given, and left empty otherwise', () => {
+    const r = run([row({ school_price: '1,100.50' }), row({ sku: 'BRD-S', variant_name: 'Small' })]);
+    expect(r.errors).toEqual([]);
+    expect(r.variants.map((v) => v.schoolPrice)).toEqual([1100.5, null]);
+  });
+  it('refuses one that is not a number', () => {
+    expect(run([row({ school_price: 'cheap' })]).errors).toEqual([
+      { row: 2, field: 'school_price', message: expect.stringMatching(/not a valid school price/) },
+    ]);
+  });
+});

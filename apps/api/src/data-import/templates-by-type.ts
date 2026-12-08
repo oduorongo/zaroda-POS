@@ -19,7 +19,8 @@ const product = (
   cost: string,
   quantity_mode: string,
   opening_stock: string,
-): Row => ({ product_name, category, variant_name, sku, price, cost, quantity_mode, opening_stock });
+  school_price = '',
+): Row => ({ product_name, category, variant_name, sku, price, cost, quantity_mode, opening_stock, school_price });
 const customer = (name: string, phone: string, kra_pin = ''): Row => ({ name, phone, kra_pin });
 const supplier = (name: string, phone: string, email: string, kra_pin: string, payment_terms_days: string, notes = ''): Row => ({
   name,
@@ -161,11 +162,15 @@ const TYPES: Record<string, Record<string, TypeTemplate>> = {
   SCHOOL_SUPPLIER: {
     PRODUCTS: {
       rows: [
-        product('Exercise book', 'Stationery', '96 pages', 'EXB-96', '60', '42', 'COUNT', '1,200'),
-        product('Exercise book', 'Stationery', '200 pages', 'EXB-200', '110', '80', 'COUNT', '600'),
-        product('Chalk', 'Stationery', 'Box of 100', 'CHALK-100', '250', '170', 'COUNT', '80'),
+        product('Exercise book', 'Stationery', '96 pages', 'EXB-96', '60', '42', 'COUNT', '1,200', '55'),
+        product('Exercise book', 'Stationery', '200 pages', 'EXB-200', '110', '80', 'COUNT', '600', '100'),
+        product('Chalk', 'Stationery', 'Box of 100', 'CHALK-100', '250', '170', 'COUNT', '80', '230'),
         product('Maize flour', 'Foodstuff', '2 kg', 'UNGA-2KG', '160', '140', 'COUNT', '300'),
       ],
+      columnHelp: {
+        price: 'Your counter (walk-in) price in KES.',
+        school_price: 'What schools pay, before VAT. Leave it empty if schools pay the counter price. A row with a school price goes on your school price list.',
+      },
     },
     CUSTOMERS: {
       help: 'Walk-in customers who buy at your counter: one row per customer. Schools are added on the Schools page, not here.',
@@ -182,8 +187,8 @@ const TYPES: Record<string, Record<string, TypeTemplate>> = {
     PRODUCTS: {
       help: 'Uniform pieces you sell and the materials tailors use: one row per item or size. Opening stock is counted into the branch you choose.',
       rows: [
-        product('School sweater', 'Uniforms', 'Size 28', 'SWT-28', '1,200', '800', 'COUNT', '40'),
-        product('School sweater', 'Uniforms', 'Size 32', 'SWT-32', '1,350', '900', 'COUNT', '30'),
+        product('School sweater', 'Uniforms', 'Size 28', 'SWT-28', '1,200', '800', 'COUNT', '40', '1,100'),
+        product('School sweater', 'Uniforms', 'Size 32', 'SWT-32', '1,350', '900', 'COUNT', '30', '1,250'),
         product('Shirt', 'Uniforms', 'Size 14', 'SHIRT-14', '550', '350', 'COUNT', '60'),
         product('Grey suiting fabric', 'Materials', '', 'FAB-GREY', '0', '450', 'WEIGHT', '120'),
       ],
@@ -266,7 +271,9 @@ export function forType(
   industryType: string,
 ): { label: string; help: string; columns: ImportColumn[]; rows: string[][] } {
   const t = (TYPES[industryType] ?? RETAIL)[kind.kind] ?? RETAIL[kind.kind];
-  const columns = kind.columns.map((c) => ({ ...c, help: t?.columnHelp?.[c.name] ?? c.help }));
+  const columns = kind.columns
+    .filter((c) => !c.forTypes || c.forTypes.includes(industryType))
+    .map((c) => ({ ...c, help: t?.columnHelp?.[c.name] ?? c.help }));
   const rows = t?.rows.length ? t.rows : [Object.fromEntries(kind.columns.map((c) => [c.name, c.example ?? '']))];
   return {
     label: t?.label ?? kind.label,

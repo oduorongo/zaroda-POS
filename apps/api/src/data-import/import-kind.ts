@@ -15,6 +15,8 @@ export interface ImportColumn {
   /** What the Help sheet says about it. */
   help: string;
   example?: string;
+  /** Business types whose template has this column; every type when left out. */
+  forTypes?: string[];
 }
 
 /** Settings sent with an upload: the branch for opening stock, the day opening balances are taken. */

@@ -33,6 +33,8 @@ export interface PlannedVariant {
   sku: string;
   price: number;
   cost: number | null;
+  /** School suppliers: the price schools pay, before VAT (null = the selling price). A row with one goes on the school price list. */
+  schoolPrice: number | null;
   barcode: string | null;
   quantityMode: 'COUNT' | 'WEIGHT';
   openingStock: number | null;
@@ -112,6 +114,7 @@ export function validateImport(
     const sku = cell(raw.sku);
     const priceText = cell(raw.price);
     const costText = cell(raw.cost);
+    const schoolPriceText = cell(raw.school_price);
     const barcodeText = cell(raw.barcode);
     const modeText = cell(raw.quantity_mode).toUpperCase();
     const stockText = cell(raw.opening_stock);
@@ -169,6 +172,15 @@ export function validateImport(
         bad(
           'cost',
           `"${costText}" is not a valid cost (a number like 90 or 89.50)`,
+        );
+    }
+    let schoolPrice: number | null = null;
+    if (schoolPriceText) {
+      schoolPrice = money(schoolPriceText);
+      if (schoolPrice === null)
+        bad(
+          'school_price',
+          `"${schoolPriceText}" is not a valid school price (a number like 55 or 54.50)`,
         );
     }
 
@@ -279,6 +291,7 @@ export function validateImport(
       sku,
       price,
       cost,
+      schoolPrice,
       barcode,
       quantityMode: mode,
       openingStock:

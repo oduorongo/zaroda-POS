@@ -153,7 +153,7 @@ describeIfDb('Bring in your records', () => {
     ).toBe(0);
 
     const good =
-      'product_name,sku,price,cost,opening_stock\nExercise book,EXB-96,60,42,120\nPencil,PEN-HB,15,9,40\n';
+      'product_name,sku,price,cost,school_price,opening_stock\nExercise book,EXB-96,60,42,55,120\nPencil,PEN-HB,15,9,,40\n';
     const done = await as(() =>
       service.run('PRODUCTS', csv(good, { dryRun: false })),
     );
@@ -162,6 +162,16 @@ describeIfDb('Bring in your records', () => {
       options: 2,
       'opening stock rows': 2,
     });
+    const variants = await owner.productVariant.findMany({
+      where: { product: { organizationId: orgId } },
+      orderBy: { sku: 'asc' },
+    });
+    expect(
+      variants.map((v) => [v.sku, Number(v.price), v.schoolPrice === null ? null : Number(v.schoolPrice), v.onSchoolList]),
+    ).toEqual([
+      ['EXB-96', 60, 55, true],
+      ['PEN-HB', 15, null, false],
+    ]);
     const moves = await owner.inventoryTransaction.findMany({
       where: { branchId },
     });

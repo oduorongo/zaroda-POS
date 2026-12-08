@@ -3,6 +3,7 @@ import {
   ConflictException,
   Injectable,
 } from '@nestjs/common';
+import { AuditLogService } from '../common/audit/audit-log.service';
 import { TenantScopedPrismaService } from '../common/prisma/tenant-scoped-prisma.service';
 import { getTenantStore } from '../common/tenant/tenant-context';
 import { variantTitle } from '../catalog/variant-title';
@@ -18,7 +19,10 @@ const taxRateOf = (taxClass: { rate: unknown; isExempt: boolean } | null) =>
  */
 @Injectable()
 export class PriceListService {
-  constructor(private readonly tenantPrisma: TenantScopedPrismaService) {}
+  constructor(
+    private readonly tenantPrisma: TenantScopedPrismaService,
+    private readonly audit: AuditLogService,
+  ) {}
 
   /** Everything the supplier sells, so each item can be put on (or taken off) the list and priced. */
   async list() {
@@ -52,27 +56,41 @@ export class PriceListService {
     }));
   }
 
-  /** Saves a batch of changes (a whole page of the editor at a time). */
+  /** Saves a batch of changes (a whole page of the editor at a time). A changed counter price is written to the audit log. */
   async save(dto: SavePriceListDto) {
     return this.tenantPrisma.run(async (tx) => {
       const ids = Array.from(new Set(dto.entries.map((e) => e.variantId)));
       const found = await tx.productVariant.findMany({
         where: { id: { in: ids } },
-        select: { id: true },
+        select: { id: true, sku: true, price: true },
       });
       if (found.length !== ids.length)
         throw new BadRequestException('One of those products was not found');
+      const before = new Map(found.map((v) => [v.id, v]));
+      let repriced = 0;
       for (const e of dto.entries) {
+        const old = before.get(e.variantId)!;
+        const newPrice = e.price !== undefined && e.price !== Number(old.price) ? e.price : undefined;
         await tx.productVariant.update({
           where: { id: e.variantId },
           data: {
             onSchoolList: e.onSchoolList,
             schoolPrice:
               e.schoolPrice === undefined ? undefined : e.schoolPrice,
+            price: newPrice,
           },
         });
+        if (newPrice === undefined) continue;
+        repriced++;
+        await this.audit.logInTx(tx, {
+          action: 'catalog.counter_price_changed',
+          entityType: 'ProductVariant',
+          entityId: e.variantId,
+          before: { sku: old.sku, price: Number(old.price) },
+          after: { sku: old.sku, price: newPrice },
+        });
       }
-      return { saved: dto.entries.length };
+      return { saved: dto.entries.length, counterPricesChanged: repriced };
     });
   }
 
