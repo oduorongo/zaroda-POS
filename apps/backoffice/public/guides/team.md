@@ -85,7 +85,7 @@ Say it simply:
 | The owner says | You answer |
 |---|---|
 | "I already have a POS." | "Does it count your stock, pay your staff with PAYE and NSSF, keep your books and send to eTIMS? Zaroda does all of that in one system." |
-| "I already have a POS and I am happy with it." | "Keep it. Open a **Zaroda online shop for free** next to it: no tills, no monthly fee. Customers order and pay you by M-Pesa from your shop link." (See **Online shop only** in part 6.) |
+| "I already have a POS and I am happy with it." | "Keep it. Open a **Zaroda online shop for free** next to it: no tills, no monthly fee. Customers order and pay you by M-Pesa from your shop link. Your own till keeps reporting to KRA: you put each online order through it and Zaroda keeps the KRA number." (See **Online shop only** in part 6.) |
 | "I use QuickBooks POS." | "Intuit stopped QuickBooks Desktop POS in 2023: no updates, no support, no payments, and no eTIMS. Zaroda brings your items, stock, suppliers and customers across in an afternoon, and can send your books to your accountant's QuickBooks Online every day." (See **Shops on QuickBooks** below.) |
 | "I use Excel and books." | "Excel only knows what someone types. Zaroda fills itself with every sale, so nothing is forgotten and nobody can change it quietly. And you do not type your lists again: **Bring in your records** takes your suppliers, products and stock, customers and what you owe straight from a spreadsheet." |
 | "It will take weeks to type all my products." | "Fill in Zaroda's spreadsheet template, or give us your Excel file. **Bring in your records** checks every row first and brings everything in at once, and Zaroda's staff can do it for you." |
@@ -223,6 +223,7 @@ A **pharmacy** works the same way, and it also records **batches and expiry date
 
 - A shop that uses Zaroda at the till adds the online shop. It sells the same stock, and online sales show in the same reports.
 - **Online shop only (free):** a retail shop that already has **another POS** keeps it for in-store sales and uses Zaroda only to sell online. No tills, no monthly fee. The online shop is on from the day it signs up.
+  - **eTIMS without waiting for KRA:** if its POS already has eTIMS, the owner ticks **My other till system reports my online sales to KRA** under KRA eTIMS. Zaroda then sends nothing to KRA. Each day the shop puts every online order through its own till (one invoice per order) using **Online orders to report**, and saves the KRA number there. Only one system reports each sale, so KRA never gets a sale twice.
 
 **The flow:**
 
@@ -733,6 +734,7 @@ Every eTIMS invoice carries the business's **own KRA PIN**, so **each business m
 - Help the owner do this **on their own phone or computer**, with **their own KRA login**. Never use your phone, and never ask for or keep their KRA password.
 - Until KRA approves the business, the shop can use Zaroda normally, but its sales are not sent to KRA yet.
 - **A customer insists on an eTIMS receipt before approval?** The owner ticks **Issue eTIMS invoices on KRA's app or website** under KRA eTIMS. The cashier taps **Customer wants an eTIMS invoice** at the till, and Zaroda then shows exactly what to type in **KRA's free eTIMS phone app** (items, tax types A-E, discount %, total), with a button that opens the app on Android. The R# receipt number from KRA's app is saved on the sale.
+- **A shop with another POS that already has eTIMS, selling online on Zaroda?** It does not need to wait: the owner ticks **My other till system reports my online sales to KRA**, puts each online order through its own till, and saves the KRA number in **Online orders to report**. Never tell it to put the day's online sales through as one lump sale: KRA expects an invoice per sale.
 
 ### A guide you can show the owner
 

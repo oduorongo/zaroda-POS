@@ -12,14 +12,22 @@ The school never sees your back office. Each school gets its own **sign-in to yo
    - **Put a poster on your door**: Schools → **Print a poster for your door** makes an A4 poster with a QR code to your joining link. Print it, save it as a PDF, or download only the QR code.
 
    A school that buys from several suppliers on Zaroda joins each one with the **same email and phone**: each supplier keeps its own account for the school, with its own PIN, prices and credit terms. A school you supply under a tender or contract is still added here first.
-2. **Put items on the school price list** (School price list): choose which products schools can order and, if it differs from your shop price, the **school price**. Prices are before VAT; the VAT comes from each product's tax class. Schools only see prices after they sign in.
+2. **Put items on the school price list** (School price list): choose which products schools can order and, if it differs from your shop price, the **school price**. Walk-in customers at your till still pay the shop price. Prices are before VAT; the VAT comes from each product's tax class. Schools only see prices after they sign in.
 3. **The school orders**: it signs in with its phone and PIN, picks the items and quantities and gives its own **LPO number**. You and your managers get an alert and an email.
 4. **Confirm the order** (School orders → Waiting): check the LPO (tick **LPO received**), and confirm. You may lower a quantity you cannot supply. The **promised to others** column shows stock already promised to earlier orders.
 5. **Deliver**: you can deliver everything at once or **in parts**. Each delivery takes the goods out of stock and makes its own **delivery note (DN-)** and **invoice (INV-)**, due after the school's credit days. Print the delivery note for the school to sign; the school can also **confirm receipt** in its portal. If the rest will never come, **close the balance**.
-6. **Get paid** (Invoices & payments → Payments): record the cheque, transfer, M-Pesa or cash. A payment may be part of what is owed: it pays the **oldest invoice first** (or the invoices you choose), anything extra stays as **credit**, and a **receipt (RC-)** is made. A bounced cheque is reversed in one step.
+6. **Get paid** (Invoices & payments → Payments): record the cheque, transfer, M-Pesa or cash. A payment may be part of what is owed: it pays the **oldest invoice first** (or the invoices you choose), anything extra stays as **credit**, and a **receipt (RC-)** is made. If a cheque bounces, see **When a cheque bounces** below.
 7. **Send a statement**: each school's statement shows its invoices, payments, credit notes and how old the balance is. The school sees the same in its portal.
 
 Every invoice is also recorded as a sale (payment **On account**), so your Sales, Reports, Profit & loss, books and KRA eTIMS all include school business.
+
+### When a cheque bounces
+Open the receipt under **Invoices & payments → Payments received** and press **Did not clear**. A short form asks:
+- **Why** (e.g. "Returned - insufficient funds").
+- **What the bank charged you** (optional). It is recorded under **Expenses** as *M-Pesa and bank charges*, linked to the cheque, so your profit shows the real cost.
+- **A fee to charge the school** (optional). It is added to the school's account as its own invoice, marked **Bounced cheque fee** on the invoice list and the statement. The school owes it like any invoice, but it is not a sale: nothing goes to KRA and no stock moves.
+
+Zaroda then reopens the invoices the cheque had paid, so the school owes them again, and sends the school an SMS or email saying the cheque was returned, what it owes and any fee added. Next time you record a **cheque** from a school whose cheques have bounced before, Zaroda warns you, so you can ask for a bank transfer or M-Pesa instead.
 
 ### Bring in past balances (starting on Zaroda)
 What schools owed you, and what you owed your suppliers, on the day you start: Schools → **Bring in past balances** (or **Bring in past balances** on Supplier bills).

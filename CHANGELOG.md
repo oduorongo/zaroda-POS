@@ -1,5 +1,13 @@
 # Changelog
 
+## Guides: own-till eTIMS, bills for received goods, bounced cheques (2026-12-08)
+
+- Shop guide: **Your other till reports your online sales** (KRA eTIMS), a pointer from Online orders, and recording the bill for a delivery already received (**Record the bill for this delivery**), with why goods bills should not be typed in on Supplier bills.
+- eTIMS explained: the two ways for a shop with another till system (its own till reports online sales, or Zaroda sends them once approved).
+- School supplier: **When a cheque bounces** (bank charge, fee to the school, message, warning) and that walk-in customers pay the shop price.
+- Team guide: the own-till option for Online shop only shops, in the objections table and the eTIMS tips.
+- Text only. No DB step, no API change.
+
 ## Online sales reported by the shop's own till (2026-12-08)
 
 - New eTIMS setting for a shop that already has another till system with eTIMS: **My other till system reports my online sales to KRA**. Zaroda then sends none of the online shop's sales to KRA, and it cannot be on while Zaroda sends sales, so KRA never gets a sale twice.

@@ -94,7 +94,18 @@ This is only for customers who ask: your other sales are not sent to KRA this wa
 
 ### If you already use another till system
 
-If your shop sells in-store on another POS that already sends its sales to KRA, and you use Zaroda for your **online shop**, tick **Send only my online shop's sales**. Zaroda then sends only the orders paid in your online shop, and no stock reports, so KRA does not get your stock twice.
+If your shop sells in-store on another POS that already has eTIMS, and you use Zaroda for your **online shop**, you have two choices. Either way, **only one system reports each sale**, so KRA never gets a sale twice.
+
+**Let your own till report your online sales (no KRA approval for Zaroda needed).**
+1. Under **Money → KRA eTIMS**, tick **My other till system reports my online sales to KRA**. Zaroda then sends nothing to KRA. (It cannot be on while **Send sales to KRA** is on.)
+2. Each day, open **Online orders to report**. Every online order is listed with its items, quantity, price with VAT, discount and KRA tax type (A Exempt, B VAT 16%, C Zero rated, D Non-VAT, E VAT 8%).
+3. Put **each order through your till as its own sale**, one eTIMS invoice per order. Do not lump the day's orders into one sale: KRA expects an invoice for every sale. Your till's stock also stays right this way.
+4. Type the **KRA invoice number** your till printed against each order and tap **Save**. For many orders, **Download the list (CSV)**, type the numbers into the last column, and **Upload the filled-in list**.
+5. The customer sees the KRA invoice number on their order. Until an order has its number, it stays on the list, and owners and managers get a reminder each morning.
+
+If part of an order was refunded, issue a credit note on your till too. Changing a number already saved is for owners and managers.
+
+**Or let Zaroda send them (once KRA has approved your business).** Tick **Send only my online shop's sales** under **Send sales to KRA**. Zaroda then sends only the orders paid in your online shop, as they happen, and no stock reports, so KRA does not get your stock twice. Apply for an extra OSCU branch or device on your PIN for the online shop. To move from the first way to this one, untick **My other till system reports my online sales** first.
 
 ---
 
