@@ -298,12 +298,12 @@ The customer then sees the KRA invoice number on their order. Owners and manager
 
 ---
 
-## Online shop (add-on)
+## Online shop (free add-on)
 
 <!-- for: HOTEL -->
 For a hotel, the online shop is how guests **book rooms on the Zaroda marketplace** and pay the deposit by M-Pesa straight to you. Set up the link, payments and location below; rooms, prices and photos come from **Rooms & housekeeping** and **Rates & rules**.
 
-Ask Zaroda to switch the online shop on, then set it up under **Online Shop**:
+The online shop is a **free add-on**: no monthly fee. An owner or manager opens **Online Shop** and taps **Switch on my Online Shop**, then sets it up there:
 1. Your **shop link** (lowercase letters, numbers and hyphens; changing it breaks links you have already shared).
 2. **Payments**: connect your own M-Pesa (Tuma, or your own Paybill/Till). Buyers pay **you** directly.
 3. **Where is your shop?** Type the **shopping centre or estate** (e.g. "Kondele Market, Kisumu"); shoppers see it and can search by it. Then, standing in the shop, tap **Use my location** to drop your **map pin**, and use **check it on the map** to make sure it is right.
@@ -338,7 +338,7 @@ Each sales team's training businesses can have the online shop switched on by Za
 
 <!-- not: HOTEL -->
 ### Online orders
-**Online Orders**: **accept** a paid order, **prepare** it, and hand it over (pickup, or delivery by a rider). If your own till system reports your online sales to KRA, see **Your other till reports your online sales** under **KRA eTIMS**. Delivery is by your own riders or Zaroda's approved riders, who quote a delivery fee the buyer accepts and are paid cash on delivery.
+**Online Orders**: **accept** a paid order, **prepare** it, and hand it over (pickup, or delivery by a rider). If your own till system reports your online sales to KRA, see **Your other till reports your online sales** under **KRA eTIMS**. Delivery is by your own riders and drivers (add them under **Online Shop**, **Riders**: they are active at once) or riders from the Zaroda pool, who quote a delivery fee the buyer accepts and are paid cash on delivery.
 
 <!-- not: HOTEL -->
 ### The shopper's convenience fee
@@ -367,7 +367,7 @@ Landlords use **ZARODA RENTALS** and contractors use **Zaroda Build**: each has 
 
 ## Your Zaroda plan
 
-Each plan covers a number of **tills (devices)** and **branches**. After the free trial, Zaroda invoices your plan and you pay by M-Pesa. Some add-ons (like the online shop) are separate. Ask Zaroda to change your plan.
+Each plan covers a number of **tills (devices)** and **branches**. After the free trial, Zaroda invoices your plan and you pay by M-Pesa. The online shop is a free add-on you switch on yourself. Ask Zaroda to change your plan.
 
 ---
 

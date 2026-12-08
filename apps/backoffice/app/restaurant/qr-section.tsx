@@ -65,7 +65,7 @@ export function QrSection({ tables, stationCount }: { tables: Table[]; stationCo
             Zaroda has switched off ordering from your table QR codes: {blockedReason}. Diners who scan them are told ordering is off. Orders already paid for carry on as normal. Please contact Zaroda.
           </p>
         )}
-        {store && !store.addonActive && <p className="rounded-md bg-amber-950 p-3 text-sm text-amber-200">Table ordering uses the Online Shop add-on, which is not switched on for your business yet. Contact Zaroda to enable it.</p>}
+        {store && !store.addonActive && <p className="rounded-md bg-amber-950 p-3 text-sm text-amber-200">Table ordering uses the Online Shop, a free add-on that is not switched on yet. Switch it on in Settings, Online Shop.</p>}
         {store?.addonActive && (!slug || !store.isPublished) && (
           <p className="rounded-md bg-amber-950 p-3 text-sm text-amber-200">Set your shop link and switch your shop live under Settings → Online Shop first. The QR codes only work while the shop is live.</p>
         )}

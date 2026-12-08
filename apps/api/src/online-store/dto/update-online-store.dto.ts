@@ -16,8 +16,9 @@ import {
   MinLength,
 } from 'class-validator';
 
-// Deliberately no addonActive / commissionRate here - those are set only
-// by a platform admin (see the OnlineStore schema comment). The global
+// Deliberately no addonActive / commissionRate here: a business switches the
+// add-on on with POST /online-store/me/activate, and only a platform admin
+// switches it off or sets the commission (see the OnlineStore schema comment). The global
 // ValidationPipe (forbidNonWhitelisted, main.ts) rejects a request that
 // sends them anyway.
 export class UpdateOnlineStoreDto {

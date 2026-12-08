@@ -48,7 +48,7 @@ export default function OnlineShopSection({ heading = "Sell online, from the sto
           ))}
         </div>
         <p className="mt-8 text-center text-sm text-secondary-500">
-          The online shop is an add-on you switch on for your business. You pay 3% on completed online orders.{" "}
+          The online shop is a free add-on you switch on yourself, with no monthly fee. You pay 3% on completed online orders.{" "}
           <Link href="/pricing#online-shop" className="font-semibold text-primary-600 hover:underline">
             See how it is billed
           </Link>

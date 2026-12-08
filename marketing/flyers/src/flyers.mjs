@@ -9,7 +9,7 @@ const POS_PLANS = [
   { name: "Basic", price: "10,000", per: "/year", alt: "or 1,000/month", feats: ["1 till device", "1 branch", "M-Pesa STK push", "Works offline"] },
   { name: "Standard", popular: true, price: "35,000", per: "/year", alt: "or 3,500/month", feats: ["Up to 3 devices", "1 branch", "M-Pesa STK push", "Works offline"] },
   { name: "Business", price: "75,000", per: "/year", alt: "or 7,500/month", feats: ["Up to 10 devices", "Up to 3 branches", "M-Pesa STK push", "Works offline"] },
-  { name: "Online Shop", popular: "Add-on", price: "0", per: "/month", alt: "Shopper pays a 3% fee", feats: ["Sell your till stock online", "M-Pesa straight to you", "Riders with delivery code"] },
+  { name: "Online Shop", popular: "Free add-on", price: "0", per: "/month", alt: "Switch it on yourself · shopper pays 3%", feats: ["Sell your till stock online", "M-Pesa straight to you", "Add your own riders and drivers"] },
 ];
 const POS_NOTE = "Pay yearly: <b>2 months free + free setup and training</b>. Or pay the year in instalments (Standard: 3 × 12,000). Extra till 500/month. <b>Free 14-day trial, no card needed.</b>";
 const POS_STEPS = (third, second = ["Load your stock", "Import products from Excel, or let us do it at setup."]) => [
@@ -83,7 +83,7 @@ const restaurant = {
       <tr><td>Tilapia &amp; ugali</td><td class="r">205</td><td class="r">310</td><td><span class="pill warn">PUZZLE</span> promote it</td></tr>
       <tr><td>Fish fingers</td><td class="r">31</td><td class="r">60</td><td><span class="pill bad">DOG</span> drop it</td></tr></table></div>`,
   gets: [
-    "<b>QR code on every table</b>: guests order and pay with M-Pesa (Online Shop add-on, KES 0)",
+    "<b>QR code on every table</b>: guests order and pay with M-Pesa (Online Shop, a free add-on you switch on yourself)",
     "<b>Orders go to kitchen stations</b> by course, no shouting",
     "<b>Table plan, takeaways and reservations</b> in one screen",
     "<b>Recipes</b>: selling a dish deducts its ingredients from stock",
@@ -233,7 +233,7 @@ const online = {
     "<b>Your own shop link</b> and QR code, plus the Zaroda Marketplace",
     "<b>Same stock as your till</b>: sell online, stock goes down once",
     "<b>Paid straight to you</b> by M-Pesa (your Paybill, Till or Tuma). Zaroda never holds your money",
-    "<b>Pickup or delivery</b> by your riders or Zaroda's approved riders",
+    "<b>Pickup or delivery</b>: add your own riders and drivers (no waiting for Zaroda), or use the Zaroda pool",
     "<b>4-digit delivery code</b>: no code, no completed delivery",
     "<b>Online orders show as normal sales</b> in your reports",
     "<b>No commission</b> on your prices or on delivery fees",
@@ -246,7 +246,7 @@ const online = {
   ],
   plans: [
     { name: "Online Shop only", popular: "Free", price: "0", per: "/month", alt: "Keep your current till", feats: ["Add products and prices", "Shop live from day one", "No tills, no monthly fee"] },
-    { name: "Zaroda POS + Online Shop", price: "10,000", per: "/year+", alt: "Basic plan, or 1,000/month", feats: ["Till and online share stock", "Online orders in your reports", "Standard and Business plans too"] },
+    { name: "Zaroda POS + Online Shop", price: "10,000", per: "/year", alt: "Basic plan; the shop is a free add-on", feats: ["Switch the shop on yourself", "Till and online share stock", "Online orders in your reports"] },
     { name: "Convenience fee", price: "3%", per: " shopper pays", alt: "on top of the order", feats: ["Nothing taken from your price", "You send the day's total by M-Pesa", "Reminders sent for you"] },
     { name: "Delivery", price: "0%", per: " commission", alt: "riders quote per job", feats: ["Boda, tuk tuk or vehicle", "Shopper picks the rider", "Pays the rider on delivery"] },
   ],
@@ -293,6 +293,45 @@ const supplier = {
   ],
   planNote: "School Supplier is paid yearly: <b>half in Term 1, the rest by Term 2</b>, or all at once. Bigger suppliers choose Standard or Business. <b>Free 14-day trial.</b>",
   url: POS_URL + "?plan=school-supplier",
+  cta: "Start your free trial",
+};
+
+const uniforms = {
+  file: "16-Zaroda-POS-School-Uniform-Makers",
+  web: "school-uniforms",
+  eyebrow: "Zaroda POS · School uniform makers and tailoring workshops",
+  headline: "Know how much cloth each tailor holds, <em>and what you owe every tailor.</em>",
+  sub: "Give out cloth by the job, take in finished pieces, pay tailors by the piece, and deliver to schools with notes, invoices and receipts the system makes.",
+  sample: "Sinakuru Uniforms, 6 tailors",
+  mock: `<div class="scr"><div class="pad"><div class="kpis">
+      <div class="kpi"><small>Pieces with tailors</small><b>186</b><em>5 open jobs</em></div><div class="kpi"><small>Owed to tailors</small><b>14,600</b><em>statement each</em></div><div class="kpi"><small>Owed by schools</small><b>212,400</b><em class="bad">1 over 60 days</em></div></div></div></div>
+    <div class="scr"><div class="bar">JOB-0031 · Achieng · Shirt (white) size 12 × 60 <i>rate 80 a piece</i></div><table>
+      <tr><th>Given out with the job</th><th class="r">Qty</th><th class="r">KES</th></tr>
+      <tr><td>White shirting fabric</td><td class="r">72 m</td><td class="r">15,840</td></tr>
+      <tr><td>Buttons</td><td class="r">420</td><td class="r">840</td></tr>
+      <tr class="tot"><td>Handed in: 48 good, 2 rejected</td><td class="r">10 left</td><td class="r">earned 3,840</td></tr></table>
+      <div class="pad" style="padding-top:1mm;font-size:7.4pt">Each good shirt goes into stock at <b>materials + tailor rate</b>: you know its real cost.</div></div>
+    <div class="scr"><div class="bar">Sinakuru Junior School · Boys full set size 12 <i>school price</i></div><table>
+      <tr><td>Shirt + shorts + sweater, 40 sets</td><td class="r">100,000</td></tr>
+      <tr><td colspan="2" style="font-size:7.2pt">Each piece leaves stock when the set is sold.</td></tr></table>
+      <div class="pad" style="padding-top:1mm;font-size:7.4pt;line-height:1.65">
+        <span class="pill ok">✓ Delivery note</span> <span class="pill ok">✓ Invoice</span> <span class="pill ok">✓ Receipt</span> <span class="pill gold">🖨 You and the school print the same copy</span></div></div>`,
+  gets: [
+    "<b>Tailor jobs</b>: cloth, buttons and thread leave stock when you give out the job",
+    "<b>Hand-ins</b>: good pieces go into stock at materials + rate; rejects are recorded",
+    "<b>Pay tailors by the piece</b>: a statement for each, paid by cash, M-Pesa or bank",
+    "<b>Uniform sets</b>: sell shirt, shorts and sweater as one; each piece leaves stock",
+    "<b>School price list</b>, <b>a contract per school</b> and tender adverts from schools",
+    "<b>No more handwriting</b>: delivery notes, invoices and receipts made by the system",
+    "<b>Parents buy online</b>: the Online Shop is a <b>free add-on</b> you switch on yourself",
+  ],
+  steps: POS_STEPS(["Set each piece once", "Its materials and tailor rate, per size. Then give out jobs."], ["Load cloth and sizes", "Import from Excel, or let us do it at setup."]),
+  plans: [
+    { name: "School Supplier", popular: true, price: "12,000", per: "/year", alt: "or 2 termly payments of 6,000", feats: ["Up to 2 devices", "Tailors, jobs and pay", "Schools, LPOs, deliveries", "M-Pesa STK push"] },
+    ...POS_PLANS.slice(1).map(({ popular, ...p }) => (p.name === "Online Shop" ? { ...p, popular } : p)),
+  ],
+  planNote: "School Supplier is paid yearly: <b>half in Term 1, the rest by Term 2</b>, or all at once. Bigger workshops choose Standard or Business. <b>Free 14-day trial.</b>",
+  url: POS_URL + "?plan=school-supplier&type=uniforms",
   cta: "Start your free trial",
 };
 
@@ -643,7 +682,7 @@ const otherPos = {
     "<b>Shop live the day you sign up</b>: your own link, QR code and the Zaroda Marketplace",
     "<b>Stock and prices in step</b> with your POS, by spreadsheet or automatically",
     "<b>Paid straight to you</b> by M-Pesa (your Paybill, Till or Tuma)",
-    "<b>Pickup or delivery</b> by your riders or Zaroda's riders, with a 4-digit code",
+    "<b>Pickup or delivery</b> by your own riders and drivers, or Zaroda's, with a 4-digit code",
     "<b>No monthly fee, no commission</b>: the shopper pays a 3% fee",
     "<b>Switch later if you like</b>: items, customers and suppliers imported from QuickBooks POS or Excel",
   ],
@@ -664,4 +703,4 @@ const otherPos = {
   cta: "Open your shop free",
 };
 
-export const FLYERS = [overview, retail, restaurant, pharmacy, hotel, salon, online, supplier, construction, farm, rentals, school, books, sports, otherPos].map((f) => ({ slug: f.file, ...f }));
+export const FLYERS = [overview, retail, restaurant, pharmacy, hotel, salon, online, supplier, construction, farm, rentals, school, books, sports, otherPos, uniforms].map((f) => ({ slug: f.file, ...f }));

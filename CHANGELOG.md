@@ -1,5 +1,13 @@
 # Changelog
 
+## Online shop switched on by the shop, riders without Zaroda approval, uniform maker flyer (2026-12-08)
+
+- **Online Shop is a free add-on the business switches on itself**: owners and managers tap **Switch on my Online Shop** under Online Shop (`POST /online-store/me/activate`, audit-logged). Not offered to rentals, construction or farms. A shop Zaroda switched off stays off until Zaroda turns it back on. Once on, the shop adds its own riders and drivers (Online Shop > Riders), active at once.
+- **No Zaroda approval for riders**: a rider who signs up is active once their name, phone and vehicle are filled in; riders signed up by a sales team are active at once. Zaroda can still suspend a rider and re-activate one (Platform Admin > Riders). Wording updated in the rider portal, Team app, Platform Admin and guides.
+- **Flyers and pages**: new flyer 16 for school uniform makers (tailor jobs, hand-ins, tailor pay, uniform sets, schools) with its page at /industries/school-uniforms; sign-up link `?plan=school-supplier&type=uniforms` picks School uniforms. All POS flyers now show the Online Shop as a free add-on with your own riders and drivers.
+- **Flyers page** in the ZARODA Team app (/team/flyers) and **Marketing** in Platform Admin: every flyer, the WhatsApp status pictures and the door sticker, with Share, Save and PDF.
+- DB step: data migration `20270208100000_riders_without_approval` activates riders already waiting with a complete profile. No schema change.
+
 ## Guides: own-till eTIMS, bills for received goods, bounced cheques (2026-12-08)
 
 - Shop guide: **Your other till reports your online sales** (KRA eTIMS), a pointer from Online orders, and recording the bill for a delivery already received (**Record the bill for this delivery**), with why goods bills should not be typed in on Supplier bills.

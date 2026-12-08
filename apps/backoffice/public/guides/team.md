@@ -217,7 +217,7 @@ A **pharmacy** works the same way, and it also records **batches and expiry date
 
 **Listen for:** "my workers steal", "I don't know my profit", "goods run out".
 
-### Online shop (an add-on to a shop)
+### Online shop (a free add-on to a shop)
 
 **What they do:** a shop sells on the **Zaroda marketplace** and through its **own shop link** that it shares on WhatsApp and Facebook. There are two ways:
 
@@ -227,7 +227,7 @@ A **pharmacy** works the same way, and it also records **batches and expiry date
 
 **The flow:**
 
-1. **Set up once:** Zaroda switches on the online shop. The owner chooses the shop link, connects their own M-Pesa (buyers pay the shop directly), drops a map pin, and chooses pickup or delivery and how far they deliver.
+1. **Set up once:** the owner taps **Switch on my Online Shop** under **Online Shop** (it is free; no need to ask Zaroda). The owner chooses the shop link, connects their own M-Pesa (buyers pay the shop directly), drops a map pin, and chooses pickup or delivery and how far they deliver.
 2. **Choose products:** the owner ticks which products are online and adds photos.
 3. **A buyer orders:** they open the shop on their phone, pick items, type their M-Pesa number and pay. They need no account.
 4. **The shop accepts and prepares** the order on **Online orders**.
@@ -513,14 +513,14 @@ There is a free plan for small farms.
 
 **What they do:** boda boda, tuk tuk and car riders who deliver orders from shops that sell online.
 
-**The flow:** sign the rider up on the **Riders** page and tell them their PIN. Zaroda approves them. They then sign in with their phone number and PIN, see delivery jobs, quote a delivery fee, and are paid cash on delivery.
+**The flow:** sign the rider up on the **Riders** page and tell them their PIN. They can take deliveries straight away: they sign in with their phone number and PIN, see delivery jobs, quote a delivery fee, and are paid cash on delivery.
 
 ### Which businesses you can sign up from the Team app
 
 | Business | Where you sign it up |
 |---|---|
 | Retail shop, restaurant, hotel, salon, school supplier, uniform maker, production, service business, rentals | Team app → **Shops → Sign up a shop**, on the owner's device |
-| Online shop, for a shop using Zaroda at the till | Sign up the shop first; then ask your leader to have Zaroda switch on the online shop |
+| Online shop, for a shop using Zaroda at the till | Sign up the shop first; then the owner switches on the online shop under **Online Shop** (free) |
 | **Online shop only** (a retail shop that keeps its other POS) | Team app → **Shops → Sign up a shop**, choose **General retail** and tick **Online shop only (free)**. The online shop is on at once. |
 | School | Send your own link from Team app → **Schools** |
 | Rider | Team app → **Riders** |
@@ -627,7 +627,7 @@ On the **Schools** page there is your own **sign-up link**. Send it to the schoo
 
 ### For riders
 
-On the **Riders** page, sign up a rider with their name, phone and vehicle. Tell them their PIN (it is shown once). Zaroda approves them before they can take deliveries.
+On the **Riders** page, sign up a rider with their name, phone and vehicle. Tell them their PIN (it is shown once). They can take deliveries straight away.
 
 ## 9. How you earn
 
@@ -646,7 +646,7 @@ Your team's exact rates are on your **Home** page. Your money, month by month, i
 | **Home** | Your numbers (shops, trials, paying), training accounts, your earning terms, change password |
 | **Shops** | Sign up a business. See every business you brought in, its trial or payment status and its sales |
 | **Schools** | Your school sign-up link and the schools you brought in |
-| **Riders** | Sign up riders and see if Zaroda has approved them |
+| **Riders** | Sign up riders and see which are active |
 | **Earnings** | What you earned each month and what has been paid |
 | **Setup fees** | Record a setup fee you collected and get its receipt number |
 | **Members** | Team leaders only: add and manage team members |

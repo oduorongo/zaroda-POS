@@ -82,8 +82,8 @@ function HomeBody({ me, reload }: { me: TeamMe; reload: () => Promise<void> }) {
               <Stat label="Selling online" value={overview.shops.sellingOnline} />
               <Stat label="Subscription lapsed" value={overview.shops.lapsed} />
               <Stat label="Riders brought in" value={overview.riders.total} />
-              <Stat label="Riders waiting for approval" value={overview.riders.waitingForApproval} />
-              <Stat label="Riders approved" value={overview.riders.approved} />
+              <Stat label="Riders active" value={overview.riders.approved} />
+              <Stat label="Riders with details not finished" value={overview.riders.waitingForApproval} />
             </div>
           </section>
 

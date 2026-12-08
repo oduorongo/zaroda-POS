@@ -19,6 +19,7 @@ const NAMES: Record<string, string> = {
   hotels: "Hotels & lodges",
   salons: "Salons, spas & barbers",
   "school-suppliers": "School suppliers",
+  "school-uniforms": "School uniform makers",
   "online-shop": "Online shop",
   "already-have-a-pos": "Already have a POS?",
 };

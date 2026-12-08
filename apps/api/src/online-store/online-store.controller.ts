@@ -56,6 +56,13 @@ export class OnlineStoreController {
     return this.commission.checkPayment(id);
   }
 
+  // The Online Shop is a free add-on: the business switches it on itself.
+  @Post('activate')
+  @HttpCode(200)
+  activate() {
+    return this.onlineStore.activate();
+  }
+
   @Patch()
   updateMine(@Body() dto: UpdateOnlineStoreDto) {
     return this.onlineStore.updateMine(dto);
