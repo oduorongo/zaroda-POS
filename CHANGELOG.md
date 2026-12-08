@@ -1,5 +1,9 @@
 # Changelog
 
+## eTIMS: the own-till setting shows for every business (2026-12-08)
+
+- **My other till system reports my online sales to KRA** is now always on the eTIMS page, so it can be found. Without the online shop it is greyed out, with a note to switch the online shop on first (Online Shop). A business that already has it on can still untick it.
+- Text and layout only. No DB step, no API change.
 ## Online shop switched on by the shop, riders without Zaroda approval, uniform maker flyer (2026-12-08)
 
 - **Online Shop is a free add-on the business switches on itself**: owners and managers tap **Switch on my Online Shop** under Online Shop (`POST /online-store/me/activate`, audit-logged). Not offered to rentals, construction or farms. A shop Zaroda switched off stays off until Zaroda turns it back on. Once on, the shop adds its own riders and drivers (Online Shop > Riders), active at once.
