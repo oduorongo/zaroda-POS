@@ -344,7 +344,7 @@ Each sales team's training businesses can have the online shop switched on by Za
 
 <!-- not: HOTEL -->
 ### The shopper's convenience fee
-Buyers pay a small **convenience fee** (3%) added at checkout; your shop pays no commission on online orders. You collect it with the payment and send the day's total to Zaroda from **Online Shop** (it is invoiced each evening). If it is not sent within 3 days your online shop is hidden until it is; the till and back office keep working.
+Buyers pay a small **convenience fee** (3%, never more than KES 1,230 on an order) added at checkout; your shop pays no commission on online orders. You collect it with the payment and send the day's total to Zaroda from **Online Shop** (it is invoiced each evening). If it is not sent within 3 days your online shop is hidden until it is; the till and back office keep working.
 
 ---
 

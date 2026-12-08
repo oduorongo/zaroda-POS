@@ -8,25 +8,30 @@ import { useStore } from "./store-provider";
 
 /**
  * Cart total in shillings, worked out the way the order will be charged: the items rounded up to a whole shilling, plus the
- * shop's convenience fee (a percentage of the items, rounded to the nearest shilling) when it has one. Table orders pass no rate.
+ * shop's convenience fee (a percentage of the items, rounded to the nearest shilling, never above the cap) when it has one.
+ * Table orders pass no rate.
  */
-export function cartTotals(lines: { price: number; quantity: number }[], feeRate = 0) {
+export function cartTotals(lines: { price: number; quantity: number }[], feeRate = 0, feeCap = Infinity) {
   const subtotal = Math.round(lines.reduce((sum, l) => sum + l.price * l.quantity, 0) * 100) / 100;
-  const fee = subtotal > 0 && feeRate > 0 ? Math.round(subtotal * feeRate) : 0;
-  return { subtotal, items: Math.ceil(subtotal), fee, amountDue: Math.ceil(subtotal) + fee };
+  const fee = subtotal > 0 && feeRate > 0 ? Math.min(Math.round(subtotal * feeRate), feeCap) : 0;
+  return { subtotal, items: Math.ceil(subtotal), fee, amountDue: Math.ceil(subtotal) + fee, capped: fee > 0 && fee === feeCap };
 }
 
 /** "3%" - the rate as people say it. */
 export const percentLabel = (rate: number) => `${Math.round(rate * 1000) / 10}%`;
 
+/** "3%", or "3%, capped at KES 1,230" once the cap is reached. */
+export const feeLabel = (rate: number, cap: number | undefined, capped: boolean) =>
+  capped && cap !== undefined ? `${percentLabel(rate)}, capped at ${kes(cap)}` : percentLabel(rate);
+
 /**
  * Desktop: a sticky side panel listing the cart. Mobile: a bottom bar with
  * the count and total that goes straight to payment.
  */
-export default function CartSummary({ shopSlug, feeRate = 0 }: { shopSlug: string; feeRate?: number }) {
+export default function CartSummary({ shopSlug, feeRate = 0, feeCap }: { shopSlug: string; feeRate?: number; feeCap?: number }) {
   const { cartFor, setLineQuantity, ready } = useStore();
   const lines = cartFor(shopSlug);
-  const { amountDue, items: itemsTotal, fee } = cartTotals(lines, feeRate);
+  const { amountDue, items: itemsTotal, fee, capped } = cartTotals(lines, feeRate, feeCap);
   const count = lines.length;
   const checkoutHref = `/s/${shopSlug}/checkout`;
 
@@ -85,7 +90,7 @@ export default function CartSummary({ shopSlug, feeRate = 0 }: { shopSlug: strin
                     <span>{kes(itemsTotal)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span>Convenience fee ({percentLabel(feeRate)})</span>
+                    <span>Convenience fee ({feeLabel(feeRate, feeCap, capped)})</span>
                     <span>{kes(fee)}</span>
                   </div>
                 </div>

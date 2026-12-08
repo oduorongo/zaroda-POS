@@ -232,7 +232,7 @@ A **pharmacy** works the same way, and it also records **batches and expiry date
 3. **A buyer orders:** they open the shop on their phone, pick items, type their M-Pesa number and pay. They need no account.
 4. **The shop accepts and prepares** the order on **Online orders**.
 5. **Hand over:** the buyer collects it, or a rider delivers it. The rider charges a delivery fee that the buyer accepts and pays on delivery.
-6. **The fee:** the buyer pays a small convenience fee (3%) at checkout. The shop sends the day's total of these fees to Zaroda. The shop itself pays no commission.
+6. **The fee:** the buyer pays a small convenience fee (3%, never more than KES 1,230 on an order) at checkout. The shop sends the day's total of these fees to Zaroda. The shop itself pays no commission.
 
 **Show them:** the practice shop's link on your phone, an order, and the order arriving in Online orders. The practice shop pretends to pay, so no money moves.
 
@@ -270,7 +270,7 @@ These are your **best customers for the online shop**. They already believe in s
 | Arranging delivery by phone | Pickup or delivery by the owner's riders or Zaroda's riders. The customer gives the rider a code only after receiving the goods. |
 | Only their followers see them | They also appear on the **Zaroda marketplace**, where nearby shoppers find them |
 
-**What it costs:** the shop pays **no commission**. The shopper pays a small **3% convenience fee** on top of the order. A shop that **already has another POS** can take the online shop **free**, with no monthly fee (Online shop only).
+**What it costs:** the shop pays **no commission**. The shopper pays a small **3% convenience fee** on top of the order, never more than **KES 1,230**, so big orders are not put off. A shop that **already has another POS** can take the online shop **free**, with no monthly fee (Online shop only).
 
 **How to say it:**
 
