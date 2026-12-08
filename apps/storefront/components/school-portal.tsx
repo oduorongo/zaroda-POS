@@ -547,9 +547,23 @@ function Orders({ token, slug, orders, guard, onChanged }: { token: string; slug
   const [error, setError] = useState<string | null>(null);
   const [receivedBy, setReceivedBy] = useState("");
   const [confirming, setConfirming] = useState<string | null>(null);
-  const [drop, setDrop] = useState<Record<string, boolean>>({});
+  const [takeQty, setTakeQty] = useState<Record<string, string>>({});
+  const [budget, setBudget] = useState("");
   const [acceptName, setAcceptName] = useState("");
   const [busy, setBusy] = useState(false);
+  const agreed = (l: SchoolOrder["lines"][number]) => l.quantityConfirmed ?? l.quantityOrdered;
+  const takes = (l: SchoolOrder["lines"][number]) => (takeQty[l.id] === undefined ? agreed(l) : Number(takeQty[l.id]));
+  /** The order added up the way the invoice will be: each line to the cent, VAT per line. */
+  const sum = (o: SchoolOrder, qty: (l: SchoolOrder["lines"][number]) => number) => {
+    let net = 0;
+    let tax = 0;
+    for (const l of o.lines) {
+      const line = Math.round(qty(l) * l.unitPrice * 100);
+      net += line;
+      tax += Math.round(line * l.taxRate);
+    }
+    return { net: net / 100, tax: tax / 100, total: (net + tax) / 100 };
+  };
 
   async function acceptPrices(o: SchoolOrder) {
     if (acceptName.trim().length < 2) {
@@ -558,9 +572,14 @@ function Orders({ token, slug, orders, guard, onChanged }: { token: string; slug
     }
     setBusy(true);
     try {
-      const dropLineIds = o.typedItems.filter((t) => t.lineId && drop[t.lineId]).map((t) => t.lineId as string);
-      await schoolAcceptPrices(token, o.id, { name: acceptName.trim(), dropLineIds });
-      setDrop({});
+      const bad = o.lines.find((l) => !(takes(l) >= 0 && takes(l) <= agreed(l)));
+      if (bad) {
+        setError(`${bad.title}: choose from 0 to ${agreed(bad)}.`);
+        return;
+      }
+      const lines = o.lines.filter((l) => takes(l) !== agreed(l)).map((l) => ({ lineId: l.id, quantity: takes(l) }));
+      await schoolAcceptPrices(token, o.id, { name: acceptName.trim(), lines });
+      setTakeQty({});
       setError(null);
       await onChanged();
     } catch (err) {
@@ -662,30 +681,66 @@ function Orders({ token, slug, orders, guard, onChanged }: { token: string; slug
                       ))}
                   </ul>
                 )}
-                {o.status === "AWAITING_SCHOOL" && (
-                  <div className="space-y-3 rounded-md border border-warning-600/40 bg-warning-50 p-3 text-warning-900">
-                    <p className="font-semibold">The supplier priced the items you typed in</p>
-                    <p className="text-xs">Check the prices above. Untick anything you do not want, then accept. Nothing is delivered until you do.</p>
-                    {o.typedItems
-                      .filter((t) => t.status === "ADDED" && t.lineId)
-                      .map((t) => {
-                        const l = o.lines.find((x) => x.id === t.lineId);
-                        return (
-                          <label key={t.id} className="flex items-center gap-2">
-                            <input type="checkbox" checked={!drop[t.lineId as string]} onChange={(e) => setDrop((d) => ({ ...d, [t.lineId as string]: !e.target.checked }))} className="h-5 w-5" />
-                            {l?.title ?? t.description}: {kes(l?.unitPrice ?? 0)} × {l?.quantityConfirmed ?? l?.quantityOrdered ?? t.quantity}
-                          </label>
-                        );
-                      })}
-                    <label className="block text-sm">
-                      Your name
-                      <input maxLength={100} value={acceptName} onChange={(e) => setAcceptName(e.target.value)} className={field} />
-                    </label>
-                    <button disabled={busy} onClick={() => void acceptPrices(o)} className={`${primary} w-full`}>
-                      {busy ? "Sending..." : "Accept the prices"}
-                    </button>
-                  </div>
-                )}
+                {o.status === "AWAITING_SCHOOL" && (() => {
+                  const was = sum(o, agreed);
+                  const now = sum(o, takes);
+                  const cap = Number(budget.replace(/,/g, ""));
+                  const left = budget.trim() && cap > 0 ? Math.round((cap - now.total) * 100) / 100 : null;
+                  return (
+                    <div className="space-y-3 rounded-md border border-warning-600/40 bg-warning-50 p-3 text-warning-900">
+                      <p className="font-semibold">The supplier priced the items you typed in</p>
+                      <p className="text-xs">Change any quantity to fit the money you have (0 leaves it out), up to what the supplier confirmed. The total updates as you type. Nothing is delivered until you accept.</p>
+                      <ul className="divide-y divide-warning-600/20">
+                        {o.lines.filter((l) => agreed(l) > 0).map((l) => (
+                          <li key={l.id} className="flex items-center justify-between gap-2 py-2">
+                            <div className="min-w-0">
+                              <p className="font-medium">{l.title}</p>
+                              <p className="text-xs">
+                                {kes(l.unitPrice)}{l.taxRate ? ` + ${Math.round(l.taxRate * 100)}% VAT` : ""} · up to {agreed(l)}
+                                {o.typedItems.some((t) => t.lineId === l.id) ? " · you typed this in" : ""}
+                              </p>
+                            </div>
+                            <div className="text-right">
+                              <input
+                                type="number"
+                                inputMode="decimal"
+                                min={0}
+                                max={agreed(l)}
+                                step="any"
+                                value={takeQty[l.id] ?? String(agreed(l))}
+                                onChange={(e) => setTakeQty((q) => ({ ...q, [l.id]: e.target.value }))}
+                                aria-label={`How many ${l.title}`}
+                                className="w-20 rounded-md border border-border bg-surface p-2 text-right text-base text-foreground"
+                              />
+                              <p className="mt-1 text-xs">{kes(sum({ ...o, lines: [l] }, takes).total)}</p>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="rounded-md bg-surface p-3 text-sm text-foreground">
+                        <p>Before VAT {kes(now.net)} · VAT {kes(now.tax)}</p>
+                        <p className="text-lg font-bold">Order total {kes(now.total)}</p>
+                        {now.total !== was.total && <p className="text-xs text-secondary-500">Was {kes(was.total)}: {now.total < was.total ? `${kes(was.total - now.total)} less` : `${kes(now.total - was.total)} more`}</p>}
+                        <label className="mt-2 block text-sm">
+                          Money you have for this order <span className="text-secondary-500">(optional)</span>
+                          <input inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="e.g. 50,000" className={field} />
+                        </label>
+                        {left !== null && (
+                          <p className={`mt-1 font-semibold ${left < 0 ? "text-error-600" : "text-success-700"}`}>
+                            {left < 0 ? `${kes(-left)} over your budget` : `${kes(left)} left`}
+                          </p>
+                        )}
+                      </div>
+                      <label className="block text-sm">
+                        Your name
+                        <input maxLength={100} value={acceptName} onChange={(e) => setAcceptName(e.target.value)} className={field} />
+                      </label>
+                      <button disabled={busy} onClick={() => void acceptPrices(o)} className={`${primary} w-full`}>
+                        {busy ? "Sending..." : `Accept: ${kes(now.total)}`}
+                      </button>
+                    </div>
+                  );
+                })()}
                 {o.schoolAcceptedBy && <p className="text-secondary-600">Prices accepted by {o.schoolAcceptedBy}.</p>}
                 {o.confirmationNote && <p className="text-secondary-600">Supplier&apos;s note: {o.confirmationNote}</p>}
                 {o.status === "CANCELLED" && <p className="text-secondary-600">Cancelled by {o.cancelledBy === "SCHOOL" ? "you" : "the supplier"}: {o.cancelReason}</p>}

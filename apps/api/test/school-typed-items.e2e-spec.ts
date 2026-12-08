@@ -137,13 +137,18 @@ describeIfDb('Items a school types in', () => {
     await expect(as(() => orders.deliver(orderId, { branchId: randomUUID(), receivedByName: 'x' } as never))).rejects.toThrow('Only a confirmed order');
   });
 
-  it('the school accepts, leaving out one typed-in item; only its own typed-in lines can be left out', async () => {
+  it('the school accepts within its budget: fewer books, no clock, never more than the supplier confirmed', async () => {
     const o = await as(() => orders.get(orderId));
     const book = o.lines.find((l) => l.title === 'Exercise book')!;
     const clock = o.lines.find((l) => l.title === 'Wall clock')!;
-    await expect(as(() => orders.acceptPrices(schoolId, orderId, { name: 'Bursar', dropLineIds: [book.id] }))).rejects.toThrow('only leave out the items you typed in');
-    const accepted = await as(() => orders.acceptPrices(schoolId, orderId, { name: 'Jane Bursar', dropLineIds: [clock.id] }));
-    expect([accepted.status, accepted.schoolAcceptedBy, accepted.total]).toEqual(['CONFIRMED', 'Jane Bursar', 550 + 700]);
+    await expect(as(() => orders.acceptPrices(schoolId, orderId, { name: 'Bursar', lines: [{ lineId: book.id, quantity: 11 }] }))).rejects.toThrow('at most 10');
+    await expect(
+      as(() => orders.acceptPrices(schoolId, orderId, { name: 'Bursar', lines: o.lines.map((l) => ({ lineId: l.id, quantity: 0 })) })),
+    ).rejects.toThrow('Nothing would be left');
+    const accepted = await as(() =>
+      orders.acceptPrices(schoolId, orderId, { name: 'Jane Bursar', lines: [{ lineId: book.id, quantity: 6 }, { lineId: clock.id, quantity: 0 }] }),
+    );
+    expect([accepted.status, accepted.schoolAcceptedBy, accepted.total]).toEqual(['CONFIRMED', 'Jane Bursar', 330 + 700]);
     expect(accepted.confirmedAt).not.toBeNull();
     await expect(as(() => orders.acceptPrices(schoolId, orderId, { name: 'Again' }))).rejects.toThrow('not waiting for you');
   });

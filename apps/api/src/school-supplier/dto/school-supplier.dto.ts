@@ -331,18 +331,20 @@ export class TypedItemUnavailableDto {
   note?: string;
 }
 
-/** The school accepts the prices the supplier gave its typed-in items, maybe dropping some of them. */
+/** The school accepts the prices the supplier gave its typed-in items, maybe taking less of any line to fit its budget. */
 export class AcceptPricesDto {
   @IsString()
   @MinLength(2)
   @MaxLength(100)
   name!: string;
 
+  /** Lines whose quantity the school changes (0 = leave it out). Left out: as the supplier confirmed. */
   @IsArray()
-  @ArrayMaxSize(50)
-  @IsUUID('all', { each: true })
+  @ArrayMaxSize(250)
+  @ValidateNested({ each: true })
+  @Type(() => LineQuantityDto)
   @IsOptional()
-  dropLineIds?: string[];
+  lines?: LineQuantityDto[];
 }
 
 export class CancelOrderDto {

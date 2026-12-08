@@ -487,6 +487,7 @@ export class SchoolOrdersService {
    * order confirmed and open for delivery.
    */
   async acceptPrices(schoolId: string, orderId: string, dto: AcceptPricesDto) {
+    const before = new Map<string, number>();
     const order = await this.tenantPrisma.run(async (tx) => {
       const current = await tx.schoolOrder.findFirst({
         where: { id: orderId, schoolId },
@@ -497,26 +498,27 @@ export class SchoolOrdersService {
         throw new ConflictException(
           'This order is not waiting for you to accept prices.',
         );
-      const typedLines = new Set(
-        current.requests.map((r) => r.lineId).filter((id): id is string => !!id),
-      );
-      const drop = new Set(dto.dropLineIds ?? []);
-      for (const id of Array.from(drop))
-        if (!typedLines.has(id))
+      for (const l of current.lines) before.set(l.id, agreedQty(l));
+      const wanted = new Map((dto.lines ?? []).map((l) => [l.lineId, l.quantity]));
+      for (const [lineId, qty] of Array.from(wanted)) {
+        const line = current.lines.find((l) => l.id === lineId);
+        if (!line)
+          throw new BadRequestException('One of the lines is not part of this order');
+        if (qty > agreedQty(line))
           throw new BadRequestException(
-            'You can only leave out the items you typed in.',
+            `${line.productName}: you can take at most ${agreedQty(line)}, what the supplier confirmed`,
           );
-      if (
-        !current.lines.some((l) => !drop.has(l.id) && agreedQty(l) > 0)
-      )
+      }
+      if (!current.lines.some((l) => (wanted.get(l.id) ?? agreedQty(l)) > 0))
         throw new BadRequestException(
           'Nothing would be left to deliver. Cancel the order instead.',
         );
-      for (const id of Array.from(drop))
-        await tx.schoolOrderLine.update({
-          where: { id },
-          data: { quantityConfirmed: 0 },
-        });
+      for (const l of current.lines)
+        if (wanted.has(l.id) && wanted.get(l.id) !== agreedQty(l))
+          await tx.schoolOrderLine.update({
+            where: { id: l.id },
+            data: { quantityConfirmed: wanted.get(l.id) },
+          });
       const res = await tx.schoolOrder.updateMany({
         where: { id: orderId, status: SchoolOrderStatus.AWAITING_SCHOOL },
         data: {
@@ -533,7 +535,15 @@ export class SchoolOrdersService {
     const view = toOrderView(order);
     await this.tellStaff(
       `${order.school.name} accepted the prices on order ${order.orderNumber}`,
-      `${dto.name.trim()} at ${order.school.name} accepted the prices on order ${order.orderNumber}${dto.dropLineIds?.length ? `, leaving out ${dto.dropLineIds.length} of the items they typed in` : ''}. Total KES ${view.total.toFixed(2)}. The order is confirmed and ready to deliver.`,
+      `${dto.name.trim()} at ${order.school.name} accepted the prices on order ${order.orderNumber}. Total KES ${view.total.toFixed(2)}. The order is confirmed and ready to deliver.`,
+      detailTable(
+        ['Item', 'You confirmed', 'The school takes'],
+        view.lines.map((l) => [
+          l.title,
+          String(before.get(l.id) ?? l.quantityOrdered),
+          String(l.quantityConfirmed ?? l.quantityOrdered),
+        ]),
+      ),
     );
     return view;
   }

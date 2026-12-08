@@ -41,6 +41,8 @@ export interface OrderLine {
   id: string;
   title: string;
   unitPrice: number;
+  /** VAT as a fraction (0.16), 0 when exempt. */
+  taxRate: number;
   quantityOrdered: number;
   quantityConfirmed: number | null;
   /** Everything delivered so far. */
@@ -133,7 +135,7 @@ export const schoolPriceList = (token: string) => call<PriceItem[]>("/school-por
 export const schoolSubmitOrder = (token: string, body: { lpoNumber?: string; notes?: string; deliveryAddress?: string; requestedDate?: string; lines: { variantId: string; quantity: number }[]; typedItems?: { description: string; quantity: number }[] }) =>
   call<SchoolOrder>("/school-portal/orders", { token, method: "POST", body: JSON.stringify(body) });
 export const schoolOrders = (token: string) => call<SchoolOrder[]>("/school-portal/orders", { token });
-export const schoolAcceptPrices = (token: string, id: string, body: { name: string; dropLineIds?: string[] }) => call<SchoolOrder>(`/school-portal/orders/${id}/accept-prices`, { token, method: "POST", body: JSON.stringify(body) });
+export const schoolAcceptPrices = (token: string, id: string, body: { name: string; lines?: { lineId: string; quantity: number }[] }) => call<SchoolOrder>(`/school-portal/orders/${id}/accept-prices`, { token, method: "POST", body: JSON.stringify(body) });
 export const schoolCancelOrder = (token: string, id: string, reason: string) => call<SchoolOrder>(`/school-portal/orders/${id}/cancel`, { token, method: "POST", body: JSON.stringify({ reason }) });
 export interface SchoolQuote {
   id: string;
