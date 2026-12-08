@@ -4,7 +4,7 @@ You **make school uniforms** and sell them to schools (on credit, from your scho
 
 ### Set up (once)
 1. **Products, your materials**: fabric sold by the **metre** (choose "sold by weight/volume" so it takes decimals), buttons and labels by the piece, thread by the cone. Buy them through **Purchase Orders** so their cost is always the price you paid.
-2. **Products, your uniforms**: one product per garment (Shirt, Shorts, Skirt, Sweater, Tunic...) with an **option for each size** (size 10, 12, 14...). Put them on your **School price list** as you would any item.
+2. **Products, your uniforms**: one product per garment (Shirt, Shorts, Skirt, Sweater, Tunic...) with an **option for each size** (size 10, 12, 14...). Put them on your **School price list** as you would any item. For many sizes with different school prices, download the list from the School price list, type the prices in Excel and upload it back, or bring the products in with a **school_price** column.
 3. **What one piece uses**: open each size's **Recipe** (Products → Recipe), choose **Made in advance and kept in stock**, list the materials ONE piece uses (e.g. *1.2 metres of grey fabric, 7 buttons, 1 label*) and set the **tailor's pay per piece**.
 4. **Sets**: make a product such as *Form 1 Boys Full Set* with a size option, open its Recipe, keep **Made when sold**, and list the pieces in the set (e.g. *2 x Shirt size 12, 1 x Shorts size 12, 1 x Sweater size 12*). Give the set its own price. Selling or delivering one set takes those pieces out of stock; you never stock the set itself.
 5. **Tailoring → Tailors**: add each person who sews for you, with their phone number.

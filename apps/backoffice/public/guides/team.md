@@ -298,7 +298,7 @@ These are your **best customers for the online shop**. They already believe in s
 **The flow:**
 
 1. **Add the school:** send it the joining link, or add it yourself. Set how many days it has to pay (the credit days).
-2. **School price list:** choose which products schools can order and at what price.
+2. **School price list:** choose which products schools can order and at what price. For a long list, the supplier downloads it, types the school prices in Excel and uploads it back. If the prices it brought in were school prices, **Keep all as school prices** fixes them in one go and can raise the walk-in prices by a percentage.
 3. **The school orders:** it signs in on the supplier's ordering page with its phone and PIN, and gives its own order number (the LPO).
 4. **Confirm the order,** after checking the LPO.
 5. **Deliver,** all at once or in parts. Each delivery makes a **delivery note** and an **invoice**, and the stock goes down.
