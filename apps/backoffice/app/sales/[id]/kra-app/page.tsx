@@ -33,7 +33,10 @@ interface Data {
   invoice: Invoice | null;
 }
 
-const PLAY_URL = "https://play.google.com/store/search?q=eTIMS%20KRA&c=apps";
+const ANDROID_APP_ID = "ke.go.kra.etims.app";
+const PLAY_URL = `https://play.google.com/store/apps/details?id=${ANDROID_APP_ID}`;
+/** Opens KRA's eTIMS app on Android, or its Play Store page when it is not installed. */
+const OPEN_APP_URL = `intent://#Intent;package=${ANDROID_APP_ID};S.browser_fallback_url=${encodeURIComponent(PLAY_URL)};end`;
 const APPLE_URL = "https://apps.apple.com/app/id6502436062";
 const TAX: Record<Line["letter"], string> = {
   A: "A - Exempt",
@@ -94,6 +97,7 @@ export default function KraAppInvoicePage() {
   const [number, setNumber] = useState("");
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
+  const [android, setAndroid] = useState(false);
 
   async function load() {
     try {
@@ -108,6 +112,7 @@ export default function KraAppInvoicePage() {
   }
 
   useEffect(() => {
+    setAndroid(/android/i.test(navigator.userAgent));
     if (!getSession()) {
       router.replace("/login");
       return;
@@ -191,6 +196,9 @@ export default function KraAppInvoicePage() {
                 Open KRA&apos;s eTIMS phone app and sign in with the business&apos;s login
                 {data.seller.pin ? ` (KRA PIN ${data.seller.pin})` : ""}.
               </p>
+              {android && (
+                <a href={OPEN_APP_URL} className="block w-full rounded-md bg-primary-600 px-4 py-3 text-center font-semibold text-white hover:bg-primary-500">Open the eTIMS app</a>
+              )}
               <ol className="list-decimal space-y-1 pl-5 text-sm text-secondary-500">
                 <li>Tap <strong>Sales</strong>, then the green menu button, then <strong>Search Item</strong>.</li>
                 <li>Pick each item below and type its <strong>Quantity</strong>. Use <strong>Discount (%)</strong> if shown.</li>

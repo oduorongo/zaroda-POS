@@ -1,5 +1,9 @@
 # Changelog
 
+## eTIMS: Open the eTIMS app button (2026-12-08)
+
+- On Android phones, the KRA-app screen has an **Open the eTIMS app** button that opens KRA's eTIMS app (ke.go.kra.etims.app), or its Play Store page if it is not installed. The Play Store link now goes straight to KRA's app instead of a search.
+
 ## eTIMS on KRA's phone app: receipt numbers (R#) and discount in % (2026-12-07)
 
 - The KRA-app screen now accepts KRA's short receipt numbers (R# 1, 2, ...) and no longer refuses a number used on another sale, because each phone or branch on KRA's app counts its own receipts from 1.
