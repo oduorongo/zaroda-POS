@@ -14,6 +14,7 @@ import {
   TenantTx,
 } from '../common/prisma/tenant-scoped-prisma.service';
 import { getTenantStore } from '../common/tenant/tenant-context';
+import { AuditLogService } from '../common/audit/audit-log.service';
 import {
   BouncePaymentDto,
   RecordPaymentDto,
@@ -101,6 +102,7 @@ function toInvoiceView(i: InvoiceFull) {
     id: i.id,
     invoiceNumber: i.invoiceNumber,
     isOpening: i.isOpening,
+    bounceFee: !!i.bouncedPaymentId,
     status: i.status,
     issueDate: day(i.issueDate),
     dueDate: day(i.dueDate),
@@ -206,6 +208,7 @@ export class SchoolBillingService {
     private readonly numbers: DocumentNumbersService,
     private readonly ledger: SchoolLedgerService,
     private readonly notifier: SchoolNotifierService,
+    private readonly audit: AuditLogService,
   ) {}
 
   /** The business's details for the top of a printed document. */
@@ -427,12 +430,29 @@ export class SchoolBillingService {
     return view;
   }
 
-  /** A cheque that did not clear: the receipt is cancelled and the invoices it paid owe that money again. */
+  /**
+   * A cheque that did not clear: the receipt is cancelled and the invoices it paid owe that money again. What the bounce cost can
+   * go in with it: the bank's charge (a bank-charges expense) and a fee charged back to the school (its own invoice, not a sale).
+   */
   async bouncePayment(id: string, dto: BouncePaymentDto) {
-    return this.tenantPrisma.run(async (tx) => {
+    const bankCharge = dto.bankCharge ?? 0;
+    const fee = dto.fee ?? 0;
+    const done = await this.tenantPrisma.run(async (tx) => {
+      const { organizationId, orgUserId } = getTenantStore();
       const payment = await tx.supplierPayment.findUnique({
         where: { id },
-        include: { allocations: true },
+        include: {
+          allocations: true,
+          school: {
+            select: {
+              id: true,
+              name: true,
+              contactName: true,
+              phone: true,
+              email: true,
+            },
+          },
+        },
       });
       if (!payment) throw new NotFoundException('Receipt not found');
       if (payment.method === 'WITHHOLDING_TAX')
@@ -454,13 +474,101 @@ export class SchoolBillingService {
         );
       for (const a of payment.allocations)
         await this.applyToInvoice(tx, a.invoiceId, -Number(a.amount));
-      return toPaymentView(
+
+      const what = `cheque ${payment.reference ? `${payment.reference} ` : ''}from ${payment.school.name} (receipt ${payment.receiptNumber})`;
+      const today = new Date(`${todayKey()}T00:00:00Z`);
+      let expenseId: string | null = null;
+      if (bankCharge > 0) {
+        const expense = await tx.expense.create({
+          data: {
+            organizationId,
+            branchId: null,
+            spentOn: today,
+            category: 'CHARGES',
+            description: `Bounced ${what}`.slice(0, 200),
+            amount: bankCharge,
+            paidWith: 'BANK',
+            recordedById: orgUserId,
+          },
+        });
+        expenseId = expense.id;
+        await tx.supplierPayment.update({
+          where: { id },
+          data: { bounceExpenseId: expense.id },
+        });
+      }
+      let feeInvoice: { id: string; invoiceNumber: string } | null = null;
+      if (fee > 0) {
+        const invoiceNumber = await this.numbers.next(
+          tx,
+          organizationId,
+          'INV',
+        );
+        feeInvoice = await tx.supplierInvoice.create({
+          data: {
+            organizationId,
+            schoolId: payment.schoolId,
+            bouncedPaymentId: id,
+            invoiceNumber,
+            issueDate: today,
+            dueDate: today,
+            subtotal: fee,
+            taxAmount: 0,
+            total: fee,
+            notes: `Bounced cheque fee: receipt ${payment.receiptNumber}${payment.reference ? `, cheque ${payment.reference}` : ''}`,
+            createdById: orgUserId,
+          },
+          select: { id: true, invoiceNumber: true },
+        });
+      }
+      await this.audit.logInTx(tx, {
+        action: 'school_payment.bounced',
+        entityType: 'SupplierPayment',
+        entityId: id,
+        before: { status: payment.status },
+        after: {
+          status: SupplierPaymentStatus.BOUNCED,
+          reason: dto.reason.trim(),
+          invoicesReopened: payment.allocations.map((a) => a.invoiceId),
+          bankCharge,
+          expenseId,
+          fee,
+          feeInvoiceId: feeInvoice?.id ?? null,
+        },
+      });
+      const bouncedCheques = await tx.supplierPayment.count({
+        where: {
+          schoolId: payment.schoolId,
+          status: SupplierPaymentStatus.BOUNCED,
+        },
+      });
+      const view = toPaymentView(
         await tx.supplierPayment.findUniqueOrThrow({
           where: { id },
           include: paymentInclude,
         }),
       );
+      return { view, payment, feeInvoice, bouncedCheques };
     });
+
+    const { payment, feeInvoice } = done;
+    const org = await this.letterhead();
+    const cheque = payment.reference ? `cheque ${payment.reference}` : 'cheque';
+    await this.notifier.notify(
+      {
+        name: payment.school.contactName ?? payment.school.name,
+        phone: payment.school.phone,
+        email: payment.school.email,
+      },
+      org.name,
+      `Cheque returned unpaid`,
+      `your ${cheque} for KES ${Number(payment.amount).toFixed(2)} (receipt ${payment.receiptNumber}) was returned unpaid by the bank, so that receipt is cancelled and the amount is owing again.${feeInvoice ? ` A bounced cheque fee of KES ${fee.toFixed(2)} (invoice ${feeInvoice.invoiceNumber}) has been added to your account.` : ''} Please pay by bank transfer or M-Pesa.`,
+    );
+    return {
+      ...done.view,
+      bouncedCheques: done.bouncedCheques,
+      feeInvoiceNumber: feeInvoice?.invoiceNumber ?? null,
+    };
   }
 
   /** Adds (or, when negative, takes back) an amount paid on an invoice and sets its status to match. */

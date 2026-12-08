@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Prisma, SchoolStatus, SupplierSchool } from '@prisma/client';
+import { Prisma, SchoolStatus, SupplierPaymentStatus, SupplierSchool } from '@prisma/client';
 import { TenantScopedPrismaService } from '../common/prisma/tenant-scoped-prisma.service';
 import { getTenantStore } from '../common/tenant/tenant-context';
 import { normalizeKenyanPhone } from '../online-orders/online-orders.util';
@@ -80,6 +80,16 @@ export class SchoolsService {
         orderBy: { name: 'asc' },
       });
       const balances = await this.ledger.balances(tx);
+      // cheques that bounced, so a cheque from a school that has bounced one before can be questioned
+      const bounced = new Map(
+        (
+          await tx.supplierPayment.groupBy({
+            by: ['schoolId'],
+            where: { status: SupplierPaymentStatus.BOUNCED },
+            _count: { _all: true },
+          })
+        ).map((g) => [g.schoolId, g._count._all]),
+      );
       return schools.map((s) => {
         const b = balances.get(s.id);
         return {
@@ -88,6 +98,7 @@ export class SchoolsService {
           overdue: b?.overdue ?? 0,
           credit: b?.credit ?? 0,
           openInvoices: b?.openInvoices ?? 0,
+          bouncedCheques: bounced.get(s.id) ?? 0,
         };
       });
     });

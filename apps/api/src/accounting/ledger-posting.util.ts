@@ -276,6 +276,11 @@ export function openingReceivableDraft(o: { date: string; reference: string; par
   return { date: o.date, memo: `Opening balance ${o.reference} owed by ${o.party}`, lines: tidy([dr('AR', o.amountCents), cr('OPENING_BALANCE', o.amountCents)]) };
 }
 
+/** A fee charged to a school for a cheque that bounced: owed by the school, and other income (not a sale). */
+export function schoolChargeDraft(c: { date: string; reference: string; school: string; amountCents: number }): Draft {
+  return { date: c.date, memo: `Bounced cheque fee ${c.reference} charged to ${c.school}`, lines: tidy([dr('AR', c.amountCents), cr('OTHER_INCOME', c.amountCents)]) };
+}
+
 /** What the business owed a supplier from before it used Zaroda: owed, but not stock bought now. */
 export function openingPayableDraft(o: { date: string; reference: string; party: string; amountCents: number }): Draft {
   return { date: o.date, memo: `Opening balance ${o.reference} owed to ${o.party}`, lines: tidy([dr('OPENING_BALANCE', o.amountCents), cr('AP', o.amountCents)]) };

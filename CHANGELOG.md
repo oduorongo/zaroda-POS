@@ -1,5 +1,14 @@
 # Changelog
 
+## Bounced cheques: the bank's charge, a fee to the school, a message and a warning (2026-12-08)
+
+- "Did not clear" on a school's receipt (Invoices & payments > Payments received) now opens a short form: why, what the bank charged you, and an optional fee to charge the school.
+- The bank's charge is recorded under Expenses as "M-Pesa and bank charges", linked to the cheque. The fee is added to the school's account as its own invoice ("Bounced cheque fee" on the invoice list and the statement): owed like any invoice, but not a sale (nothing to KRA, no stock), and booked as other income.
+- The school is sent a message (SMS or email) that the cheque was returned unpaid, the amount is owing again, and any fee added.
+- Marking a cheque bounced is now written to the audit log (reason, invoices reopened, bank charge, fee).
+- Receiving a cheque from a school whose cheques have bounced before shows a warning; the Schools list returns `bouncedCheques`.
+- **DB step:** migration `20270205100000_bounced_cheque_costs` (two nullable columns: `supplier_invoices.bouncedPaymentId`, `supplier_payments.bounceExpenseId`). No new tables, so rls.sql is unchanged.
+
 ## Import templates match the business type (2026-12-08)
 
 - **Bring in your records**: each business type gets its own template examples and wording, with the same columns and checks. A farm's products template has fresh milk, eggs and maize bags ("Farm products and opening stock"), its customers are **Buyers** (the co-op, hotels); a contractor brings in **Materials** (cement, Y12 steel, ballast) and **Clients**; a pharmacy, restaurant, hotel, salon, production business, garage, school supplier, uniform maker and landlord each get their own examples. A general shop keeps groceries. Each template has several example rows.
