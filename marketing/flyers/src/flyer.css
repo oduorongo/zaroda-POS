@@ -112,3 +112,41 @@ tr.tot td { font-weight: 800; color: var(--navy); border-top: 1.5px solid var(--
 .dirty { background: #fff0dc; color: #b45f00; }
 .arr { background: #f8efcc; color: #7a5e00; }
 .mini { font-size: 6.6pt; color: var(--muted); margin-top: 1mm; }
+
+/* gloss */
+:root { --gold-metal: linear-gradient(180deg, #f6e08a 0%, #e2c158 38%, #d4af37 55%, #b38b22 100%); --orange-gloss: linear-gradient(180deg, #ffb057 0%, #f5820a 55%, #dc6a00 100%); --navy-gloss: radial-gradient(120% 140% at 15% 0%, #23407e 0%, #142a5c 38%, #0f1f45 70%, #0a1633 100%); }
+header, footer { background: var(--navy-gloss); overflow: hidden; }
+header::before, footer::before { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 0 46%, rgba(255,255,255,.07) 46% 58%, transparent 58%), radial-gradient(60% 90% at 92% 10%, rgba(212,175,55,.16), transparent 70%); pointer-events: none; }
+footer { position: relative; }
+header > *, footer > * { position: relative; z-index: 1; }
+header::after { background: linear-gradient(90deg, #b38b22, #f6e08a 35%, #d4af37 60%, #f5820a 72%, #ffb057 100%); }
+h1 em { background: var(--gold-metal); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.eyebrow { background: var(--gold-metal); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.logo { box-shadow: 0 2mm 5mm rgba(0,0,0,.35), inset 0 -1px 0 rgba(15,31,69,.12); background: linear-gradient(180deg, #fff 0%, #f1f3f8 100%); }
+.scr { border-color: #e6e9f1; box-shadow: 0 .4mm .8mm rgba(15,31,69,.06), 0 2.5mm 6mm -1mm rgba(15,31,69,.18); background: linear-gradient(180deg, #fff 0%, #fbfcfe 100%); }
+.bar { background: linear-gradient(180deg, #24407a 0%, #0f1f45 60%, #0b1838 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
+.kpi { background: linear-gradient(180deg, #f8f9fc 0%, #eef1f7 100%); box-shadow: inset 0 1px 0 #fff, 0 .3mm .6mm rgba(15,31,69,.06); }
+.hbar div { box-shadow: inset 0 .3mm .6mm rgba(15,31,69,.12); }
+.hbar div i { background: linear-gradient(180deg, #2c4c8c, #0f1f45); }
+.hbar div i.g { background: var(--gold-metal); }
+.hbar div i.o { background: var(--orange-gloss); }
+.gets li::before { background: radial-gradient(circle at 35% 30%, #34539a, #0f1f45 70%); box-shadow: 0 .4mm 1mm rgba(15,31,69,.35), inset 0 1px 0 rgba(255,255,255,.25); }
+.steps li { background: linear-gradient(180deg, #ffffff 0%, #f1f3f9 100%); border: 1px solid #e6e9f1; box-shadow: 0 1.5mm 4mm -1.5mm rgba(15,31,69,.18), inset 0 1px 0 #fff; }
+.steps li span { background: var(--orange-gloss); box-shadow: 0 .6mm 1.4mm rgba(245,130,10,.45), inset 0 1px 0 rgba(255,255,255,.5); }
+.plan { background: linear-gradient(180deg, #fff 0%, #f8f9fc 100%); box-shadow: 0 1.5mm 4mm -1.5mm rgba(15,31,69,.16), inset 0 1px 0 #fff; border-color: #e6e9f1; }
+.plan.pop { background: var(--navy-gloss); border: 0; box-shadow: 0 3mm 7mm -2mm rgba(15,31,69,.55), inset 0 1px 0 rgba(255,255,255,.2); overflow: visible; }
+.plan.pop .pname, .plan.pop .price { color: #fff; }
+.plan.pop .price small { color: #ffb057; }
+.plan.pop .alt { color: #c9d1e6; }
+.plan.pop li { color: #e8ecf6; }
+.plan.pop li::before { color: #e2c158; }
+.plan .tag { background: var(--gold-metal); box-shadow: 0 .6mm 1.4mm rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.6); }
+.pnote { background: linear-gradient(90deg, #fff3e2 0%, #fffaf3 100%); box-shadow: 0 1mm 2.5mm -1mm rgba(245,130,10,.25); }
+.qr .code { box-shadow: 0 1.2mm 3mm rgba(0,0,0,.35); }
+.qr b, .brand b { background: var(--gold-metal); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.phone { border-color: #0f1f45; background: #fff; box-shadow: 0 3mm 7mm -1.5mm rgba(15,31,69,.45), inset 0 0 0 .4mm #2c4c8c; }
+.phone .top { background: linear-gradient(180deg, #24407a, #0f1f45); }
+.phone .btn { background: var(--orange-gloss); box-shadow: 0 .6mm 1.4mm rgba(245,130,10,.4), inset 0 1px 0 rgba(255,255,255,.45); }
+.occ { background: linear-gradient(180deg, #2c4c8c, #0f1f45); }
+.pill { box-shadow: inset 0 1px 0 rgba(255,255,255,.7); }
+.receipt { box-shadow: 0 1.5mm 4mm -1mm rgba(15,31,69,.25); }
