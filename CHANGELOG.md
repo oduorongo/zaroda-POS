@@ -8,6 +8,11 @@
 - Rentals, Build and Shamba (page and docs/farm/USER-GUIDE.md): Bring in your records.
 - Text only. No DB step, no API change.
 
+## eTIMS: QR code to carry a sale from the computer to the phone (2026-12-08)
+
+- On a computer, the KRA-app screen shows a QR code in place of the Open the eTIMS app button. Scanning it with an Android phone opens the same sale there, with the button that opens KRA's eTIMS app.
+- If the phone is not signed in to ZARODA, signing in goes straight back to that sale (only this screen; any other address is ignored).
+
 ## eTIMS: Open the eTIMS app button (2026-12-08)
 
 - On Android phones, the KRA-app screen has an **Open the eTIMS app** button that opens KRA's eTIMS app (ke.go.kra.etims.app), or its Play Store page if it is not installed. The Play Store link now goes straight to KRA's app instead of a search.
