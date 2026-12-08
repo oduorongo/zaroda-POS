@@ -25,7 +25,7 @@ const WRONG_PIN = 'Wrong phone number or PIN';
  *    works for Safaricom numbers too. A rider who forgets their PIN gets a text code if their network
  *    can receive our texts, otherwise their shop (or Zaroda) resets it.
  *  - EMAIL code (the original way, kept for riders who already use it).
- * A rider row is created on first sign-up; a self-signed-up rider starts PENDING until Zaroda approves them.
+ * A rider row is created on first sign-up; a self-signed-up rider starts PENDING and goes live by itself once their name, phone and vehicle are in.
  */
 @Injectable()
 export class RiderAuthService {

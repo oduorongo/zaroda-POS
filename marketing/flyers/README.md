@@ -17,6 +17,7 @@ how to start, every price plan, and two QR codes (sign up, WhatsApp). PNG copies
 | 12 | Zaroda Books (school accounts) |
 | 13 | Zaroda Sports (championships) |
 | 14 | Online Shop for retail shops that keep their current POS |
+| 16 | School uniform makers: tailors, jobs, hand-ins, tailor pay, uniform sets |
 
 Prices, the phone number and the QR links are in `src/flyers.mjs`. To rebuild after a price change
 (needs Node, the `qrcode` package and Playwright):

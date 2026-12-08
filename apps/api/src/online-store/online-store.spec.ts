@@ -1,5 +1,5 @@
 import { normalizeSlug } from './online-store.constants';
-import { publishBlockers } from './online-store.service';
+import { activationProblem, publishBlockers } from './online-store.service';
 
 describe('normalizeSlug', () => {
   it.each([
@@ -84,5 +84,21 @@ describe('publishBlockers', () => {
       expect(publishBlockers({ ...own, mpesaAccountType: 'TILL', mpesaTillNumber: null })).toHaveLength(1);
       expect(publishBlockers({ ...own, mpesaAccountType: 'TILL', mpesaTillNumber: '555111' })).toEqual([]);
     });
+  });
+});
+
+describe('activationProblem', () => {
+  it('lets a selling business switch its shop on, and again once it is on', () => {
+    expect(activationProblem('RETAIL', null)).toBeNull();
+    expect(activationProblem('UNIFORM_MAKER', null)).toBeNull();
+    expect(activationProblem('RETAIL', { addonActive: true })).toBeNull();
+  });
+
+  it('a shop Zaroda switched off stays off until Zaroda turns it back on', () => {
+    expect(activationProblem('RETAIL', { addonActive: false })).toMatch(/Zaroda has switched off/);
+  });
+
+  it('is not offered to rentals, construction or farms', () => {
+    for (const t of ['RENTAL', 'CONSTRUCTION', 'FARM']) expect(activationProblem(t, null)).not.toBeNull();
   });
 });

@@ -36,6 +36,8 @@ interface OnlineStore {
   mpesaTillNumber: string | null;
   mpesaEnvironment: "production" | "sandbox";
   publishBlockers: string[];
+  /** The shop row exists but Zaroda switched it off: only Zaroda can turn it back on. */
+  switchedOffByZaroda?: boolean;
   /** A sales team training business: checkout pretends to pay, so no M-Pesa is needed. */
   practice?: boolean;
 }
@@ -114,6 +116,8 @@ export default function OnlineShopSettingsPage() {
   const [deliveryReach, setDeliveryReach] = useState<OnlineStore["deliveryReach"]>("COUNTIES");
   const [radiusKm, setRadiusKm] = useState("5");
   const [saving, setSaving] = useState(false);
+  const [activating, setActivating] = useState(false);
+  const [activateError, setActivateError] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
@@ -199,6 +203,18 @@ export default function OnlineShopSettingsPage() {
       setLoadError(err instanceof ApiError ? err.message : "Could not load online shop settings.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function activate() {
+    setActivating(true);
+    setActivateError(null);
+    try {
+      applyStore(await apiPost<OnlineStore>("/online-store/me/activate", {}));
+    } catch (err) {
+      setActivateError(err instanceof ApiError ? err.message : "Could not switch on the Online Shop.");
+    } finally {
+      setActivating(false);
     }
   }
 
@@ -441,9 +457,20 @@ export default function OnlineShopSettingsPage() {
                 inventory, so you never sell something that just sold at the counter. Buyers pay you directly, through TUMA or your own
                 M-Pesa Paybill or Till.
               </p>
-              <p className="text-sm text-secondary-600">
-                The Online Shop is a paid add-on. Contact Zaroda to turn it on for your business.
-              </p>
+              {store.switchedOffByZaroda ? (
+                <p className="text-sm text-secondary-600">Zaroda has switched off the Online Shop for your business. Contact Zaroda to turn it back on.</p>
+              ) : (
+                <>
+                  <p className="text-sm text-secondary-600">
+                    <b>The Online Shop is a free add-on</b>: no monthly fee and no commission on your prices. Buyers pay a{" "}
+                    {Math.round(store.commissionRate * 1000) / 10}% fee on top of their order. Once it is on you can add your own riders and drivers.
+                  </p>
+                  {activateError && <p className="text-sm text-error-600">{activateError}</p>}
+                  <Button disabled={activating} onClick={() => void activate()}>
+                    {activating ? "Switching on..." : "Switch on my Online Shop"}
+                  </Button>
+                </>
+              )}
             </CardContent>
           </Card>
         )}

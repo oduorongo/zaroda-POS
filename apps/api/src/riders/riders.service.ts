@@ -33,8 +33,8 @@ const clean = (v: string | undefined) => (v === undefined ? undefined : v.trim()
 const cleanUpper = (v: string | undefined) => clean(v)?.toUpperCase() ?? (v === undefined ? undefined : null);
 
 /**
- * Riders: a rider's own profile, a business's own riders, and the platform admin's approval
- * queue. The riders table has no row-level security (a rider works across businesses), so
+ * Riders: a rider's own profile, a business's own riders, and the platform admin's list (suspend,
+ * re-activate). The riders table has no row-level security (a rider works across businesses), so
  * EVERY method here scopes itself: by the verified rider id, by the business's id, or runs as
  * platform admin. Nothing here ever returns another party's rows.
  */
@@ -83,6 +83,7 @@ export class RidersService {
     return toRiderView(updated);
   }
 
+  /** No Zaroda approval: a rider who signed up goes live as soon as their name, phone and vehicle are filled in. */
   async updateMe(riderId: string, dto: UpdateRiderProfileDto) {
     try {
       const rider = await this.prisma.rider.update({
@@ -95,7 +96,8 @@ export class RidersService {
           area: clean(dto.area),
         },
       });
-      return toRiderView(rider);
+      if (rider.status !== RiderStatus.PENDING || !isProfileComplete(rider)) return toRiderView(rider);
+      return toRiderView(await this.prisma.rider.update({ where: { id: riderId }, data: { status: RiderStatus.APPROVED, approvedAt: new Date() } }));
     } catch (e) {
       return this.conflict(e);
     }
@@ -107,7 +109,7 @@ export class RidersService {
     const { organizationId } = getTenantStore();
     const store = await this.tenantPrisma.run((tx) => tx.onlineStore.findUnique({ where: { organizationId }, select: { addonActive: true } }));
     if (!store?.addonActive) {
-      throw new ForbiddenException('The Online Shop add-on is not active for this business - contact Zaroda to enable it');
+      throw new ForbiddenException('Switch on your Online Shop first (Settings > Online Shop) - it is free');
     }
     return organizationId;
   }
@@ -145,9 +147,9 @@ export class RidersService {
   }
 
   /**
-   * A marketing team member signing a rider up. The rider joins the shared pool and waits for Zaroda's usual
-   * approval (the team does not vouch for them the way a business does for its own riders); they then sign in
-   * with their email like any rider. The credit to the member and team is set here, once.
+   * A marketing team member signing a rider up. The rider joins the shared pool with a complete profile, so they can
+   * take jobs at once (Zaroda no longer approves riders; it can still suspend one). The credit to the member and team
+   * is set here, once.
    */
   async createForAgent(dto: CreateShopRiderDto, attribution: { salesTeamId: string; salesAgentId: string }) {
     try {
@@ -161,7 +163,8 @@ export class RidersService {
           vehicleType: dto.vehicleType,
           plateNumber: cleanUpper(dto.plateNumber),
           area: clean(dto.area),
-          status: RiderStatus.PENDING,
+          status: RiderStatus.APPROVED,
+          approvedAt: new Date(),
           ...attribution,
         },
       });

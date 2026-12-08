@@ -18,7 +18,7 @@ const NAMES = {
   "04": "Hotels & lodges", "05": "Salons, spas & barbers", "06": "Online shop", "07": "School suppliers",
   "08": "Zaroda Build (contractors)", "09": "Zaroda Shamba (farms)", "10": "Zaroda Rentals (landlords)",
   "11": "Zaroda School (schools)", "12": "Zaroda Books (school accounts)", "13": "Zaroda Sports (championships)",
-  "14": "Online shop for shops with a POS", "15": "Door sticker (sample)",
+  "14": "Online shop for shops with a POS", "15": "Door sticker (sample)", "16": "School uniform makers",
   "1-question": "Status 1: the question", "2-answer": "Status 2: the answer", "3-start": "Status 3: how to start",
 };
 const title = (base) => NAMES[base.slice(0, 2)] ?? NAMES[base.split("Shop-").pop()] ?? base;

@@ -39,6 +39,7 @@ const TRADES: [string, string][] = [
   ["Hotels & lodges", "hotels"],
   ["Salons & spas", "salons"],
   ["School suppliers", "school-suppliers"],
+  ["School uniform makers", "school-uniforms"],
   ["Online shop", "online-shop"],
   ["Already have a POS?", "already-have-a-pos"],
 ];

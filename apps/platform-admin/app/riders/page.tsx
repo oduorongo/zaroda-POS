@@ -27,27 +27,27 @@ interface Rider {
 
 const VEHICLE_LABEL: Record<VehicleType, string> = { BODA: "Boda boda", TUK_TUK: "Tuk tuk", VEHICLE: "Vehicle" };
 const STATUS_BADGE: Record<RiderStatus, { label: string; variant: "success" | "warning" | "error" }> = {
-  PENDING: { label: "Waiting", variant: "warning" },
-  APPROVED: { label: "Approved", variant: "success" },
+  PENDING: { label: "Details not finished", variant: "warning" },
+  APPROVED: { label: "Active", variant: "success" },
   SUSPENDED: { label: "Suspended", variant: "error" },
 };
 const FILTERS: { key: RiderStatus | "ALL"; label: string }[] = [
-  { key: "PENDING", label: "Waiting for approval" },
-  { key: "APPROVED", label: "Approved" },
+  { key: "APPROVED", label: "Active" },
+  { key: "PENDING", label: "Details not finished" },
   { key: "SUSPENDED", label: "Suspended" },
   { key: "ALL", label: "All" },
 ];
 
 /**
- * Delivery riders. Riders who sign up on their own (the shared pool) wait here for a Zaroda
- * admin to approve them; businesses' own riders are approved by the business itself, but can be
- * suspended here too. A rider can only be approved once their name, phone and vehicle are filled in.
+ * Delivery riders. No one waits for Zaroda: a rider is active once their name, phone and vehicle are
+ * filled in, and a business's own riders are active as soon as it adds them. Zaroda can suspend any
+ * rider here, and re-activate a suspended one.
  */
 export default function RidersPage() {
   const router = useRouter();
   const [session, setSession] = useState<Session | null>(null);
   const [riders, setRiders] = useState<Rider[]>([]);
-  const [filter, setFilter] = useState<RiderStatus | "ALL">("PENDING");
+  const [filter, setFilter] = useState<RiderStatus | "ALL">("APPROVED");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -146,7 +146,7 @@ export default function RidersPage() {
         {loading && <LoadingState label="Loading riders..." />}
         {error && <p className="text-sm text-error-600">{error}</p>}
         {!loading && !error && riders.length === 0 && (
-          <EmptyState title="No riders here" description={filter === "PENDING" ? "Riders who sign up will wait here for approval." : "No riders in this list."} />
+          <EmptyState title="No riders here" description={filter === "PENDING" ? "Riders who have not finished their name, phone and vehicle show here." : "No riders in this list."} />
         )}
 
         <ul className="space-y-3">
@@ -174,9 +174,9 @@ export default function RidersPage() {
                   <Button variant="secondary" disabled={busyId === r.id || !r.phone} onClick={() => void resetPin(r)}>
                     Reset PIN
                   </Button>
-                  {r.status !== "APPROVED" && (
+                  {r.status === "SUSPENDED" && (
                     <Button disabled={busyId === r.id || !r.profileComplete} onClick={() => void setStatus(r, "APPROVED")}>
-                      Approve
+                      Re-activate
                     </Button>
                   )}
                   {r.status !== "SUSPENDED" && (

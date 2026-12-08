@@ -111,6 +111,22 @@ describe('RidersService (a rider\'s own profile)', () => {
     });
   });
 
+  it('goes live by itself once name, phone and vehicle are filled in - no Zaroda approval', async () => {
+    const { service, prisma } = setup();
+    prisma.rider.update.mockResolvedValueOnce(rider());
+    expect(await service.updateMe('r1', { vehicleType: 'BODA' })).toMatchObject({ status: 'APPROVED' });
+    expect(prisma.rider.update.mock.calls[1][0]).toMatchObject({ where: { id: 'r1' }, data: { status: 'APPROVED' } });
+  });
+
+  it('stays waiting while the profile is unfinished, and a suspended rider stays suspended', async () => {
+    const { service, prisma } = setup();
+    prisma.rider.update.mockResolvedValueOnce(rider({ vehicleType: null }));
+    expect(await service.updateMe('r1', { area: 'Town' })).toMatchObject({ status: 'PENDING' });
+    prisma.rider.update.mockResolvedValueOnce(rider({ status: 'SUSPENDED' }));
+    expect(await service.updateMe('r1', { area: 'Town' })).toMatchObject({ status: 'SUSPENDED' });
+    expect(prisma.rider.update).toHaveBeenCalledTimes(2);
+  });
+
   it('only changes the fields that were sent', async () => {
     const { service, prisma } = setup();
     await service.updateMe('r1', { area: 'Town' });
@@ -119,6 +135,14 @@ describe('RidersService (a rider\'s own profile)', () => {
     expect(data.fullName).toBeUndefined();
     expect(data.phone).toBeUndefined();
     expect(data.plateNumber).toBeUndefined();
+  });
+});
+
+describe('RidersService (a marketing team member signing a rider up)', () => {
+  it('the rider can take jobs at once - Zaroda does not approve them first', async () => {
+    const { service, prisma } = setup();
+    await service.createForAgent(dto, { salesTeamId: 't1', salesAgentId: 'a1' });
+    expect(prisma.rider.create.mock.calls[0][0].data).toMatchObject({ status: 'APPROVED', salesTeamId: 't1' });
   });
 });
 

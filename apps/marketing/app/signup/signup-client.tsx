@@ -89,7 +89,7 @@ export default function SignupClient() {
     const c = chosenPlan(window.location.search);
     setChosen(c);
     // The School Supplier plan is for suppliers to schools.
-    if (c?.plan.id === "school-supplier") setIndustryType("SCHOOL_SUPPLIER");
+    if (c?.plan.id === "school-supplier") setIndustryType(new URLSearchParams(window.location.search).get("type") === "uniforms" ? "UNIFORM_MAKER" : "SCHOOL_SUPPLIER");
   }, []);
 
   const [submitting, setSubmitting] = useState(false);

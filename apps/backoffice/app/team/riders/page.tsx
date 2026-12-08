@@ -12,8 +12,8 @@ const VEHICLES = [
   ["VEHICLE", "Vehicle"],
 ] as const;
 const STATUS = {
-  PENDING: { label: "Waiting for Zaroda approval", variant: "warning" },
-  APPROVED: { label: "Approved", variant: "success" },
+  PENDING: { label: "Details not finished", variant: "warning" },
+  APPROVED: { label: "Active", variant: "success" },
   SUSPENDED: { label: "Suspended", variant: "error" },
 } as const;
 
@@ -88,7 +88,7 @@ function RidersBody({ me }: { me: TeamMe }) {
           <p className="mt-1">
             Their PIN is <span className="font-mono text-lg font-bold tracking-widest">{done.pin}</span> - tell them now, it is shown only once.
           </p>
-          <p className="mt-1">Zaroda will approve them. They then sign in at shop.zarodashop.com/rider with their phone number ({done.phone}) and this PIN. They can change the PIN after signing in.</p>
+          <p className="mt-1">They can take deliveries straight away. They sign in at shop.zarodashop.com/rider with their phone number ({done.phone}) and this PIN. They can change the PIN after signing in.</p>
           <Button size="sm" variant="secondary" className="mt-2" onClick={() => setDone(null)}>
             OK
           </Button>
@@ -129,7 +129,7 @@ function RidersBody({ me }: { me: TeamMe }) {
               <input className={inputClass} value={area} onChange={(e) => setArea(e.target.value)} placeholder="e.g. Milimani, Kisumu CBD" />
             </label>
           </div>
-          <p className="text-xs text-secondary-500">The rider joins the shared pool and is credited to you. Zaroda approves riders before they can take deliveries.</p>
+          <p className="text-xs text-secondary-500">The rider joins the shared pool, is credited to you, and can take deliveries straight away.</p>
           {formError && <p className="text-sm text-error-600">{formError}</p>}
           <Button type="submit" disabled={busy || !fullName.trim() || !phone.trim()}>
             {busy ? "Signing up..." : "Sign up this rider"}

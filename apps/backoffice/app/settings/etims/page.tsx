@@ -185,7 +185,7 @@ export default function EtimsSettingsPage() {
                 <input type="checkbox" disabled={!canWrite || busy !== null || data.sendSales || (!data.onlineShop && !data.ownTillOnline)} checked={data.ownTillOnline} onChange={(e) => void run("own-till", () => apiPut("/etims/settings", { ownTillOnline: e.target.checked }), e.target.checked ? "On: put each day's online orders through your till and record their KRA numbers." : "Off.")} />
                 My other till system reports my online sales to KRA
               </label>
-              {!data.onlineShop && <p className="text-xs text-secondary-500">This is for online orders, and your <Link href="/settings/online-shop" className="underline">online shop</Link> is not switched on yet. Ask Zaroda to switch it on, then tick this here.</p>}
+              {!data.onlineShop && <p className="text-xs text-secondary-500">This is for online orders, and your <Link href="/settings/online-shop" className="underline">online shop</Link> is not switched on yet. Switch it on under Online Shop (it is free), then tick this here.</p>}
               {data.sendSales && <p className="text-xs text-secondary-500">Zaroda already sends your sales to KRA. Stop that first, or KRA would get your online sales twice.</p>}
               {data.ownTillOnline && (
                 <>

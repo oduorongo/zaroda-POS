@@ -75,7 +75,7 @@ export class DeliveryRiderService {
     if (!rider) throw new ForbiddenException('Rider account not found');
     if (rider.status !== RiderStatus.APPROVED) {
       throw new ForbiddenException(
-        rider.status === RiderStatus.SUSPENDED ? 'Your rider account is suspended' : 'Your rider account has not been approved yet - you can take jobs once it is',
+        rider.status === RiderStatus.SUSPENDED ? 'Your rider account is suspended' : 'Finish your details (name, phone and vehicle) to start taking jobs',
       );
     }
     return rider;

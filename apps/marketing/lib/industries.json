@@ -75,14 +75,14 @@
    },
    {
     "name": "Online Shop",
-    "popular": "Add-on",
+    "popular": "Free add-on",
     "price": "0",
     "per": "/month",
-    "alt": "Shopper pays a 3% fee",
+    "alt": "Switch it on yourself · shopper pays 3%",
     "feats": [
      "Sell your till stock online",
      "M-Pesa straight to you",
-     "Riders with delivery code"
+     "Add your own riders and drivers"
     ]
    }
   ],
@@ -100,7 +100,7 @@
   "sample": "Sinakuru Kitchen, 14 tables",
   "mock": "<div class=\"row\"><div class=\"phone\"><div class=\"top\">TABLE 7 · scan to order</div><div class=\"tt\">Sinakuru Kitchen</div><div class=\"mut\">Menu · pay with M-Pesa</div>\n      <div class=\"it\"><span>Pilau beef</span><b>450</b></div><div class=\"it\"><span>Tilapia &amp; ugali</span><b>650</b></div><div class=\"it\"><span>Chapati x2</span><b>100</b></div><div class=\"it\"><span>Passion juice</span><b>150</b></div>\n      <div class=\"it\"><b>Total</b><b>1,350</b></div><div class=\"btn\">Pay 1,350 with M-Pesa</div></div>\n      <div><div class=\"scr\"><div class=\"bar\">Kitchen · Grill station <i>live</i></div><div class=\"pad\" style=\"font-size:7.6pt;line-height:1.5\">\n        <div><span class=\"pill warn\">4 min</span> <b>Table 7</b> · Tilapia &amp; ugali ×1 · Pilau beef ×1</div>\n        <div><span class=\"pill ok\">ready</span> <b>Table 3</b> · Beef stew ×2 · Chapati ×4</div>\n        <div><span class=\"pill\">new</span> <b>Takeaway #58</b> · Chicken &amp; chips ×1</div></div></div>\n      <div class=\"scr\"><div class=\"bar\">Tables now</div><div class=\"pad\"><div class=\"grid-rooms\">\n        <div class=\"occ\">T1<small>2,100</small></div><div class=\"vac\">T2<small>free</small></div><div class=\"occ\">T3<small>1,400</small></div><div class=\"arr\">T4<small>booked 1pm</small></div><div class=\"vac\">T5<small>free</small></div><div class=\"occ\">T7<small>1,350</small></div>\n      </div></div></div></div></div>\n    <div class=\"scr\"><div class=\"bar\">Menu engineering · last 30 days <i>which dishes make money</i></div><table>\n      <tr><th>Dish</th><th class=\"r\">Sold</th><th class=\"r\">Profit each</th><th>Verdict</th></tr>\n      <tr><td>Pilau beef</td><td class=\"r\">612</td><td class=\"r\">240</td><td><span class=\"pill ok\">STAR</span> keep &amp; feature</td></tr>\n      <tr><td>Chapati</td><td class=\"r\">1,480</td><td class=\"r\">20</td><td><span class=\"pill gold\">PLOWHORSE</span> raise price</td></tr>\n      <tr><td>Tilapia &amp; ugali</td><td class=\"r\">205</td><td class=\"r\">310</td><td><span class=\"pill warn\">PUZZLE</span> promote it</td></tr>\n      <tr><td>Fish fingers</td><td class=\"r\">31</td><td class=\"r\">60</td><td><span class=\"pill bad\">DOG</span> drop it</td></tr></table></div>",
   "gets": [
-   "<b>QR code on every table</b>: guests order and pay with M-Pesa (Online Shop add-on, KES 0)",
+   "<b>QR code on every table</b>: guests order and pay with M-Pesa (Online Shop, a free add-on you switch on yourself)",
    "<b>Orders go to kitchen stations</b> by course, no shouting",
    "<b>Table plan, takeaways and reservations</b> in one screen",
    "<b>Recipes</b>: selling a dish deducts its ingredients from stock",
@@ -166,14 +166,14 @@
    },
    {
     "name": "Online Shop",
-    "popular": "Add-on",
+    "popular": "Free add-on",
     "price": "0",
     "per": "/month",
-    "alt": "Shopper pays a 3% fee",
+    "alt": "Switch it on yourself · shopper pays 3%",
     "feats": [
      "Sell your till stock online",
      "M-Pesa straight to you",
-     "Riders with delivery code"
+     "Add your own riders and drivers"
     ]
    }
   ],
@@ -257,14 +257,14 @@
    },
    {
     "name": "Online Shop",
-    "popular": "Add-on",
+    "popular": "Free add-on",
     "price": "0",
     "per": "/month",
-    "alt": "Shopper pays a 3% fee",
+    "alt": "Switch it on yourself · shopper pays 3%",
     "feats": [
      "Sell your till stock online",
      "M-Pesa straight to you",
-     "Riders with delivery code"
+     "Add your own riders and drivers"
     ]
    }
   ],
@@ -348,14 +348,14 @@
    },
    {
     "name": "Online Shop",
-    "popular": "Add-on",
+    "popular": "Free add-on",
     "price": "0",
     "per": "/month",
-    "alt": "Shopper pays a 3% fee",
+    "alt": "Switch it on yourself · shopper pays 3%",
     "feats": [
      "Sell your till stock online",
      "M-Pesa straight to you",
-     "Riders with delivery code"
+     "Add your own riders and drivers"
     ]
    }
   ],
@@ -439,14 +439,14 @@
    },
    {
     "name": "Online Shop",
-    "popular": "Add-on",
+    "popular": "Free add-on",
     "price": "0",
     "per": "/month",
-    "alt": "Shopper pays a 3% fee",
+    "alt": "Switch it on yourself · shopper pays 3%",
     "feats": [
      "Sell your till stock online",
      "M-Pesa straight to you",
-     "Riders with delivery code"
+     "Add your own riders and drivers"
     ]
    }
   ],
@@ -467,7 +467,7 @@
    "<b>Your own shop link</b> and QR code, plus the Zaroda Marketplace",
    "<b>Same stock as your till</b>: sell online, stock goes down once",
    "<b>Paid straight to you</b> by M-Pesa (your Paybill, Till or Tuma). Zaroda never holds your money",
-   "<b>Pickup or delivery</b> by your riders or Zaroda's approved riders",
+   "<b>Pickup or delivery</b>: add your own riders and drivers (no waiting for Zaroda), or use the Zaroda pool",
    "<b>4-digit delivery code</b>: no code, no completed delivery",
    "<b>Online orders show as normal sales</b> in your reports",
    "<b>No commission</b> on your prices or on delivery fees"
@@ -507,12 +507,12 @@
    {
     "name": "Zaroda POS + Online Shop",
     "price": "10,000",
-    "per": "/year+",
-    "alt": "Basic plan, or 1,000/month",
+    "per": "/year",
+    "alt": "Basic plan; the shop is a free add-on",
     "feats": [
+     "Switch the shop on yourself",
      "Till and online share stock",
-     "Online orders in your reports",
-     "Standard and Business plans too"
+     "Online orders in your reports"
     ]
    },
    {
@@ -620,13 +620,13 @@
     "name": "Online Shop",
     "price": "0",
     "per": "/month",
-    "alt": "Shopper pays a 3% fee",
+    "alt": "Switch it on yourself · shopper pays 3%",
     "feats": [
      "Sell your till stock online",
      "M-Pesa straight to you",
-     "Riders with delivery code"
+     "Add your own riders and drivers"
     ],
-    "popular": "Add-on"
+    "popular": "Free add-on"
    }
   ],
   "planNote": "School Supplier is paid yearly: <b>half in Term 1, the rest by Term 2</b>, or all at once. Bigger suppliers choose Standard or Business. <b>Free 14-day trial.</b>",
@@ -647,7 +647,7 @@
    "<b>Shop live the day you sign up</b>: your own link, QR code and the Zaroda Marketplace",
    "<b>Stock and prices in step</b> with your POS, by spreadsheet or automatically",
    "<b>Paid straight to you</b> by M-Pesa (your Paybill, Till or Tuma)",
-   "<b>Pickup or delivery</b> by your riders or Zaroda's riders, with a 4-digit code",
+   "<b>Pickup or delivery</b> by your own riders and drivers, or Zaroda's, with a 4-digit code",
    "<b>No monthly fee, no commission</b>: the shopper pays a 3% fee",
    "<b>Switch later if you like</b>: items, customers and suppliers imported from QuickBooks POS or Excel"
   ],
@@ -719,5 +719,96 @@
   "planNote": "Online Shop only is for <b>retail shops</b>: supermarkets, minimarts, hardware, agrovets, wines and spirits, electronics. If a monthly fee invoice stays unpaid, only the online shop pauses.",
   "url": "https://zarodashop.com/signup?plan=online",
   "cta": "Open your shop free"
+ },
+ {
+  "slug": "school-uniforms",
+  "file": "16-Zaroda-POS-School-Uniform-Makers",
+  "eyebrow": "Zaroda POS · School uniform makers and tailoring workshops",
+  "headline": "Know how much cloth each tailor holds, <em>and what you owe every tailor.</em>",
+  "quote": false,
+  "sub": "Give out cloth by the job, take in finished pieces, pay tailors by the piece, and deliver to schools with notes, invoices and receipts the system makes.",
+  "sample": "Sinakuru Uniforms, 6 tailors",
+  "mock": "<div class=\"scr\"><div class=\"pad\"><div class=\"kpis\">\n      <div class=\"kpi\"><small>Pieces with tailors</small><b>186</b><em>5 open jobs</em></div><div class=\"kpi\"><small>Owed to tailors</small><b>14,600</b><em>statement each</em></div><div class=\"kpi\"><small>Owed by schools</small><b>212,400</b><em class=\"bad\">1 over 60 days</em></div></div></div></div>\n    <div class=\"scr\"><div class=\"bar\">JOB-0031 · Achieng · Shirt (white) size 12 × 60 <i>rate 80 a piece</i></div><table>\n      <tr><th>Given out with the job</th><th class=\"r\">Qty</th><th class=\"r\">KES</th></tr>\n      <tr><td>White shirting fabric</td><td class=\"r\">72 m</td><td class=\"r\">15,840</td></tr>\n      <tr><td>Buttons</td><td class=\"r\">420</td><td class=\"r\">840</td></tr>\n      <tr class=\"tot\"><td>Handed in: 48 good, 2 rejected</td><td class=\"r\">10 left</td><td class=\"r\">earned 3,840</td></tr></table>\n      <div class=\"pad\" style=\"padding-top:1mm;font-size:7.4pt\">Each good shirt goes into stock at <b>materials + tailor rate</b>: you know its real cost.</div></div>\n    <div class=\"scr\"><div class=\"bar\">Sinakuru Junior School · Boys full set size 12 <i>school price</i></div><table>\n      <tr><td>Shirt + shorts + sweater, 40 sets</td><td class=\"r\">100,000</td></tr>\n      <tr><td colspan=\"2\" style=\"font-size:7.2pt\">Each piece leaves stock when the set is sold.</td></tr></table>\n      <div class=\"pad\" style=\"padding-top:1mm;font-size:7.4pt;line-height:1.65\">\n        <span class=\"pill ok\">✓ Delivery note</span> <span class=\"pill ok\">✓ Invoice</span> <span class=\"pill ok\">✓ Receipt</span> <span class=\"pill gold\">🖨 You and the school print the same copy</span></div></div>",
+  "gets": [
+   "<b>Tailor jobs</b>: cloth, buttons and thread leave stock when you give out the job",
+   "<b>Hand-ins</b>: good pieces go into stock at materials + rate; rejects are recorded",
+   "<b>Pay tailors by the piece</b>: a statement for each, paid by cash, M-Pesa or bank",
+   "<b>Uniform sets</b>: sell shirt, shorts and sweater as one; each piece leaves stock",
+   "<b>School price list</b>, <b>a contract per school</b> and tender adverts from schools",
+   "<b>No more handwriting</b>: delivery notes, invoices and receipts made by the system",
+   "<b>Parents buy online</b>: the Online Shop is a <b>free add-on</b> you switch on yourself"
+  ],
+  "steps": [
+   [
+    "Scan the QR",
+    "Start your free 14-day trial in 2 minutes."
+   ],
+   [
+    "Load cloth and sizes",
+    "Import from Excel, or let us do it at setup."
+   ],
+   [
+    "Set each piece once",
+    "Its materials and tailor rate, per size. Then give out jobs."
+   ],
+   [
+    "Sell and watch",
+    "See sales, profit and stock on your phone, anywhere."
+   ]
+  ],
+  "plans": [
+   {
+    "name": "School Supplier",
+    "popular": true,
+    "price": "12,000",
+    "per": "/year",
+    "alt": "or 2 termly payments of 6,000",
+    "feats": [
+     "Up to 2 devices",
+     "Tailors, jobs and pay",
+     "Schools, LPOs, deliveries",
+     "M-Pesa STK push"
+    ]
+   },
+   {
+    "name": "Standard",
+    "price": "35,000",
+    "per": "/year",
+    "alt": "or 3,500/month",
+    "feats": [
+     "Up to 3 devices",
+     "1 branch",
+     "M-Pesa STK push",
+     "Works offline"
+    ]
+   },
+   {
+    "name": "Business",
+    "price": "75,000",
+    "per": "/year",
+    "alt": "or 7,500/month",
+    "feats": [
+     "Up to 10 devices",
+     "Up to 3 branches",
+     "M-Pesa STK push",
+     "Works offline"
+    ]
+   },
+   {
+    "name": "Online Shop",
+    "price": "0",
+    "per": "/month",
+    "alt": "Switch it on yourself · shopper pays 3%",
+    "feats": [
+     "Sell your till stock online",
+     "M-Pesa straight to you",
+     "Add your own riders and drivers"
+    ],
+    "popular": "Free add-on"
+   }
+  ],
+  "planNote": "School Supplier is paid yearly: <b>half in Term 1, the rest by Term 2</b>, or all at once. Bigger workshops choose Standard or Business. <b>Free 14-day trial.</b>",
+  "url": "https://zarodashop.com/signup?plan=school-supplier&type=uniforms",
+  "cta": "Start your free trial"
  }
 ]

@@ -3151,7 +3151,7 @@ enum VehicleType {
 }
 
 enum RiderStatus {
-  PENDING // signed up, waiting for a Zaroda admin (shared pool only)
+  PENDING // signed up, profile (name, phone, vehicle) not finished yet; becomes APPROVED by itself once it is
   APPROVED
   SUSPENDED
 }

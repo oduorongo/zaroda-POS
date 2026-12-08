@@ -33,7 +33,7 @@ const writeToken = (token: string | null) => {
   }
 };
 
-/** Deliver with Zaroda: sign in by phone number and PIN, fill in your details, wait for approval. */
+/** Deliver with Zaroda: sign in by phone number and PIN, fill in your details, start taking deliveries. */
 export default function RiderPortal() {
   const [ready, setReady] = useState(false);
   const [token, setToken] = useState<string | null>(null);
@@ -91,7 +91,7 @@ function StatusBanner({ rider }: { rider: Rider }) {
   if (rider.status === "APPROVED") {
     return (
       <div className="rounded-md border border-success-600/40 bg-success-50 p-4 text-sm text-success-900">
-        <p className="font-semibold">You&apos;re approved</p>
+        <p className="font-semibold">You&apos;re active</p>
         <p className="mt-1">
           {rider.kind === "SHOP" ? "You ride for a shop that added you." : "You're in the Zaroda rider pool."}
         </p>
@@ -100,12 +100,8 @@ function StatusBanner({ rider }: { rider: Rider }) {
   }
   return (
     <div className="rounded-md border border-warning-600/40 bg-warning-50 p-4 text-sm text-warning-900">
-      <p className="font-semibold">{rider.profileComplete ? "Waiting for approval" : "Finish your details to apply"}</p>
-      <p className="mt-1">
-        {rider.profileComplete
-          ? "Zaroda is checking your details. You'll be able to take deliveries once you're approved."
-          : "Fill in your name, phone number and vehicle below, then save. Zaroda will then review your application."}
-      </p>
+      <p className="font-semibold">Finish your details to start</p>
+      <p className="mt-1">Fill in your name, phone number and vehicle below, then save. You can take deliveries straight away.</p>
     </div>
   );
 }
