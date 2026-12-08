@@ -1,5 +1,11 @@
 # Changelog
 
+## Import templates match the business type (2026-12-08)
+
+- **Bring in your records**: each business type gets its own template examples and wording, with the same columns and checks. A farm's products template has fresh milk, eggs and maize bags ("Farm products and opening stock"), its customers are **Buyers** (the co-op, hotels); a contractor brings in **Materials** (cement, Y12 steel, ballast) and **Clients**; a pharmacy, restaurant, hotel, salon, production business, garage, school supplier, uniform maker and landlord each get their own examples. A general shop keeps groceries. Each template has several example rows.
+- Unknown types fall back to the shop examples. Test: templates-by-type.spec.ts (every type's example products pass the product checks).
+- No DB step.
+
 ## Guides brought up to date (2026-12-08)
 
 - Shop guide: **Bring in your records** (order, templates, checks, first import exempt from plan limits, undo within 14 days, imports done by ZARODA staff), unsent sales when setting a till up again, **Waiting for KRA? Use KRA's eTIMS app** (switch, till button, Open the eTIMS app, QR code, KRA app steps, R# number), **Posters for your door**, and three new common questions.
