@@ -1,5 +1,10 @@
 # Changelog
 
+## Guides: where to find the own-till setting (2026-12-08)
+
+- Shop guide and eTIMS explained: **My other till system reports my online sales to KRA** is the first box under **Money → KRA eTIMS**, greyed out until the online shop is switched on under **Online Shop**. The shop guide now names the eTIMS page **Money → KRA eTIMS** everywhere, as the menu does.
+- Text only. No DB step, no API change.
+
 ## eTIMS: the own-till setting shows for every business (2026-12-08)
 
 - **My other till system reports my online sales to KRA** is now always on the eTIMS page, so it can be found. Without the online shop it is greyed out, with a note to switch the online shop on first (Online Shop). A business that already has it on can still untick it.

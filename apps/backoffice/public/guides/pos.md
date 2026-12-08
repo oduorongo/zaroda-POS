@@ -267,7 +267,7 @@ What happens then:
 
 New to eTIMS, or worried it means charging VAT? Read **eTIMS explained** (Help menu, or the button on the eTIMS screen). It is written for owners and managers.
 
-Under **Settings → eTIMS** (once your business has its eTIMS details from KRA):
+Under **Money → KRA eTIMS** (once your business has its eTIMS details from KRA):
 - **Connect** each branch to KRA.
 - **Products and KRA**: give each product its KRA item class and register it with KRA. A sale with an unregistered product waits until it is registered.
 - **Send sales**: switch it on and every sale and refund is sent to KRA by itself. **Sales sent to KRA** shows each one and anything KRA refused, with the reason. A sale's **KRA receipt** (with KRA's signature and QR code) can be printed from the sale.
@@ -277,7 +277,7 @@ Under **Settings → eTIMS** (once your business has its eTIMS details from KRA)
 
 ### Waiting for KRA? Use KRA's eTIMS app
 Until your business is connected to KRA through Zaroda, you can still give an eTIMS receipt to a customer who asks for one, using **KRA's own eTIMS app** on your phone (free on the Play Store and App Store).
-1. **Switch it on once**: **Settings → eTIMS → Issue eTIMS invoices on KRA's app or website**. (It cannot be on while **Send sales** is on, so no sale reaches KRA twice.)
+1. **Switch it on once**: **Money → KRA eTIMS → Issue eTIMS invoices on KRA's app or website**. (It cannot be on while **Send sales** is on, so no sale reaches KRA twice.)
 2. **At the till**: after the sale, tap **Customer wants an eTIMS invoice** on the receipt screen and type the customer's KRA PIN and name.
 3. **Open the sale** in the back office (**Sales → eTIMS invoices waiting**, or the sale's **eTIMS invoice (KRA's app)** button). It lists what to type in KRA's app: the customer, each item with quantity, price (VAT included), discount % and KRA **tax type** (A Exempt, B VAT 16%, C Zero rated, D Non-VAT, E VAT 8%), and the total KRA's should match.
    - On an **Android phone**, **Open the eTIMS app** opens KRA's app straight away.
@@ -289,7 +289,7 @@ Changing a saved number is for owners and managers. If part of the sale was refu
 
 ### Your other till reports your online sales
 For a shop that already has another till system with eTIMS and sells online through Zaroda. You do not need to wait for KRA to approve Zaroda.
-1. **Switch it on once**: **Settings → eTIMS → My other till system reports my online sales to KRA**. Zaroda then sends none of your sales to KRA. (It cannot be on while **Send sales** is on, so no sale reaches KRA twice.)
+1. **Switch it on once**: **Money → KRA eTIMS → My other till system reports my online sales to KRA** (the first box on the page; greyed out until your online shop is switched on under **Online Shop**). Zaroda then sends none of your sales to KRA. (It cannot be on while **Send sales** is on, so no sale reaches KRA twice.)
 2. **Each day**, open **Online orders to report**. **Waiting** shows every order without a KRA number; **A day** shows any day's orders. Each order lists its items with quantity, price (VAT included), discount and KRA **tax type**.
 3. **On your till**, put each order through as **its own sale** (one eTIMS invoice per order, not one for the whole day).
 4. **Back in Zaroda**, type the **KRA invoice number** your till printed and **Save**. Or **Download the list (CSV)**, fill in the **KRA invoice number** column and **Upload the filled-in list**: Zaroda matches each row by order number and tells you about any it could not use.
@@ -389,7 +389,7 @@ Each plan covers a number of **tills (devices)** and **branches**. After the fre
 
 **Stock is wrong after a busy day.** Check **stock conflicts** on Inventory, then do a **Stock count** for the items in question.
 
-**A sale is not showing at KRA.** Open **Settings → eTIMS → Sales sent to KRA**: a sale waits if a product in it is not registered with KRA, and anything KRA refused shows its reason.
+**A sale is not showing at KRA.** Open **Money → KRA eTIMS → Sales sent to KRA**: a sale waits if a product in it is not registered with KRA, and anything KRA refused shows its reason.
 
 **QuickBooks Online shows "Waiting for accounts" for a day.** That day used a Zaroda account with no QuickBooks account matched. Match it under **Money → QuickBooks Online** and save; the day is sent within the hour (or press **Send now**).
 

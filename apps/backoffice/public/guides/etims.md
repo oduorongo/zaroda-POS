@@ -97,7 +97,7 @@ This is only for customers who ask: your other sales are not sent to KRA this wa
 If your shop sells in-store on another POS that already has eTIMS, and you use Zaroda for your **online shop**, you have two choices. Either way, **only one system reports each sale**, so KRA never gets a sale twice.
 
 **Let your own till report your online sales (no KRA approval for Zaroda needed).**
-1. Under **Money → KRA eTIMS**, tick **My other till system reports my online sales to KRA**. Zaroda then sends nothing to KRA. (It cannot be on while **Send sales to KRA** is on.)
+1. Under **Money → KRA eTIMS**, tick **My other till system reports my online sales to KRA** (the first box on the page). Zaroda then sends nothing to KRA. The box is greyed out until your online shop is switched on: switch it on under **Online Shop** first (it is free). (It cannot be on while **Send sales to KRA** is on.)
 2. Each day, open **Online orders to report**. Every online order is listed with its items, quantity, price with VAT, discount and KRA tax type (A Exempt, B VAT 16%, C Zero rated, D Non-VAT, E VAT 8%).
 3. Put **each order through your till as its own sale**, one eTIMS invoice per order. Do not lump the day's orders into one sale: KRA expects an invoice for every sale. Your till's stock also stays right this way.
 4. Type the **KRA invoice number** your till printed against each order and tap **Save**. For many orders, **Download the list (CSV)**, type the numbers into the last column, and **Upload the filled-in list**.
