@@ -252,7 +252,7 @@ const supplier = {
   file: "07-Zaroda-POS-School-Suppliers",
   eyebrow: "Zaroda POS · Suppliers of books, uniforms, food and stationery to schools",
   headline: "Find school tenders, deliver against LPOs, <em>and know which school owes you.</em>",
-  sub: "Tender adverts from schools, quotes, contracts, LPOs and deliveries the school confirms, on one till.",
+  sub: "No more writing delivery notes, invoices and receipts by hand. The system makes them, and both you and the school print them.",
   sample: "Uriri Stationers & Uniforms",
   mock: `<div class="scr"><div class="bar">This term <i>Uriri Stationers &amp; Uniforms</i></div><div class="pad"><div class="kpis">
       <div class="kpi"><small>Open LPOs</small><b>7</b><em>3 to deliver this week</em></div><div class="kpi"><small>Owed by schools</small><b>186,400</b><em class="bad">2 over 60 days</em></div><div class="kpi"><small>Delivered this term</small><b>23</b><em>all signed for</em></div></div></div></div>
@@ -260,19 +260,22 @@ const supplier = {
       <tr><th>School</th><th>Wants</th><th>Closes</th><th></th></tr>
       <tr><td>Uriri Junior School</td><td>Exercise books, chalk</td><td>15 Dec</td><td><span class="pill gold">quote</span></td></tr>
       <tr><td>Oyani Mixed Secondary</td><td>Uniforms, 120 sets</td><td>19 Dec</td><td><span class="pill gold">quote</span></td></tr>
-      <tr><td>Kanyamkago Primary</td><td>Maize, beans (Term 1)</td><td>06 Jan</td><td><span class="pill">new</span></td></tr></table></div>
+</table></div>
     <div class="scr"><div class="bar">LPO-0219 · Uriri Junior School <i>✓ received and checked by the school</i></div><table>
       <tr><th>Item</th><th class="r">Ordered</th><th class="r">Delivered</th><th class="r">KES</th></tr>
       <tr><td>Exercise books A4 96pg</td><td class="r">600</td><td class="r">600</td><td class="r">33,000</td></tr>
       <tr><td>Chalk, white (box)</td><td class="r">40</td><td class="r">40</td><td class="r">4,800</td></tr>
-      <tr class="tot"><td>Total</td><td></td><td></td><td class="r">37,800</td></tr></table></div>`,
+      <tr class="tot"><td>Total</td><td></td><td></td><td class="r">37,800</td></tr></table>
+      <div class="pad" style="padding-top:1mm;font-size:7.4pt;line-height:1.65"><b style="color:var(--navy)">Made by the system, nothing handwritten:</b><br>
+        <span class="pill ok">✓ Quote</span> <span class="pill ok">✓ Delivery note</span> <span class="pill ok">✓ Invoice</span> <span class="pill ok">✓ Receipt</span> <span class="pill ok">✓ Credit note</span><br>
+        <span class="pill gold">🖨 Supplier prints</span> <span class="pill gold">🖨 School prints the same copy</span></div></div>`,
   gets: [
     "<b>Tender adverts from schools</b> come to you; reply with a quote",
     "<b>Price list per school</b> and contracts for the year",
-    "<b>LPOs and deliveries</b>, with stock promised to orders held back",
+    "<b>LPOs and deliveries</b>, stock held for confirmed orders",
+    "<b>No more handwriting</b>: delivery notes, invoices and receipts are made by the system, and <b>both you and the school print them</b>",
     "<b>The school confirms receipt</b>: no more lost delivery notes",
     "<b>Who owes you</b>: school by school, oldest first",
-    "<b>Cash flow by term</b>, so you can buy stock in time",
     "<b>Full shop till</b> with M-Pesa for walk-in parents",
   ],
   steps: POS_STEPS(["Add your schools", "Your price list per school and their contracts."]),
