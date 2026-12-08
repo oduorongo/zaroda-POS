@@ -86,7 +86,7 @@ export default function GoodsReceiptsPage() {
                       <td className="p-3 text-right font-mono">{r.lines.reduce((s, l) => s + l.quantityAccepted, 0)}</td>
                       <td className={`p-3 text-right font-mono ${damaged > 0 ? "text-amber-500" : ""}`}>{damaged || ""}</td>
                       <td className="p-3 text-right font-mono">{value === null ? "—" : kes(value)}</td>
-                      <td className="p-3">{r.bills[0] ? `${r.bills[0].billNumber} (${r.bills[0].status.replace("_", " ").toLowerCase()})` : "—"}</td>
+                      <td className="p-3">{r.bills[0] ? `${r.bills[0].billNumber} (${r.bills[0].status.replace("_", " ").toLowerCase()})` : <Link href={`/goods-receipts/${r.id}`} className="text-primary-600 hover:underline">Record bill</Link>}</td>
                     </tr>
                   );
                 })}

@@ -107,3 +107,18 @@ export class CreateGoodsReceiptDto {
   @IsOptional()
   minMarginPercent?: number;
 }
+
+/** The bill for a delivery received without one. */
+export class BillReceiptDto extends ReceiveBillDto {
+  /** Needed only when the receipt has no supplier; it is then put on the receipt. */
+  @IsUUID()
+  @IsOptional()
+  supplierId?: string;
+
+  /** The invoice total. Needed only when a line was received without a price; otherwise the receipt's prices decide it. */
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0.01)
+  @Max(1_000_000_000)
+  @IsOptional()
+  total?: number;
+}
