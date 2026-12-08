@@ -26,6 +26,8 @@ function MembersBody({ me }: { me: TeamMe }) {
   const [formError, setFormError] = useState<string | null>(null);
   const [secret, setSecret] = useState<{ who: string; email: string; password: string; sent?: Sent } | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [editing, setEditing] = useState<{ id: string; fullName: string; email: string; phone: string } | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const isLeader = me.agent.role === "LEADER";
 
   async function load() {
@@ -71,6 +73,28 @@ function MembersBody({ me }: { me: TeamMe }) {
       await load();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not change their status.");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function saveEdit() {
+    if (!editing) return;
+    setBusyId(editing.id);
+    setError(null);
+    setNotice(null);
+    try {
+      const result = await teamPatch<{ agent: TeamMember; emailChanged: boolean; temporaryPassword: string | null; sent?: Sent }>(`/members/${editing.id}`, {
+        fullName: editing.fullName.trim(),
+        email: editing.email.trim(),
+        phone: editing.phone.trim(),
+      });
+      if (result.temporaryPassword) setSecret({ who: result.agent.fullName, email: result.agent.email, password: result.temporaryPassword, sent: result.sent });
+      else setNotice(result.emailChanged ? `Saved. ${result.agent.fullName} now signs in with ${result.agent.email}; their password is unchanged.` : "Saved.");
+      setEditing(null);
+      await load();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not save the changes.");
     } finally {
       setBusyId(null);
     }
@@ -138,6 +162,7 @@ function MembersBody({ me }: { me: TeamMe }) {
 
       {!members && !error && <LoadingState label="Loading members..." />}
       {error && <p className="text-sm text-error-600">{error}</p>}
+      {notice && <p className="text-sm text-success-700">{notice}</p>}
       {members && members.length === 0 && <EmptyState title="No members yet" description="Add your first team member." />}
 
       <ul className="space-y-3">
@@ -155,7 +180,10 @@ function MembersBody({ me }: { me: TeamMe }) {
                 {m.lastLoginAt ? `last signed in ${new Date(m.lastLoginAt).toLocaleDateString("en-KE")}` : "never signed in"}
               </p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" size="sm" disabled={busyId === m.id} onClick={() => setEditing(editing?.id === m.id ? null : { id: m.id, fullName: m.fullName, email: m.email, phone: m.phone ?? "" })}>
+                {editing?.id === m.id ? "Close" : "Edit"}
+              </Button>
               <Button variant="secondary" size="sm" disabled={busyId === m.id} onClick={() => void resetPassword(m)}>
                 New password
               </Button>
@@ -169,6 +197,30 @@ function MembersBody({ me }: { me: TeamMe }) {
                 </Button>
               )}
             </div>
+            {editing?.id === m.id && (
+              <div className="w-full space-y-3 border-t border-border pt-3">
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <label className="text-sm">
+                    Full name
+                    <input className={inputClass} value={editing.fullName} onChange={(e) => setEditing({ ...editing, fullName: e.target.value })} />
+                  </label>
+                  <label className="text-sm">
+                    Email (their sign-in)
+                    <input type="email" className={inputClass} value={editing.email} onChange={(e) => setEditing({ ...editing, email: e.target.value })} />
+                  </label>
+                  <label className="text-sm">
+                    Phone (optional)
+                    <input className={inputClass} value={editing.phone} onChange={(e) => setEditing({ ...editing, phone: e.target.value })} placeholder="0712 345 678" />
+                  </label>
+                </div>
+                {m.mustChangePassword && editing.email.trim().toLowerCase() !== m.email && (
+                  <p className="text-xs text-secondary-600">They have not signed in yet, so a new temporary password goes to the new email when you save.</p>
+                )}
+                <Button size="sm" disabled={busyId === m.id || editing.fullName.trim().length < 2 || !editing.email.trim()} onClick={() => void saveEdit()}>
+                  {busyId === m.id ? "Saving..." : "Save changes"}
+                </Button>
+              </div>
+            )}
           </li>
         ))}
       </ul>

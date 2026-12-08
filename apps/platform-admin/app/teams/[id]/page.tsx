@@ -176,6 +176,8 @@ export default function TeamDetailPage() {
   const [secret, setSecret] = useState<{ who: string; email: string; password: string; sent?: Sent } | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [payoutFor, setPayoutFor] = useState<string | null>(null);
+  const [editing, setEditing] = useState<{ id: string; fullName: string; email: string; phone: string } | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [payoutGateway, setPayoutGateway] = useState<"" | "MPESA_B2C" | "TUMA">("");
   const [payoutAccount, setPayoutAccount] = useState("");
 
@@ -310,6 +312,28 @@ export default function TeamDetailPage() {
     }
   }
 
+  async function saveEdit() {
+    if (!editing) return;
+    setBusyId(editing.id);
+    setError(null);
+    setNotice(null);
+    try {
+      const result = await apiPatch<{ agent: Agent; emailChanged: boolean; temporaryPassword: string | null; sent?: Sent }>(`/platform-admin/sales-agents/${editing.id}`, {
+        fullName: editing.fullName.trim(),
+        email: editing.email.trim(),
+        phone: editing.phone.trim(),
+      });
+      if (result.temporaryPassword) setSecret({ who: result.agent.fullName, email: result.agent.email, password: result.temporaryPassword, sent: result.sent });
+      else setNotice(result.emailChanged ? `Saved. ${result.agent.fullName} now signs in with ${result.agent.email}; their password is unchanged.` : "Saved.");
+      setEditing(null);
+      await load();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not save the changes.");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   async function resetPassword(agent: Agent) {
     if (!confirm(`Give ${agent.fullName} a new temporary password? Their current password stops working.`)) return;
     setBusyId(agent.id);
@@ -368,9 +392,39 @@ export default function TeamDetailPage() {
             </Button>
           </div>
         )}
+        {editing?.id === a.id && (
+          <div className="mt-2 space-y-2">
+            <div className="flex flex-wrap items-end gap-2">
+              <label className="text-xs">
+                Full name
+                <input className="mt-1 block rounded-md border border-border bg-background p-2 text-sm" value={editing.fullName} onChange={(e) => setEditing({ ...editing, fullName: e.target.value })} />
+              </label>
+              <label className="text-xs">
+                Email (their sign-in)
+                <input type="email" className="mt-1 block rounded-md border border-border bg-background p-2 text-sm" value={editing.email} onChange={(e) => setEditing({ ...editing, email: e.target.value })} />
+              </label>
+              <label className="text-xs">
+                Phone
+                <input className="mt-1 block rounded-md border border-border bg-background p-2 text-sm" value={editing.phone} onChange={(e) => setEditing({ ...editing, phone: e.target.value })} placeholder="0712 345 678" />
+              </label>
+              <Button size="sm" disabled={busyId === a.id || editing.fullName.trim().length < 2 || !editing.email.trim()} onClick={() => void saveEdit()}>
+                Save
+              </Button>
+              <Button size="sm" variant="secondary" onClick={() => setEditing(null)}>
+                Cancel
+              </Button>
+            </div>
+            {a.mustChangePassword && editing.email.trim().toLowerCase() !== a.email && (
+              <p className="text-xs text-secondary-600">They have not signed in yet, so a new temporary password goes to the new email when you save.</p>
+            )}
+          </div>
+        )}
         <BroughtIn businesses={team?.businesses.filter((b) => b.agentId === a.id) ?? []} schools={team?.schools.filter((x) => x.agentId === a.id) ?? []} onMoved={load} />
       </div>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
+        <Button variant="secondary" size="sm" onClick={() => setEditing(editing?.id === a.id ? null : { id: a.id, fullName: a.fullName, email: a.email, phone: a.phone ?? "" })}>
+          Edit
+        </Button>
         <Button variant="secondary" size="sm" onClick={() => { setPayoutFor(a.id); setPayoutGateway(a.payoutGateway ?? ""); setPayoutAccount(a.payoutAccount ?? ""); }}>
           Payout details
         </Button>
@@ -431,6 +485,7 @@ export default function TeamDetailPage() {
         </Link>
         {loading && <LoadingState label="Loading team..." />}
         {error && <p className="text-sm text-error-600">{error}</p>}
+        {notice && <p className="text-sm text-success-700">{notice}</p>}
 
         {secret && (
           <CredentialsCard

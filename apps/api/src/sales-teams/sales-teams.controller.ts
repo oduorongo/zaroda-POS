@@ -11,6 +11,7 @@ import {
   SalesAgentChangePasswordDto,
   SalesAgentLoginDto,
   SetSalesAgentStatusDto,
+  UpdateSalesAgentDto,
   UpdateSalesTeamDto,
 } from './dto/sales-team.dto';
 import { CreateShopRiderDto } from '../riders/dto/rider.dto';
@@ -158,6 +159,13 @@ export class SalesAgentsAdminController {
 
   @Public()
   @UseGuards(PlatformAdminAuthGuard)
+  @Patch(':id')
+  updateDetails(@Req() req: PlatformAdminRequest, @Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateSalesAgentDto) {
+    return this.teams.updateAgent(req.user!.platformAdminId, id, dto);
+  }
+
+  @Public()
+  @UseGuards(PlatformAdminAuthGuard)
   @Patch(':id/status')
   setStatus(@Req() req: PlatformAdminRequest, @Param('id', ParseUUIDPipe) id: string, @Body() dto: SetSalesAgentStatusDto) {
     return this.teams.setAgentStatus(req.user!.platformAdminId, id, dto.status);
@@ -278,6 +286,13 @@ export class SalesPortalController {
   @Post('members')
   addMember(@CurrentAgent() agent: AuthenticatedAgent, @Body() dto: AddMemberDto) {
     return this.portal.addMember(agent, dto);
+  }
+
+  @Public()
+  @UseGuards(SalesAgentAuthGuard, PasswordChangedGuard)
+  @Patch('members/:id')
+  updateMember(@CurrentAgent() agent: AuthenticatedAgent, @Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateSalesAgentDto) {
+    return this.portal.updateMember(agent, id, dto);
   }
 
   @Public()

@@ -649,7 +649,7 @@ Your team's exact rates are on your **Home** page. Your money, month by month, i
 | **Riders** | Sign up riders and see which are active |
 | **Earnings** | What you earned each month and what has been paid |
 | **Setup fees** | Record a setup fee you collected and get its receipt number |
-| **Members** | Team leaders only: add and manage team members |
+| **Members** | Team leaders only: add and manage team members. **Edit** fixes a wrong name, email or phone; if the member has not signed in yet, a new temporary password goes to the corrected email |
 | **Share** | Send the Team app link to someone by WhatsApp or SMS |
 
 ## 11. eTIMS explained

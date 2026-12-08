@@ -44,7 +44,7 @@ function teamsSetup() {
   };
   const prisma: any = {
     salesTeam: { findUnique: jest.fn().mockResolvedValue(teamRow()), create: jest.fn().mockImplementation(({ data }) => Promise.resolve(teamRow(data))), update: jest.fn() },
-    salesAgent: { findUnique: jest.fn().mockResolvedValue(null), findFirst: jest.fn().mockResolvedValue(null), update: jest.fn().mockImplementation(({ data }) => Promise.resolve(agentRow(data))) },
+    salesAgent: { findUnique: jest.fn().mockResolvedValue(null), findFirst: jest.fn().mockResolvedValue(null), update: jest.fn().mockImplementation(({ data }) => Promise.resolve(agentRow(Object.fromEntries(Object.entries(data).filter(([, v]) => v !== undefined))))) },
     platformAuditLog: { create: jest.fn().mockResolvedValue({}) },
     $transaction: jest.fn((fn: (t: any) => unknown) => fn(tx)),
   };
@@ -136,6 +136,44 @@ describe('SalesTeamsService.resetAgentPassword', () => {
     const data = prisma.salesAgent.update.mock.calls[0][0].data;
     expect(data.mustChangePassword).toBe(true);
     expect(await bcrypt.compare(result.temporaryPassword, data.passwordHash)).toBe(true);
+  });
+});
+
+describe('SalesTeamsService.updateAgent', () => {
+  it('fixes a wrong email and sends a new temporary password to the right address when they never signed in', async () => {
+    const { service, prisma, email } = teamsSetup();
+    prisma.salesAgent.findUnique.mockResolvedValueOnce(agentRow({ email: 'amina@exmaple.com' })).mockResolvedValueOnce(null);
+    const result = await service.updateAgent(ADMIN, 'agent-1', { email: ' Amina@Example.com ' });
+    const data = prisma.salesAgent.update.mock.calls[0][0].data;
+    expect(data.email).toBe('amina@example.com');
+    expect(result.emailChanged).toBe(true);
+    expect(await bcrypt.compare(result.temporaryPassword!, data.passwordHash)).toBe(true);
+    expect(email.sendEmail.mock.calls[0][0].to).toBe('amina@example.com');
+    expect(prisma.platformAuditLog.create).toHaveBeenCalledWith({ data: expect.objectContaining({ action: 'sales_agent.update_details', entityId: 'agent-1' }) });
+  });
+
+  it('keeps the password of someone who already set their own, and changes only their sign-in email', async () => {
+    const { service, prisma, email } = teamsSetup();
+    prisma.salesAgent.findUnique.mockResolvedValueOnce(agentRow({ mustChangePassword: false })).mockResolvedValueOnce(null);
+    const result = await service.updateAgent(ADMIN, 'agent-1', { email: 'new@example.com' });
+    expect(prisma.salesAgent.update.mock.calls[0][0].data.passwordHash).toBeUndefined();
+    expect(result.temporaryPassword).toBeNull();
+    expect(email.sendEmail).not.toHaveBeenCalled();
+  });
+
+  it("refuses an email someone else signs in with", async () => {
+    const { service, prisma } = teamsSetup();
+    prisma.salesAgent.findUnique.mockResolvedValueOnce(agentRow()).mockResolvedValueOnce(agentRow({ id: 'other', fullName: 'Brian Ouma' }));
+    await expect(service.updateAgent(ADMIN, 'agent-1', { email: 'brian@example.com' })).rejects.toThrow('Brian Ouma already signs in with that email');
+  });
+
+  it('changes the name and clears the phone without touching the password', async () => {
+    const { service, prisma, email } = teamsSetup();
+    prisma.salesAgent.findUnique.mockResolvedValueOnce(agentRow({ phone: '0712345678' }));
+    await service.updateAgent(ADMIN, 'agent-1', { fullName: ' Amina A. Otieno ', phone: '' });
+    const data = prisma.salesAgent.update.mock.calls[0][0].data;
+    expect([data.fullName, data.phone, data.email, data.passwordHash]).toEqual(['Amina A. Otieno', null, 'amina@example.com', undefined]);
+    expect(email.sendEmail).not.toHaveBeenCalled();
   });
 });
 

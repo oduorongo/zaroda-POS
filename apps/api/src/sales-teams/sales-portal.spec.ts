@@ -26,7 +26,7 @@ function setup() {
   };
   const platformAdmin: any = { onboardTenant: jest.fn().mockResolvedValue({ organizationId: 'org-1', branchId: 'b', subscriptionId: 's' }) };
   const riders: any = { createForAgent: jest.fn().mockResolvedValue({ id: 'rider-1' }) };
-  const teams: any = { addAgent: jest.fn().mockResolvedValue({}), setAgentStatus: jest.fn().mockResolvedValue({}), resetAgentPassword: jest.fn().mockResolvedValue({}) };
+  const teams: any = { addAgent: jest.fn().mockResolvedValue({}), setAgentStatus: jest.fn().mockResolvedValue({}), resetAgentPassword: jest.fn().mockResolvedValue({}), updateAgent: jest.fn().mockResolvedValue({}) };
   return { service: new SalesPortalService(prisma, platformAdmin, riders, teams), prisma, platformAdmin, riders, teams, tx };
 }
 
@@ -122,6 +122,7 @@ describe('SalesPortalService member management is for the leader only', () => {
     await expect(service.addMember(member, { fullName: 'X Y', email: 'x@example.com' })).rejects.toThrow(ForbiddenException);
     await expect(service.setMemberStatus(member, 'm-2', 'SUSPENDED' as any)).rejects.toThrow(ForbiddenException);
     await expect(service.resetMemberPassword(member, 'm-2')).rejects.toThrow(ForbiddenException);
+    await expect(service.updateMember(member, 'm-2', { email: 'x@example.com' })).rejects.toThrow(ForbiddenException);
     expect(teams.addAgent).not.toHaveBeenCalled();
   });
 
@@ -137,6 +138,15 @@ describe('SalesPortalService member management is for the leader only', () => {
     const { service, teams } = setup();
     await service.addMember(leader, { fullName: 'New Member', email: 'nm@example.com' });
     expect(teams.addAgent).toHaveBeenCalledWith(null, TEAM, 'MEMBER', { fullName: 'New Member', email: 'nm@example.com' });
+  });
+
+  it("a leader can fix their own member's details, and only their own", async () => {
+    const { service, prisma, teams } = setup();
+    prisma.salesAgent.findFirst.mockResolvedValue(null);
+    await expect(service.updateMember(leader, 'someone-elses', { email: 'x@example.com' })).rejects.toThrow(NotFoundException);
+    prisma.salesAgent.findFirst.mockResolvedValue({ id: 'm-2' });
+    await service.updateMember(leader, 'm-2', { email: 'right@example.com' });
+    expect(teams.updateAgent).toHaveBeenCalledWith(null, 'm-2', { email: 'right@example.com' });
   });
 
   it('a leader can reset their own member\'s password', async () => {
