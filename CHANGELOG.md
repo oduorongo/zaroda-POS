@@ -1,5 +1,13 @@
 # Changelog
 
+## Guides brought up to date (2026-12-08)
+
+- Shop guide: **Bring in your records** (order, templates, checks, first import exempt from plan limits, undo within 14 days, imports done by ZARODA staff), unsent sales when setting a till up again, **Waiting for KRA? Use KRA's eTIMS app** (switch, till button, Open the eTIMS app, QR code, KRA app steps, R# number), **Posters for your door**, and three new common questions.
+- Salon: Stylists & chairs and the booking poster. Hotel: room booking poster. School supplier: joining poster and **Bring in past balances**.
+- eTIMS explained: using KRA's eTIMS app while approval waits. Team guide: Bring in your records in the answers and the first-day steps, KRA's app before approval, two self-check questions.
+- Rentals, Build and Shamba (page and docs/farm/USER-GUIDE.md): Bring in your records.
+- Text only. No DB step, no API change.
+
 ## eTIMS: QR code to carry a sale from the computer to the phone (2026-12-08)
 
 - On a computer, the KRA-app screen shows a QR code in place of the Open the eTIMS app button. Scanning it with an Android phone opens the same sale there, with the button that opens KRA's eTIMS app.

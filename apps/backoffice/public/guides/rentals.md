@@ -277,6 +277,9 @@ Open **Accounts** in the top menu. Your books keep themselves: every rent and de
 
 From **Statements** you get the **profit and loss**, **balance sheet**, **trial balance** and more, each downloadable. Opening balances and any corrections are entered as **journals**. See the Accounts screens for details.
 
+### Bring in your records
+Have your suppliers (plumbers, cleaners, hardware shops) or unpaid bills in a spreadsheet? Open **Bring in your records** (People menu; owners and managers). Download the template for **Suppliers**, then **What you owe suppliers**, fill each in and upload it. Every file is checked first and nothing is saved until you press **Import**; an import can be undone within 14 days.
+
 ---
 
 ## Plans and paying Zaroda

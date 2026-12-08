@@ -87,7 +87,8 @@ Say it simply:
 | "I already have a POS." | "Does it count your stock, pay your staff with PAYE and NSSF, keep your books and send to eTIMS? Zaroda does all of that in one system." |
 | "I already have a POS and I am happy with it." | "Keep it. Open a **Zaroda online shop for free** next to it: no tills, no monthly fee. Customers order and pay you by M-Pesa from your shop link." (See **Online shop only** in part 6.) |
 | "I use QuickBooks POS." | "Intuit stopped QuickBooks Desktop POS in 2023: no updates, no support, no payments, and no eTIMS. Zaroda brings your items, stock, suppliers and customers across in an afternoon, and can send your books to your accountant's QuickBooks Online every day." (See **Shops on QuickBooks** below.) |
-| "I use Excel and books." | "Excel only knows what someone types. Zaroda fills itself with every sale, so nothing is forgotten and nobody can change it quietly." |
+| "I use Excel and books." | "Excel only knows what someone types. Zaroda fills itself with every sale, so nothing is forgotten and nobody can change it quietly. And you do not type your lists again: **Bring in your records** takes your suppliers, products and stock, customers and what you owe straight from a spreadsheet." |
+| "It will take weeks to type all my products." | "Fill in Zaroda's spreadsheet template, or give us your Excel file. **Bring in your records** checks every row first and brings everything in at once, and Zaroda's staff can do it for you." |
 | "My accountant does my books." | "Good. Zaroda gives your accountant ready books every day, so they spend less time and you pay less for typing." |
 | "It is too expensive for a POS." | "It is not only a POS. It replaces your stock book, lipa polepole book, payroll, petty cash book and accounts. Add up what those cost you in time and losses." |
 
@@ -579,7 +580,7 @@ This is the path every business follows. Learn it in order.
 5. **Agree the plan and price.** Show the plans in the sign-up form. For a monthly Basic plan you can agree a price within the range the form shows.
 6. **Sign up on the owner's device.** Open the Team app on **their** phone, go to **Shops → Sign up a shop** (contractors and farms: open your own Build or Shamba link from the Shops page instead), fill it in with them, let them type their own email and password, then **sign out of the Team app** on their phone.
 7. **Setup fee (if you charge one).** Collect it, then record it on **Setup fees** straight away. Give the owner the receipt number.
-8. **Help them start the same day.** Add their main products, **set up M-Pesa STK push** with the owner (see below), make one real sale paid by M-Pesa together, show them the report.
+8. **Help them start the same day.** Add their main products (if they have a list in Excel or a book, use **Bring in your records**: download the template, fill it in, upload; or ask Zaroda to bring it in for them), **set up M-Pesa STK push** with the owner (see below), make one real sale paid by M-Pesa together, show them the report.
 9. **Follow up during the trial.** Visit or call on day 2, day 7 and day 12. Answer questions. Check on **Shops** that they are making sales.
 10. **First payment.** Before the trial ends, remind them to pay. The **Shops** page shows "Trial ends" and later "Paid until".
 11. **Keep them happy.** Visit sometimes. Ask for names of other owners. A happy owner is your best salesperson.
@@ -731,6 +732,7 @@ Every eTIMS invoice carries the business's **own KRA PIN**, so **each business m
 
 - Help the owner do this **on their own phone or computer**, with **their own KRA login**. Never use your phone, and never ask for or keep their KRA password.
 - Until KRA approves the business, the shop can use Zaroda normally, but its sales are not sent to KRA yet.
+- **A customer insists on an eTIMS receipt before approval?** The owner ticks **Issue eTIMS invoices on KRA's app or website** under KRA eTIMS. The cashier taps **Customer wants an eTIMS invoice** at the till, and Zaroda then shows exactly what to type in **KRA's free eTIMS phone app** (items, tax types A-E, discount %, total), with a button that opens the app on Android. The R# receipt number from KRA's app is saved on the sale.
 
 ### A guide you can show the owner
 
@@ -786,5 +788,7 @@ Can you answer these without looking? If yes, you are ready to go out.
 18. Who types the Daraja or TUMA keys, and on whose device?
 19. A boutique sells on WhatsApp status every day. Name three problems the Zaroda shop link solves for it.
 20. A shop already has another POS. What can you offer it, and what does it cost?
+21. An owner has 800 products in Excel. How do they get them into Zaroda without typing each one?
+22. A shop is still waiting for KRA's eTIMS approval and a school wants an eTIMS receipt. What does the shop do?
 
 Welcome to the team. Learn a little every day, ask many questions, and help businesses grow. When they grow, you grow.
