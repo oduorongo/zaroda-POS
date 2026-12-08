@@ -1,0 +1,723 @@
+[
+ {
+  "slug": "retail",
+  "file": "01-Zaroda-POS-Retail-Supermarkets",
+  "eyebrow": "Zaroda POS · Supermarkets, minimarts, hardware, agrovets, wines & spirits",
+  "headline": "Know every shilling and every item in your shop, <em>even when you are away.</em>",
+  "quote": false,
+  "sub": "A till that takes M-Pesa, works offline and counts your stock for you, with the reports on your phone.",
+  "sample": "Sinakuru Supermarket, 2 tills",
+  "mock": "<div class=\"scr\"><div class=\"bar\">Today · Tuesday <i>Back office on your phone</i></div><div class=\"pad\">\n      <div class=\"kpis\"><div class=\"kpi\"><small>Sales today</small><b>84,350</b><em>▲ 12% vs last Tue</em></div><div class=\"kpi\"><small>Receipts</small><b>412</b><em>2 tills, 3 cashiers</em></div><div class=\"kpi\"><small>Gross profit</small><b>17,920</b><em>21% margin</em></div></div>\n      <div style=\"margin-top:2mm\" class=\"hbar\"><span>M-Pesa</span><div><i style=\"width:61%\"></i></div><span>51,450</span></div>\n      <div class=\"hbar\"><span>Cash</span><div><i class=\"g\" style=\"width:35%\"></i></div><span>29,500</span></div>\n      <div class=\"hbar\"><span>Credit customers</span><div><i class=\"o\" style=\"width:4%\"></i></div><span>3,400</span></div>\n    </div></div>\n    <div class=\"row\" style=\"margin-top:2.5mm\"><div class=\"scr\"><div class=\"bar\">Best sellers today</div><table>\n      <tr><th>Item</th><th class=\"r\">Qty</th><th class=\"r\">KES</th></tr>\n      <tr><td>Sugar 2kg</td><td class=\"r\">48</td><td class=\"r\">15,840</td></tr>\n      <tr><td>Unga 2kg</td><td class=\"r\">61</td><td class=\"r\">10,980</td></tr>\n      <tr><td>Cooking oil 1L</td><td class=\"r\">25</td><td class=\"r\">8,250</td></tr>\n      <tr><td>Milk 500ml</td><td class=\"r\">120</td><td class=\"r\">7,800</td></tr></table>\n      <div class=\"pad\" style=\"padding-top:0\"><div class=\"alert bad\"><b>Reorder:</b> Sugar 2kg, 6 left. Purchase order to Sinakuru Wholesalers is ready.</div></div></div>\n      <div class=\"receipt\" style=\"flex:none;width:44mm\"><div class=\"c\"><b>SINAKURU SUPERMARKET</b><br>Till 2 · Cashier: Achieng</div>---------------------------\n      <div class=\"l\"><span>Unga 2kg x2</span><span>360</span></div><div class=\"l\"><span>Milk 500ml x3</span><span>195</span></div><div class=\"l\"><span>Sugar 2kg x1</span><span>330</span></div>---------------------------\n      <div class=\"l\"><b>TOTAL</b><b>885</b></div><div class=\"l\"><span>M-Pesa</span><span>QJK7XH2LP</span></div><div class=\"c\" style=\"margin-top:1mm\">KRA eTIMS invoice ✓<br>Asante! Karibu tena</div></div></div>",
+  "gets": [
+   "<b>Fast checkout</b> with barcodes and a PIN for every cashier",
+   "<b>M-Pesa STK push</b>: the customer pays on their phone, the sale closes itself",
+   "<b>Works offline</b> and catches up when the internet returns",
+   "<b>Stock that counts itself</b>: receiving, transfers, stock-take, reorder alerts",
+   "<b>Lipa pole pole</b> (layaways), credit customers and supplier bills",
+   "<b>KRA eTIMS</b> invoices on every receipt",
+   "<b>Reports</b>: daily sales, profit, shifts, best sellers, waste"
+  ],
+  "steps": [
+   [
+    "Scan the QR",
+    "Start your free 14-day trial in 2 minutes."
+   ],
+   [
+    "Load your stock",
+    "Import products from Excel, or let us do it at setup."
+   ],
+   [
+    "Add your tills",
+    "Each cashier gets a PIN. Every shilling is tied to a name."
+   ],
+   [
+    "Sell and watch",
+    "See sales, profit and stock on your phone, anywhere."
+   ]
+  ],
+  "plans": [
+   {
+    "name": "Basic",
+    "price": "10,000",
+    "per": "/year",
+    "alt": "or 1,000/month",
+    "feats": [
+     "1 till device",
+     "1 branch",
+     "M-Pesa STK push",
+     "Works offline"
+    ]
+   },
+   {
+    "name": "Standard",
+    "popular": true,
+    "price": "35,000",
+    "per": "/year",
+    "alt": "or 3,500/month",
+    "feats": [
+     "Up to 3 devices",
+     "1 branch",
+     "M-Pesa STK push",
+     "Works offline"
+    ]
+   },
+   {
+    "name": "Business",
+    "price": "75,000",
+    "per": "/year",
+    "alt": "or 7,500/month",
+    "feats": [
+     "Up to 10 devices",
+     "Up to 3 branches",
+     "M-Pesa STK push",
+     "Works offline"
+    ]
+   },
+   {
+    "name": "Online Shop",
+    "popular": "Add-on",
+    "price": "0",
+    "per": "/month",
+    "alt": "Shopper pays a 3% fee",
+    "feats": [
+     "Sell your till stock online",
+     "M-Pesa straight to you",
+     "Riders with delivery code"
+    ]
+   }
+  ],
+  "planNote": "Pay yearly: <b>2 months free + free setup and training</b>. Or pay the year in instalments (Standard: 3 × 12,000). Extra till 500/month. <b>Free 14-day trial, no card needed.</b>",
+  "url": "https://zarodashop.com/signup?plan=standard",
+  "cta": "Start your free trial"
+ },
+ {
+  "slug": "restaurants",
+  "file": "02-Zaroda-POS-Restaurants-Cafes",
+  "eyebrow": "Zaroda POS · Restaurants, cafés, eateries and bars",
+  "headline": "Guests scan, order and pay <em>from the table.</em> The kitchen sees it at once.",
+  "quote": false,
+  "sub": "QR table ordering, kitchen stations, M-Pesa at the table and a report that shows which dishes make you money.",
+  "sample": "Sinakuru Kitchen, 14 tables",
+  "mock": "<div class=\"row\"><div class=\"phone\"><div class=\"top\">TABLE 7 · scan to order</div><div class=\"tt\">Sinakuru Kitchen</div><div class=\"mut\">Menu · pay with M-Pesa</div>\n      <div class=\"it\"><span>Pilau beef</span><b>450</b></div><div class=\"it\"><span>Tilapia &amp; ugali</span><b>650</b></div><div class=\"it\"><span>Chapati x2</span><b>100</b></div><div class=\"it\"><span>Passion juice</span><b>150</b></div>\n      <div class=\"it\"><b>Total</b><b>1,350</b></div><div class=\"btn\">Pay 1,350 with M-Pesa</div></div>\n      <div><div class=\"scr\"><div class=\"bar\">Kitchen · Grill station <i>live</i></div><div class=\"pad\" style=\"font-size:7.6pt;line-height:1.5\">\n        <div><span class=\"pill warn\">4 min</span> <b>Table 7</b> · Tilapia &amp; ugali ×1 · Pilau beef ×1</div>\n        <div><span class=\"pill ok\">ready</span> <b>Table 3</b> · Beef stew ×2 · Chapati ×4</div>\n        <div><span class=\"pill\">new</span> <b>Takeaway #58</b> · Chicken &amp; chips ×1</div></div></div>\n      <div class=\"scr\"><div class=\"bar\">Tables now</div><div class=\"pad\"><div class=\"grid-rooms\">\n        <div class=\"occ\">T1<small>2,100</small></div><div class=\"vac\">T2<small>free</small></div><div class=\"occ\">T3<small>1,400</small></div><div class=\"arr\">T4<small>booked 1pm</small></div><div class=\"vac\">T5<small>free</small></div><div class=\"occ\">T7<small>1,350</small></div>\n      </div></div></div></div></div>\n    <div class=\"scr\"><div class=\"bar\">Menu engineering · last 30 days <i>which dishes make money</i></div><table>\n      <tr><th>Dish</th><th class=\"r\">Sold</th><th class=\"r\">Profit each</th><th>Verdict</th></tr>\n      <tr><td>Pilau beef</td><td class=\"r\">612</td><td class=\"r\">240</td><td><span class=\"pill ok\">STAR</span> keep &amp; feature</td></tr>\n      <tr><td>Chapati</td><td class=\"r\">1,480</td><td class=\"r\">20</td><td><span class=\"pill gold\">PLOWHORSE</span> raise price</td></tr>\n      <tr><td>Tilapia &amp; ugali</td><td class=\"r\">205</td><td class=\"r\">310</td><td><span class=\"pill warn\">PUZZLE</span> promote it</td></tr>\n      <tr><td>Fish fingers</td><td class=\"r\">31</td><td class=\"r\">60</td><td><span class=\"pill bad\">DOG</span> drop it</td></tr></table></div>",
+  "gets": [
+   "<b>QR code on every table</b>: guests order and pay with M-Pesa (Online Shop add-on, KES 0)",
+   "<b>Orders go to kitchen stations</b> by course, no shouting",
+   "<b>Table plan, takeaways and reservations</b> in one screen",
+   "<b>Recipes</b>: selling a dish deducts its ingredients from stock",
+   "<b>Waste and spoilage</b> recorded, not hidden",
+   "<b>Menu engineering report</b>: Star, Plowhorse, Puzzle, Dog",
+   "<b>Cashier PINs and shifts</b>: every bill has a name"
+  ],
+  "steps": [
+   [
+    "Scan the QR",
+    "Start your free 14-day trial in 2 minutes."
+   ],
+   [
+    "Load your stock",
+    "Import products from Excel, or let us do it at setup."
+   ],
+   [
+    "Print table QR cards",
+    "Four cards per A4, one per table. Stick them on and you are live."
+   ],
+   [
+    "Sell and watch",
+    "See sales, profit and stock on your phone, anywhere."
+   ]
+  ],
+  "plans": [
+   {
+    "name": "Basic",
+    "price": "10,000",
+    "per": "/year",
+    "alt": "or 1,000/month",
+    "feats": [
+     "1 till device",
+     "1 branch",
+     "M-Pesa STK push",
+     "Works offline"
+    ]
+   },
+   {
+    "name": "Standard",
+    "popular": true,
+    "price": "35,000",
+    "per": "/year",
+    "alt": "or 3,500/month",
+    "feats": [
+     "Up to 3 devices",
+     "1 branch",
+     "M-Pesa STK push",
+     "Works offline"
+    ]
+   },
+   {
+    "name": "Business",
+    "price": "75,000",
+    "per": "/year",
+    "alt": "or 7,500/month",
+    "feats": [
+     "Up to 10 devices",
+     "Up to 3 branches",
+     "M-Pesa STK push",
+     "Works offline"
+    ]
+   },
+   {
+    "name": "Online Shop",
+    "popular": "Add-on",
+    "price": "0",
+    "per": "/month",
+    "alt": "Shopper pays a 3% fee",
+    "feats": [
+     "Sell your till stock online",
+     "M-Pesa straight to you",
+     "Riders with delivery code"
+    ]
+   }
+  ],
+  "planNote": "Pay yearly: <b>2 months free + free setup and training</b>. Or pay the year in instalments (Standard: 3 × 12,000). Extra till 500/month. <b>Free 14-day trial, no card needed.</b>",
+  "url": "https://zarodashop.com/signup",
+  "cta": "Start your free trial"
+ },
+ {
+  "slug": "pharmacies",
+  "file": "03-Zaroda-POS-Pharmacies-Agrovets",
+  "eyebrow": "Zaroda POS · Pharmacies, chemists and agrovets",
+  "headline": "Never sell an expired drug. <em>Never lose a prescription record.</em>",
+  "quote": false,
+  "sub": "Expiry alerts, prescription sales and a controlled-substance register, on the same till that takes M-Pesa.",
+  "sample": "Sinakuru Chemist",
+  "mock": "<div class=\"scr\"><div class=\"bar\">Today <i>Sinakuru Chemist</i></div><div class=\"pad\"><div class=\"kpis k4\">\n      <div class=\"kpi\"><small>Sales</small><b>46,200</b><em>▲ 8%</em></div><div class=\"kpi\"><small>Prescriptions</small><b>37</b><em>all recorded</em></div>\n      <div class=\"kpi\"><small>Expiring ≤ 60 days</small><b>9</b><em class=\"bad\">act now</em></div><div class=\"kpi\"><small>Stock value</small><b>1.28M</b><em>at cost</em></div></div></div></div>\n    <div class=\"scr\"><div class=\"bar\">Expiry watch</div><table>\n      <tr><th>Item</th><th class=\"r\">In stock</th><th>Expires</th><th></th></tr>\n      <tr><td>Amoxicillin 500mg caps</td><td class=\"r\">140</td><td>14 Jan 2027</td><td><span class=\"pill warn\">37 days</span></td></tr>\n      <tr><td>ORS sachets</td><td class=\"r\">60</td><td>02 Jan 2027</td><td><span class=\"pill warn\">25 days</span></td></tr>\n      <tr><td>Albendazole 400mg</td><td class=\"r\">12</td><td>10 Dec 2026</td><td><span class=\"pill bad\">2 days</span></td></tr>\n      <tr><td>Newcastle vaccine (poultry)</td><td class=\"r\">8</td><td>30 Mar 2027</td><td><span class=\"pill ok\">ok</span></td></tr></table></div>\n    <div class=\"scr\"><div class=\"bar\">Controlled-substance register <i>auto-filled at the till</i></div><table>\n      <tr><th>Date</th><th>Drug</th><th>Patient</th><th>Prescriber</th><th class=\"r\">Qty</th></tr>\n      <tr><td>08 Dec</td><td>Tramadol 50mg</td><td>J. Otieno</td><td>Dr. A. Were</td><td class=\"r\">10</td></tr>\n      <tr><td>07 Dec</td><td>Diazepam 5mg</td><td>M. Atieno</td><td>Dr. K. Odhiambo</td><td class=\"r\">14</td></tr></table>\n      <div class=\"pad\" style=\"padding-top:0\"><div class=\"alert\">Till asks for the prescription before a controlled drug can be sold.</div></div></div>",
+  "gets": [
+   "<b>Expiry alerts</b> before stock goes bad, so you return or discount in time",
+   "<b>Prescription sales</b> with patient and prescriber on record",
+   "<b>Controlled-substance register</b> written for you at every sale",
+   "<b>M-Pesa STK push</b>, cash and credit customers",
+   "<b>Stock, buying and supplier bills</b> in one place",
+   "<b>KRA eTIMS</b> invoices on every receipt",
+   "<b>Agrovets too</b>: feeds, seed, vet drugs and repackaging loose stock"
+  ],
+  "steps": [
+   [
+    "Scan the QR",
+    "Start your free 14-day trial in 2 minutes."
+   ],
+   [
+    "Load your stock",
+    "Import products from Excel, or let us do it at setup."
+   ],
+   [
+    "Mark your drugs",
+    "Flag prescription-only and controlled items once."
+   ],
+   [
+    "Sell and watch",
+    "See sales, profit and stock on your phone, anywhere."
+   ]
+  ],
+  "plans": [
+   {
+    "name": "Basic",
+    "price": "10,000",
+    "per": "/year",
+    "alt": "or 1,000/month",
+    "feats": [
+     "1 till device",
+     "1 branch",
+     "M-Pesa STK push",
+     "Works offline"
+    ]
+   },
+   {
+    "name": "Standard",
+    "popular": true,
+    "price": "35,000",
+    "per": "/year",
+    "alt": "or 3,500/month",
+    "feats": [
+     "Up to 3 devices",
+     "1 branch",
+     "M-Pesa STK push",
+     "Works offline"
+    ]
+   },
+   {
+    "name": "Business",
+    "price": "75,000",
+    "per": "/year",
+    "alt": "or 7,500/month",
+    "feats": [
+     "Up to 10 devices",
+     "Up to 3 branches",
+     "M-Pesa STK push",
+     "Works offline"
+    ]
+   },
+   {
+    "name": "Online Shop",
+    "popular": "Add-on",
+    "price": "0",
+    "per": "/month",
+    "alt": "Shopper pays a 3% fee",
+    "feats": [
+     "Sell your till stock online",
+     "M-Pesa straight to you",
+     "Riders with delivery code"
+    ]
+   }
+  ],
+  "planNote": "Pay yearly: <b>2 months free + free setup and training</b>. Or pay the year in instalments (Standard: 3 × 12,000). Extra till 500/month. <b>Free 14-day trial, no card needed.</b>",
+  "url": "https://zarodashop.com/signup",
+  "cta": "Start your free trial"
+ },
+ {
+  "slug": "hotels",
+  "file": "04-Zaroda-POS-Hotels-Lodges",
+  "eyebrow": "Zaroda POS · Hotels, lodges, guest houses and resorts",
+  "headline": "Every room, every guest bill, <em>every night</em>, balanced before you sleep.",
+  "quote": false,
+  "sub": "Online booking, front desk, housekeeping, room charges from the bar and restaurant, and a night audit.",
+  "sample": "Sinakuru Lakeside Lodge, 18 rooms",
+  "mock": "<div class=\"scr\"><div class=\"bar\">Front desk · tonight <i>tap a room</i></div><div class=\"pad\">\n      <div class=\"kpis k4\"><div class=\"kpi\"><small>Occupancy</small><b>78%</b><em>14 of 18</em></div><div class=\"kpi\"><small>Average rate</small><b>4,850</b><em>per room</em></div><div class=\"kpi\"><small>Room revenue</small><b>67,900</b><em>tonight</em></div><div class=\"kpi\"><small>Arrivals / out</small><b>5 / 3</b><em>today</em></div></div>\n      <div class=\"grid-rooms\" style=\"margin-top:2mm\">\n        <div class=\"occ\">101<small>Otieno</small></div><div class=\"occ\">102<small>Wanjiku</small></div><div class=\"dirty\">103<small>to clean</small></div><div class=\"occ\">104<small>Mwangi</small></div><div class=\"arr\">105<small>arr. 4pm</small></div><div class=\"vac\">106<small>ready</small></div>\n        <div class=\"occ\">201<small>Kamau</small></div><div class=\"occ\">202<small>Achieng</small></div><div class=\"arr\">203<small>online</small></div><div class=\"occ\">204<small>Njeri</small></div><div class=\"dirty\">205<small>to clean</small></div><div class=\"occ\">206<small>Kiprop</small></div></div>\n      <div class=\"mini\"><span class=\"pill\">occupied</span> <span class=\"pill ok\">ready</span> <span class=\"pill warn\">housekeeping</span> <span class=\"pill gold\">arriving</span></div></div></div>\n    <div class=\"row\" style=\"margin-top:2.5mm\"><div class=\"scr\"><div class=\"bar\">Guest bill · Room 104</div><table>\n      <tr><td>2 nights, Deluxe</td><td class=\"r\">9,700</td></tr><tr><td>Restaurant (to room)</td><td class=\"r\">1,850</td></tr><tr><td>Bar (to room)</td><td class=\"r\">600</td></tr>\n      <tr class=\"tot\"><td>Total</td><td class=\"r\">12,150</td></tr><tr><td>Paid M-Pesa</td><td class=\"r\">−9,700</td></tr><tr class=\"tot\"><td>Balance at check-out</td><td class=\"r\">2,450</td></tr></table></div>\n      <div class=\"phone\"><div class=\"top\">BOOK ONLINE</div><div class=\"tt\">Sinakuru Lakeside Lodge</div><div class=\"mut\">Fri 12 – Sun 14 Dec · 2 adults</div>\n      <div class=\"it\"><span>Standard</span><b>3,800</b></div><div class=\"it\"><span>Deluxe</span><b>4,850</b></div><div class=\"it\"><span>Family</span><b>6,500</b></div><div class=\"btn\">Book Deluxe</div></div></div>",
+  "gets": [
+   "<b>Online booking page</b>: guests book from your link or QR code",
+   "<b>Front desk</b>: check-in, check-out and walk-ins in a tap",
+   "<b>Housekeeping board</b>: clean, dirty and ready rooms",
+   "<b>Room charges</b>: restaurant and bar bills post to the guest's bill",
+   "<b>Night audit</b> closes the day and posts room charges",
+   "<b>Reports</b>: occupancy, average daily rate, RevPAR, takings",
+   "<b>Restaurant and bar till</b> included, with M-Pesa"
+  ],
+  "steps": [
+   [
+    "Scan the QR",
+    "Start your free 14-day trial in 2 minutes."
+   ],
+   [
+    "Add rooms and rates",
+    "Room types, rooms and prices per night."
+   ],
+   [
+    "Share your booking link",
+    "On WhatsApp, Facebook and Google. Guests book themselves."
+   ],
+   [
+    "Sell and watch",
+    "See sales, profit and stock on your phone, anywhere."
+   ]
+  ],
+  "plans": [
+   {
+    "name": "Basic",
+    "price": "10,000",
+    "per": "/year",
+    "alt": "or 1,000/month",
+    "feats": [
+     "1 till device",
+     "1 branch",
+     "M-Pesa STK push",
+     "Works offline"
+    ]
+   },
+   {
+    "name": "Standard",
+    "popular": true,
+    "price": "35,000",
+    "per": "/year",
+    "alt": "or 3,500/month",
+    "feats": [
+     "Up to 3 devices",
+     "1 branch",
+     "M-Pesa STK push",
+     "Works offline"
+    ]
+   },
+   {
+    "name": "Business",
+    "price": "75,000",
+    "per": "/year",
+    "alt": "or 7,500/month",
+    "feats": [
+     "Up to 10 devices",
+     "Up to 3 branches",
+     "M-Pesa STK push",
+     "Works offline"
+    ]
+   },
+   {
+    "name": "Online Shop",
+    "popular": "Add-on",
+    "price": "0",
+    "per": "/month",
+    "alt": "Shopper pays a 3% fee",
+    "feats": [
+     "Sell your till stock online",
+     "M-Pesa straight to you",
+     "Riders with delivery code"
+    ]
+   }
+  ],
+  "planNote": "Pay yearly: <b>2 months free + free setup and training</b>. Or pay the year in instalments (Standard: 3 × 12,000). Extra till 500/month. <b>Free 14-day trial, no card needed.</b>",
+  "url": "https://zarodashop.com/signup",
+  "cta": "Start your free trial"
+ },
+ {
+  "slug": "salons",
+  "file": "05-Zaroda-POS-Salons-Spas-Barbers",
+  "eyebrow": "Zaroda POS · Salons, spas and barbershops",
+  "headline": "A full chair, no double bookings, <em>and every shilling tied to a stylist.</em>",
+  "quote": false,
+  "sub": "Customers book themselves online. Stylists check out with M-Pesa. You see who earned what.",
+  "sample": "Sinakuru Beauty Spa, 3 stylists",
+  "mock": "<div class=\"row\"><div><div class=\"scr\"><div class=\"bar\">Saturday 13 Dec <i>day sheet</i></div><table>\n      <tr><th>Time</th><th>Akinyi</th><th>Wanjiru</th><th>Brenda</th></tr>\n      <tr><td>09:00</td><td>Knotless braids</td><td>Wash &amp; set</td><td><span class=\"pill ok\">free</span></td></tr>\n      <tr><td>10:00</td><td>↓ continues</td><td>Manicure</td><td>Dreadlock retwist</td></tr>\n      <tr><td>11:00</td><td>↓ continues</td><td><span class=\"pill gold\">online</span> Pedicure</td><td>↓ continues</td></tr>\n      <tr><td>12:00</td><td>Cornrows</td><td><span class=\"pill ok\">free</span></td><td>Facial</td></tr>\n      <tr><td>14:00</td><td><span class=\"pill gold\">online</span> Silk press</td><td>Gel nails</td><td><span class=\"pill ok\">free</span></td></tr></table></div>\n      <div class=\"scr\"><div class=\"pad\"><div class=\"kpis\"><div class=\"kpi\"><small>Appointments</small><b>23</b><em>9 booked online</em></div><div class=\"kpi\"><small>Walk-ins</small><b>6</b><em>fitted in</em></div><div class=\"kpi\"><small>Takings</small><b>38,400</b><em>71% M-Pesa</em></div></div>\n      <div class=\"hbar\" style=\"margin-top:2mm\"><span>Akinyi</span><div><i style=\"width:100%\"></i></div><span>14,500</span></div>\n      <div class=\"hbar\"><span>Wanjiru</span><div><i class=\"g\" style=\"width:62%\"></i></div><span>9,000</span></div>\n      <div class=\"hbar\"><span>Brenda</span><div><i class=\"o\" style=\"width:57%\"></i></div><span>8,300</span></div>\n      <div class=\"hbar\"><span>Products sold</span><div><i style=\"width:46%\"></i></div><span>6,600</span></div></div></div></div>\n      <div class=\"phone\"><div class=\"top\">BOOK YOUR SLOT</div><div class=\"tt\">Sinakuru Beauty Spa</div><div class=\"mut\">Choose a service</div>\n      <div class=\"it\"><span>Knotless braids</span><b>3,500</b></div><div class=\"it\"><span>Silk press</span><b>1,800</b></div><div class=\"it\"><span>Pedicure</span><b>1,000</b></div>\n      <div class=\"mut\" style=\"padding-top:1mm\">Sat 13 Dec · 14:00 · Akinyi</div><div class=\"btn\">Confirm booking</div><div class=\"mut\">Taken slots are hidden. No double booking.</div></div></div>",
+  "gets": [
+   "<b>Online booking link</b>: customers pick service, stylist and time",
+   "<b>No double bookings</b>: a stylist or chair cannot be booked twice",
+   "<b>Check-out turns the appointment into a sale</b>, paid by M-Pesa",
+   "<b>Staff PINs</b>: every sale is tied to the person who did it",
+   "<b>Retail products</b> (hair, nails, skin care) with stock counts",
+   "<b>Walk-ins</b> fitted into the free slots",
+   "<b>Reports</b>: takings per stylist, per service, per day"
+  ],
+  "steps": [
+   [
+    "Scan the QR",
+    "Start your free 14-day trial in 2 minutes."
+   ],
+   [
+    "Add services and staff",
+    "Prices, durations and who does what."
+   ],
+   [
+    "Share your booking link",
+    "On WhatsApp and Instagram. Clients book themselves."
+   ],
+   [
+    "Sell and watch",
+    "See sales, profit and stock on your phone, anywhere."
+   ]
+  ],
+  "plans": [
+   {
+    "name": "Basic",
+    "price": "10,000",
+    "per": "/year",
+    "alt": "or 1,000/month",
+    "feats": [
+     "1 till device",
+     "1 branch",
+     "M-Pesa STK push",
+     "Works offline"
+    ]
+   },
+   {
+    "name": "Standard",
+    "popular": true,
+    "price": "35,000",
+    "per": "/year",
+    "alt": "or 3,500/month",
+    "feats": [
+     "Up to 3 devices",
+     "1 branch",
+     "M-Pesa STK push",
+     "Works offline"
+    ]
+   },
+   {
+    "name": "Business",
+    "price": "75,000",
+    "per": "/year",
+    "alt": "or 7,500/month",
+    "feats": [
+     "Up to 10 devices",
+     "Up to 3 branches",
+     "M-Pesa STK push",
+     "Works offline"
+    ]
+   },
+   {
+    "name": "Online Shop",
+    "popular": "Add-on",
+    "price": "0",
+    "per": "/month",
+    "alt": "Shopper pays a 3% fee",
+    "feats": [
+     "Sell your till stock online",
+     "M-Pesa straight to you",
+     "Riders with delivery code"
+    ]
+   }
+  ],
+  "planNote": "Pay yearly: <b>2 months free + free setup and training</b>. Or pay the year in instalments (Standard: 3 × 12,000). Extra till 500/month. <b>Free 14-day trial, no card needed.</b>",
+  "url": "https://zarodashop.com/signup",
+  "cta": "Start your free trial"
+ },
+ {
+  "slug": "online-shop",
+  "file": "06-Zaroda-Online-Shop",
+  "eyebrow": "Zaroda Online Shop · for any shop, supermarket, restaurant or agrovet",
+  "headline": "&ldquo;Why must I come to your shop to see your stock, when I have <em>M-Pesa on my phone</em> and <em>riders everywhere?</em>&rdquo;",
+  "quote": true,
+  "sub": "Your customers are already asking. <b>Answer them for KES 0 a month:</b> put the stock you already have online. They order on their phone, pay you by M-Pesa, and a rider brings it.",
+  "sample": "Sinakuru Supermarket online",
+  "mock": "<div class=\"row\"><div class=\"phone\"><div class=\"top\">shop.zarodashop.com</div><div class=\"tt\">Sinakuru Supermarket</div><div class=\"mut\">Open · delivery in Sinakuru town</div>\n      <div class=\"it\"><span>Unga 2kg ×2</span><b>360</b></div><div class=\"it\"><span>Sugar 2kg ×1</span><b>330</b></div><div class=\"it\"><span>Cooking oil 1L ×1</span><b>330</b></div>\n      <div class=\"it\"><span>Goods</span><b>1,020</b></div><div class=\"it\"><span>Convenience fee 3%</span><b>31</b></div><div class=\"it\"><b>Pay now</b><b>1,051</b></div>\n      <div class=\"btn\">Pay with M-Pesa</div><div class=\"mut\">Rider fee paid to the rider on delivery.</div></div>\n      <div><div class=\"scr\"><div class=\"bar\">Online orders <i>back office</i></div><table>\n        <tr><th>#</th><th>Customer</th><th class=\"r\">KES</th><th>Status</th></tr>\n        <tr><td>1043</td><td>Mary A., Sinakuru</td><td class=\"r\">1,051</td><td><span class=\"pill ok\">paid</span> packing</td></tr>\n        <tr><td>1042</td><td>Tom O., Awendo</td><td class=\"r\">2,884</td><td><span class=\"pill gold\">rider</span> on the way</td></tr>\n        <tr><td>1041</td><td>Lucy W.</td><td class=\"r\">640</td><td><span class=\"pill\">pickup</span> ready</td></tr>\n        <tr><td>1040</td><td>Peter K.</td><td class=\"r\">4,120</td><td><span class=\"pill ok\">delivered</span> code ✓</td></tr></table></div>\n        <div class=\"scr\"><div class=\"bar\">Riders quoting for #1042</div><table>\n          <tr><td>Boda · Kevin</td><td class=\"r\">150</td><td><span class=\"pill ok\">chosen</span></td></tr><tr><td>Tuk tuk · Moses</td><td class=\"r\">250</td><td></td></tr><tr><td>Your own rider</td><td class=\"r\">100</td><td></td></tr></table></div>\n        <div class=\"alert ok\">Delivery code <b>4 8 1 7</b>: the customer gives it to the rider only after receiving the goods.</div></div></div>",
+  "gets": [
+   "<b>Your own shop link</b> and QR code, plus the Zaroda Marketplace",
+   "<b>Same stock as your till</b>: sell online, stock goes down once",
+   "<b>Paid straight to you</b> by M-Pesa (your Paybill, Till or Tuma). Zaroda never holds your money",
+   "<b>Pickup or delivery</b> by your riders or Zaroda's approved riders",
+   "<b>4-digit delivery code</b>: no code, no completed delivery",
+   "<b>Online orders show as normal sales</b> in your reports",
+   "<b>No commission</b> on your prices or on delivery fees"
+  ],
+  "stepsTitle": "HOW YOUR CUSTOMER BUYS ONLINE",
+  "steps": [
+   [
+    "Open your shop",
+    "From your link, your QR code or the Zaroda Marketplace."
+   ],
+   [
+    "Pick items",
+    "Choose pickup, or delivery to their door."
+   ],
+   [
+    "Pay with M-Pesa",
+    "A prompt on their phone. The money comes to you."
+   ],
+   [
+    "Receive and confirm",
+    "They give the rider the 4-digit code. Done."
+   ]
+  ],
+  "plans": [
+   {
+    "name": "Online Shop only",
+    "popular": "Free",
+    "price": "0",
+    "per": "/month",
+    "alt": "Keep your current till",
+    "feats": [
+     "Add products and prices",
+     "Shop live from day one",
+     "No tills, no monthly fee"
+    ]
+   },
+   {
+    "name": "Zaroda POS + Online Shop",
+    "price": "10,000",
+    "per": "/year+",
+    "alt": "Basic plan, or 1,000/month",
+    "feats": [
+     "Till and online share stock",
+     "Online orders in your reports",
+     "Standard and Business plans too"
+    ]
+   },
+   {
+    "name": "Convenience fee",
+    "price": "3%",
+    "per": " shopper pays",
+    "alt": "on top of the order",
+    "feats": [
+     "Nothing taken from your price",
+     "You send the day's total by M-Pesa",
+     "Reminders sent for you"
+    ]
+   },
+   {
+    "name": "Delivery",
+    "price": "0%",
+    "per": " commission",
+    "alt": "riders quote per job",
+    "feats": [
+     "Boda, tuk tuk or vehicle",
+     "Shopper picks the rider",
+     "Pays the rider on delivery"
+    ]
+   }
+  ],
+  "planNote": "<b>How you start:</b> sign up, add products and photos in the back office, switch the shop live, then print your shop QR code for the counter, the door and WhatsApp. If a monthly fee invoice stays unpaid, only the online shop pauses; your till keeps working.",
+  "url": "https://zarodashop.com/signup?plan=online",
+  "cta": "Open your shop free"
+ },
+ {
+  "slug": "school-suppliers",
+  "file": "07-Zaroda-POS-School-Suppliers",
+  "eyebrow": "Zaroda POS · School suppliers: books, uniforms, food, stationery",
+  "headline": "Find school tenders, deliver against LPOs, <em>and know which school owes you.</em>",
+  "quote": false,
+  "sub": "No more writing delivery notes, invoices and receipts by hand. The system makes them, and both you and the school print them.",
+  "sample": "Sinakuru Stationers & Uniforms",
+  "mock": "<div class=\"scr\"><div class=\"pad\"><div class=\"kpis\">\n      <div class=\"kpi\"><small>Open LPOs</small><b>7</b><em>3 to deliver this week</em></div><div class=\"kpi\"><small>Owed by schools</small><b>186,400</b><em class=\"bad\">2 over 60 days</em></div><div class=\"kpi\"><small>Delivered this term</small><b>23</b><em>all signed for</em></div></div></div></div>\n    <div class=\"scr\"><div class=\"bar\">Tender adverts from schools</div><table>\n      <tr><th>School</th><th>Wants</th><th>Closes</th><th></th></tr>\n      <tr><td>Sinakuru Junior School</td><td>Exercise books, chalk</td><td>15 Dec</td><td><span class=\"pill gold\">quote</span></td></tr>\n      <tr><td>Oyani Mixed Secondary</td><td>Uniforms, 120 sets</td><td>19 Dec</td><td><span class=\"pill gold\">quote</span></td></tr>\n</table></div>\n    <div class=\"scr\"><div class=\"bar\">LPO-0219 · Sinakuru Junior School <i>✓ received and checked by the school</i></div><table>\n      <tr><th>Item</th><th class=\"r\">Ordered</th><th class=\"r\">Delivered</th><th class=\"r\">KES</th></tr>\n      <tr><td>Exercise books A4 96pg</td><td class=\"r\">600</td><td class=\"r\">600</td><td class=\"r\">33,000</td></tr>\n      <tr><td>Chalk, white (box)</td><td class=\"r\">40</td><td class=\"r\">40</td><td class=\"r\">4,800</td></tr>\n      <tr class=\"tot\"><td>Total</td><td></td><td></td><td class=\"r\">37,800</td></tr><tr><td colspan=\"3\">Paid by cheque No. 004512, Equity Bank, 20 Dec</td><td class=\"r\"><span class=\"pill ok\">cleared</span></td></tr></table>\n      <div class=\"pad\" style=\"padding-top:1mm;font-size:7.4pt;line-height:1.65\"><b style=\"color:var(--navy)\">Made by the system, nothing handwritten:</b><br>\n        <span class=\"pill ok\">✓ Quote</span> <span class=\"pill ok\">✓ Delivery note</span> <span class=\"pill ok\">✓ Invoice</span> <span class=\"pill ok\">✓ Receipt</span> <span class=\"pill ok\">✓ Credit note</span><br>\n        <span class=\"pill gold\">🖨 Supplier prints</span> <span class=\"pill gold\">🖨 School prints the same copy</span></div></div>",
+  "gets": [
+   "<b>Tender adverts from schools</b> come to you; reply with a quote",
+   "<b>School price list</b> apart from shop prices; <b>a contract per school</b>: used, left, profit",
+   "<b>LPOs and deliveries</b>, stock held for confirmed orders",
+   "<b>No more handwriting</b>: delivery notes, invoices and receipts are made by the system, and <b>both you and the school print them</b>",
+   "<b>The school confirms receipt</b> online",
+   "<b>Receive cheques</b>, bank transfers, M-Pesa, withholding tax; bounced cheques handled",
+   "<b>Who owes you</b>: school by school, oldest first"
+  ],
+  "steps": [
+   [
+    "Scan the QR",
+    "Start your free 14-day trial in 2 minutes."
+   ],
+   [
+    "Load your stock",
+    "Import products from Excel, or let us do it at setup."
+   ],
+   [
+    "Add your schools",
+    "Set your school price list and each school's contract."
+   ],
+   [
+    "Sell and watch",
+    "See sales, profit and stock on your phone, anywhere."
+   ]
+  ],
+  "plans": [
+   {
+    "name": "School Supplier",
+    "popular": true,
+    "price": "12,000",
+    "per": "/year",
+    "alt": "or 2 termly payments of 6,000",
+    "feats": [
+     "Up to 2 devices",
+     "1 branch",
+     "Tenders, LPOs, deliveries",
+     "M-Pesa STK push"
+    ]
+   },
+   {
+    "name": "Standard",
+    "price": "35,000",
+    "per": "/year",
+    "alt": "or 3,500/month",
+    "feats": [
+     "Up to 3 devices",
+     "1 branch",
+     "M-Pesa STK push",
+     "Works offline"
+    ]
+   },
+   {
+    "name": "Business",
+    "price": "75,000",
+    "per": "/year",
+    "alt": "or 7,500/month",
+    "feats": [
+     "Up to 10 devices",
+     "Up to 3 branches",
+     "M-Pesa STK push",
+     "Works offline"
+    ]
+   },
+   {
+    "name": "Online Shop",
+    "price": "0",
+    "per": "/month",
+    "alt": "Shopper pays a 3% fee",
+    "feats": [
+     "Sell your till stock online",
+     "M-Pesa straight to you",
+     "Riders with delivery code"
+    ],
+    "popular": "Add-on"
+   }
+  ],
+  "planNote": "School Supplier is paid yearly: <b>half in Term 1, the rest by Term 2</b>, or all at once. Bigger suppliers choose Standard or Business. <b>Free 14-day trial.</b>",
+  "url": "https://zarodashop.com/signup?plan=school-supplier",
+  "cta": "Start your free trial"
+ },
+ {
+  "slug": "already-have-a-pos",
+  "file": "14-Zaroda-Online-Shop-For-Shops-With-A-POS",
+  "eyebrow": "Zaroda Online Shop · for shops that already have a POS",
+  "headline": "&ldquo;Why must I come to your shop to see your stock, when I have <em>M-Pesa on my phone</em> and <em>riders everywhere?</em>&rdquo;",
+  "quote": true,
+  "sub": "Your customers are already asking. <b>Keep your POS and answer them for KES 0:</b> your stock goes online, they pay you by M-Pesa, and a rider brings it.",
+  "sample": "Sinakuru Supermarket, on another POS",
+  "mock": "<div class=\"row\"><div><div class=\"scr\"><div class=\"bar\">Synced from your POS <i>today 06:00</i></div><div class=\"pad\">\n      <div class=\"kpis\"><div class=\"kpi\"><small>Items checked</small><b>1,240</b><em>all matched</em></div><div class=\"kpi\"><small>Stock counts</small><b>37</b><em>updated</em></div><div class=\"kpi\"><small>Prices</small><b>4</b><em>changed</em></div></div></div>\n      <table><tr><th>Item</th><th class=\"r\">Was</th><th class=\"r\">Now</th></tr>\n      <tr><td>Sugar 2kg · stock</td><td class=\"r\">54</td><td class=\"r\">6</td></tr>\n      <tr><td>Unga 2kg · stock</td><td class=\"r\">80</td><td class=\"r\">19</td></tr>\n      <tr><td>Cooking oil 1L · price</td><td class=\"r\">320</td><td class=\"r\">330</td></tr>\n      <tr><td>Milk 500ml · stock</td><td class=\"r\">0</td><td class=\"r\">120</td></tr></table>\n      <div class=\"pad\" style=\"padding-top:0\"><div class=\"alert ok\">Checked first, then applied. Each change is kept as a stock count, never a silent overwrite.</div></div></div>\n</div>\n      <div class=\"phone\"><div class=\"top\">shop.zarodashop.com</div><div class=\"tt\">Sinakuru Supermarket</div><div class=\"mut\">Open · delivery in town</div>\n      <div class=\"it\"><span>Unga 2kg ×2</span><b>360</b></div><div class=\"it\"><span>Milk 500ml ×3</span><b>195</b></div><div class=\"it\"><span>Sugar 2kg ×1</span><b>330</b></div>\n      <div class=\"it\"><span>Goods</span><b>885</b></div><div class=\"it\"><span>Convenience fee 3%</span><b>27</b></div><div class=\"it\"><b>Pay now</b><b>912</b></div>\n      <div class=\"btn\">Pay with M-Pesa</div><div class=\"mut\">Only stock you have is shown.</div></div></div>",
+  "gets": [
+   "<b>Keep your current till</b>: no new machines, no retraining",
+   "<b>Shop live the day you sign up</b>: your own link, QR code and the Zaroda Marketplace",
+   "<b>Stock and prices in step</b> with your POS, by spreadsheet or automatically",
+   "<b>Paid straight to you</b> by M-Pesa (your Paybill, Till or Tuma)",
+   "<b>Pickup or delivery</b> by your riders or Zaroda's riders, with a 4-digit code",
+   "<b>No monthly fee, no commission</b>: the shopper pays a 3% fee",
+   "<b>Switch later if you like</b>: items, customers and suppliers imported from QuickBooks POS or Excel"
+  ],
+  "steps": [
+   [
+    "Sign up free",
+    "Tick \"I already have a POS\". No card needed."
+   ],
+   [
+    "Add your products",
+    "Export from your POS to Excel and upload it."
+   ],
+   [
+    "Keep stock in step",
+    "Upload daily, or connect your POS once with a sync key."
+   ],
+   [
+    "Share your shop",
+    "Link and QR at the counter, the door and on WhatsApp."
+   ]
+  ],
+  "plans": [
+   {
+    "name": "Online Shop only",
+    "popular": "Free",
+    "price": "0",
+    "per": "/month",
+    "alt": "keep your current POS",
+    "feats": [
+     "No tills, no monthly fee",
+     "Shop live from day one",
+     "Stock and price sync"
+    ]
+   },
+   {
+    "name": "Convenience fee",
+    "price": "3%",
+    "per": " shopper pays",
+    "alt": "on top of the order",
+    "feats": [
+     "Nothing taken from your price",
+     "You send the day's total by M-Pesa",
+     "Reminders sent for you"
+    ]
+   },
+   {
+    "name": "Delivery",
+    "price": "0%",
+    "per": " commission",
+    "alt": "riders quote per job",
+    "feats": [
+     "Boda, tuk tuk or vehicle",
+     "Shopper picks the rider",
+     "Pays the rider on delivery"
+    ]
+   },
+   {
+    "name": "Ready to switch?",
+    "price": "10,000",
+    "per": "/year",
+    "alt": "Zaroda POS Basic, or 1,000/month",
+    "feats": [
+     "Till and shop share stock",
+     "Free setup on yearly plans",
+     "Your data imported for you"
+    ]
+   }
+  ],
+  "planNote": "Online Shop only is for <b>retail shops</b>: supermarkets, minimarts, hardware, agrovets, wines and spirits, electronics. If a monthly fee invoice stays unpaid, only the online shop pauses.",
+  "url": "https://zarodashop.com/signup?plan=online",
+  "cta": "Open your shop free"
+ }
+]

@@ -1,0 +1,10 @@
+.ind-metal, .ind-h1 em { background: linear-gradient(180deg, #f6e08a 0%, #e2c158 38%, #d4af37 55%, #b38b22 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ind-h1 em { font-style: inherit; }
+.ind-sub b { color: #fff; }
+.ind-get b { color: var(--foreground); }
+/* The sample screens are laid out in millimetres, as on the printed flyer: scale them to the column. */
+.ind-mock { width: 108mm; zoom: 0.74; }
+@media (min-width: 420px) { .ind-mock { zoom: 0.86; } }
+@media (min-width: 640px) { .ind-mock { zoom: 1.25; } }
+@media (min-width: 1024px) { .ind-mock { zoom: 1.12; } }
+@media (min-width: 1200px) { .ind-mock { zoom: 1.2; } }
