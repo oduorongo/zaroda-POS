@@ -20,6 +20,7 @@ import { getTenantStore } from '../common/tenant/tenant-context';
 import { ConnectDeviceDto, UpdateEtimsSettingsDto } from './dto/etims.dto';
 import { EtimsClient } from './etims.client';
 import { onlineSaleClientId, splitTaxInPrice } from '../online-orders/online-order-sale';
+import { waitingWhere } from './etims-own-till.service';
 import {
   classifyResult,
   explainResult,
@@ -111,6 +112,10 @@ export class EtimsSettingsService {
                 AND NOT EXISTS (SELECT 1 FROM etims_documents d WHERE d."organizationId" = s."organizationId" AND d."sourceKey" = 'SALE:' || s.id)`
           )[0].n
         : 0;
+      const ownTillWaiting =
+        setting?.ownTillOnline && setting.ownTillStartAt
+          ? await tx.onlineOrder.count({ where: waitingWhere(setting.ownTillStartAt) })
+          : 0;
       return {
         enabled: setting?.enabled ?? false,
         environment: setting?.environment ?? 'SANDBOX',
@@ -118,6 +123,9 @@ export class EtimsSettingsService {
         salesStartAt: setting?.salesStartAt ?? null,
         onlineSalesOnly: setting?.onlineSalesOnly ?? false,
         kraAppMode: setting?.kraAppMode ?? false,
+        ownTillOnline: setting?.ownTillOnline ?? false,
+        ownTillStartAt: setting?.ownTillStartAt ?? null,
+        ownTillWaiting,
         onlineShop: store?.addonActive ?? false,
         unsentOnlineSales,
         tin: setting?.tin ?? null,
@@ -179,6 +187,13 @@ export class EtimsSettingsService {
             ? "Sales are already sent to KRA from ZARODA. Stop sending sales before issuing invoices on KRA's app."
             : "Invoices are issued on KRA's app. Turn that off before sending sales to KRA from ZARODA.",
         );
+      // the online shop's sales are reported by one system only: the shop's own till, or ZARODA
+      if ((dto.ownTillOnline ?? before?.ownTillOnline) === true && (dto.sendSales ?? before?.sendSales) === true)
+        throw new BadRequestException(
+          dto.ownTillOnline
+            ? 'Sales are already sent to KRA from ZARODA. Stop sending sales before handing your online sales to your own till system.'
+            : 'Your own till system reports your online sales to KRA. Turn that off before sending sales from ZARODA, or KRA would get them twice.',
+        );
       const data = {
         ...(dto.enabled !== undefined ? { enabled: dto.enabled } : {}),
         // switching sending on starts the clock: only sales made from now on are ever sent
@@ -186,6 +201,8 @@ export class EtimsSettingsService {
         ...(dto.sendSales === true && !before?.sendSales ? { salesStartAt: new Date(), stockScannedAt: null } : {}),
         ...(dto.onlineSalesOnly !== undefined ? { onlineSalesOnly: dto.onlineSalesOnly } : {}),
         ...(dto.kraAppMode !== undefined ? { kraAppMode: dto.kraAppMode } : {}),
+        ...(dto.ownTillOnline !== undefined ? { ownTillOnline: dto.ownTillOnline } : {}),
+        ...(dto.ownTillOnline === true && !before?.ownTillOnline ? { ownTillStartAt: new Date() } : {}),
         // back to sending everything: stock changes are reported from now on, not those made while only online sales were sent
         ...(dto.onlineSalesOnly === false && before?.onlineSalesOnly ? { stockScannedAt: new Date() } : {}),
         ...(tin !== undefined ? { tin } : {}),
@@ -207,6 +224,7 @@ export class EtimsSettingsService {
           sendSales: before?.sendSales ?? false,
           onlineSalesOnly: before?.onlineSalesOnly ?? false,
           kraAppMode: before?.kraAppMode ?? false,
+          ownTillOnline: before?.ownTillOnline ?? false,
         },
         after: data,
       });

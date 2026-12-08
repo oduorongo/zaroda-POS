@@ -100,6 +100,8 @@ export interface Order {
   practice?: boolean;
   paymentDeadline: string;
   mpesaReceiptNumber: string | null;
+  /** The shop's KRA eTIMS invoice number for this order, once the shop has issued it. */
+  kraInvoiceNo?: string | null;
   lastPaymentError: string | null;
   cancelledBy: string | null;
   cancelReason: string | null;

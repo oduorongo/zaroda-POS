@@ -77,6 +77,7 @@ export function toOrderView(order: OrderWithLines) {
     amountDue: order.amountDue,
     convenienceFee: order.convenienceFee,
     tipAmount: order.tipAmount,
+    kraInvoiceNo: order.kraInvoiceNo,
     commissionRate: Number(order.commissionRate),
     commissionAmount: order.commissionAmount != null ? Number(order.commissionAmount) : null,
     paymentPhone: order.paymentPhone,

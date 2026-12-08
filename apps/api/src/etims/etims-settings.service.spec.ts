@@ -68,6 +68,7 @@ function setup(
         .fn()
         .mockImplementation(async (a: any) => ((saved.device = a.data), {})),
     },
+    onlineOrder: { count: jest.fn().mockResolvedValue(2) },
     onlineStore: { findFirst: jest.fn().mockResolvedValue(opts.onlineShop ? { addonActive: true } : null) },
     $queryRaw: jest.fn().mockResolvedValue([{ n: 3 }]),
     sale: { findMany: jest.fn().mockResolvedValue(opts.onlineSales ?? []) },
@@ -348,6 +349,27 @@ describe('sending online sales only', () => {
     await inTenant(() => service.update({ onlineSalesOnly: false }));
     expect(saved.setting.update.onlineSalesOnly).toBe(false);
     expect(saved.setting.update.stockScannedAt).toBeInstanceOf(Date);
+  });
+});
+
+describe("online sales reported by the shop's own till", () => {
+  it('starts the clock when switched on', async () => {
+    const { service, saved } = setup({ setting: { enabled: false } });
+    await inTenant(() => service.update({ ownTillOnline: true }));
+    expect(saved.setting.update).toEqual({ ownTillOnline: true, ownTillStartAt: expect.any(Date) });
+  });
+  it('keeps the start when already on', async () => {
+    const { service, saved } = setup({ setting: { ownTillOnline: true, ownTillStartAt: new Date('2026-12-01') } });
+    await inTenant(() => service.update({ ownTillOnline: true }));
+    expect(saved.setting.update).toEqual({ ownTillOnline: true });
+  });
+  it('can never be on while ZARODA sends sales, either way round, so KRA never gets a sale twice', async () => {
+    const sending = setup({ setting: { enabled: true, tin: 'A123456789Z', sendSales: true } });
+    await expect(inTenant(() => sending.service.update({ ownTillOnline: true }))).rejects.toThrow(/Stop sending sales/);
+    const ownTill = setup({ setting: { enabled: true, tin: 'A123456789Z', ownTillOnline: true } });
+    await expect(inTenant(() => ownTill.service.update({ sendSales: true }))).rejects.toThrow(/twice/);
+    expect(sending.saved.setting).toBeUndefined();
+    expect(ownTill.saved.setting).toBeUndefined();
   });
 });
 
