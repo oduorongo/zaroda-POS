@@ -214,7 +214,7 @@ export function DeliveryBox({ orderId, canManage }: { orderId: string; canManage
           </label>
           <label className="flex items-start gap-2">
             <input type="radio" name={`aud-${orderId}`} checked={audience === "EVERYONE"} onChange={() => setAudience("EVERYONE")} className="mt-1" />
-            <span>Anyone - my riders and approved riders from the Zaroda pool</span>
+            <span>Anyone - my riders and riders from the Zaroda pool</span>
           </label>
           <label className="flex items-start gap-2">
             <input type="radio" name={`aud-${orderId}`} checked={audience === "ONE_RIDER"} onChange={() => setAudience("ONE_RIDER")} disabled={ownRiders.length === 0} className="mt-1" />

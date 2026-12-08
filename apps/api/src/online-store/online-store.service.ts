@@ -15,6 +15,7 @@ import { DarajaClient } from './daraja.client';
 import { darajaConnected, gatewayOf, paymentsReady, tumaConnected } from './payment-gateway';
 import { TumaClient } from './tuma.client';
 import { inKenya, normalizeCounties } from '../online-orders/delivery-area';
+import { AuditLogService } from '../common/audit/audit-log.service';
 
 /** Typed counties made proper, or a plain 400 naming the one that is not a county. */
 function countiesOrThrow(texts: string[]): string[] {
@@ -78,6 +79,20 @@ export function publishBlockers(
   return blockers;
 }
 
+/** Businesses whose own app has no online shop (they sell through their own screens). */
+const NO_ONLINE_SHOP = ['RENTAL', 'CONSTRUCTION', 'FARM'];
+
+/**
+ * Why a business cannot switch its own online shop on, or null if it can. The shop is a free add-on, so a business turns
+ * it on itself; a row that exists but is off was switched off by Zaroda (a business can never switch addonActive off),
+ * and only Zaroda turns that back on.
+ */
+export function activationProblem(industryType: string, store: Pick<OnlineStore, 'addonActive'> | null): string | null {
+  if (NO_ONLINE_SHOP.includes(industryType)) return 'The Online Shop is for businesses that sell goods or services from the POS';
+  if (store && !store.addonActive) return 'Zaroda has switched off the Online Shop for this business - contact Zaroda';
+  return null;
+}
+
 @Injectable()
 export class OnlineStoreService {
   constructor(
@@ -85,7 +100,24 @@ export class OnlineStoreService {
     private readonly tuma: TumaClient,
     private readonly daraja: DarajaClient,
     private readonly config: ConfigService,
+    private readonly auditLog: AuditLogService,
   ) {}
+
+  /** The business switching on its own (free) Online Shop. Doing it again is harmless. */
+  async activate() {
+    const { organizationId } = getTenantStore();
+    const store = await this.tenantPrisma.run(async (tx) => {
+      const org = await tx.organization.findUniqueOrThrow({ where: { id: organizationId }, select: { industryType: true } });
+      const current = await tx.onlineStore.findUnique({ where: { organizationId } });
+      const problem = activationProblem(org.industryType, current);
+      if (problem) throw new ForbiddenException(problem);
+      if (current) return current;
+      const created = await tx.onlineStore.create({ data: { organizationId, addonActive: true } });
+      await this.auditLog.logInTx(tx, { action: 'onlineStore.activated', entityType: 'OnlineStore', entityId: created.id, after: { addonActive: true } });
+      return created;
+    });
+    return this.view(store);
+  }
 
   /** A sales team training business: its online shop works in practice mode (checkout pretends to pay, no M-Pesa needed). */
   private async isPractice(organizationId: string): Promise<boolean> {
@@ -104,15 +136,15 @@ export class OnlineStoreService {
       tx.onlineStore.findUnique({ where: { organizationId } }),
     );
     const practice = await this.isPractice(organizationId);
-    return { ...toTenantView(store), practice, publishBlockers: store ? publishBlockers(store, practice) : [] };
+    return { ...toTenantView(store), switchedOffByZaroda: !!store && !store.addonActive, practice, publishBlockers: store ? publishBlockers(store, practice) : [] };
   }
 
-  /** The row only exists once a platform admin has enabled the add-on - a tenant can't create it. */
+  /** The row exists once the business (activate) or a platform admin has switched the add-on on. */
   private async requireActiveStore(tx: TenantTx, organizationId: string) {
     const store = await tx.onlineStore.findUnique({ where: { organizationId } });
     if (!store?.addonActive) {
       throw new ForbiddenException(
-        'The Online Shop add-on is not active for this business - contact Zaroda to enable it',
+        'Switch on your Online Shop first (Settings > Online Shop) - it is free',
       );
     }
     return store;
