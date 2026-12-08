@@ -1,5 +1,10 @@
 # Changelog
 
+## eTIMS: the own-till setting shows for every business (2026-12-08)
+
+- **My other till system reports my online sales to KRA** is now always on the eTIMS page, so it can be found. Without the online shop it is greyed out, with a note to ask Zaroda to switch the online shop on. A business that already has it on can still untick it.
+- Text and layout only. No DB step, no API change.
+
 ## Guides: own-till eTIMS, bills for received goods, bounced cheques (2026-12-08)
 
 - Shop guide: **Your other till reports your online sales** (KRA eTIMS), a pointer from Online orders, and recording the bill for a delivery already received (**Record the bill for this delivery**), with why goods bills should not be typed in on Supplier bills.
