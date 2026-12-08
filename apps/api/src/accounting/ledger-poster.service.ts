@@ -32,6 +32,7 @@ import {
   SaleLineCents,
   leaseEndDraft,
   saleTaxCents,
+  schoolChargeDraft,
   schoolReceiptDraft,
   openingReceivableDraft,
   openingPayableDraft,
@@ -358,6 +359,18 @@ export class LedgerPosterService {
         const i = await tx.supplierInvoice.findUnique({ where: { id }, include: { school: { select: { name: true } } } });
         if (!i || !i.isOpening || i.status === 'VOID') return null;
         return openingReceivableDraft({ date: openingDay(i.issueDate, c.startDay), reference: i.invoiceNumber, party: i.school.name, amountCents: toCents(i.total) });
+      },
+    },
+    {
+      type: 'SCHOOL_CHARGE',
+      candidates: async (tx, c) => [
+        ...(await ids(tx, Prisma.sql`SELECT t.id FROM supplier_invoices t WHERE t."bouncedPaymentId" IS NOT NULL AND t."issueDate" >= ${c.sinceDay} AND t.status::text <> 'VOID' AND ${unposted('SCHOOL_CHARGE')} ORDER BY t."createdAt" LIMIT ${BATCH}`)),
+        ...(await ids(tx, postedWhere('SCHOOL_CHARGE', 'supplier_invoices', Prisma.sql`t.status::text = 'VOID'`))),
+      ],
+      draft: async (tx, id, c) => {
+        const i = await tx.supplierInvoice.findUnique({ where: { id }, include: { school: { select: { name: true } } } });
+        if (!i || !i.bouncedPaymentId || i.status === 'VOID' || i.issueDate < c.start) return null;
+        return schoolChargeDraft({ date: dateKey(i.issueDate), reference: i.invoiceNumber, school: i.school.name, amountCents: toCents(i.total) });
       },
     },
     {

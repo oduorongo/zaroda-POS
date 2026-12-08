@@ -897,6 +897,20 @@ export class BouncePaymentDto {
   @MinLength(3)
   @MaxLength(200)
   reason!: string;
+
+  /** What the bank charged us for the bounce: recorded as a bank-charges expense. */
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(1_000_000)
+  @IsOptional()
+  bankCharge?: number;
+
+  /** A bounced-cheque fee charged to the school: added to its account as its own invoice. */
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(1_000_000)
+  @IsOptional()
+  fee?: number;
 }
 
 export class VoidInvoiceDto {

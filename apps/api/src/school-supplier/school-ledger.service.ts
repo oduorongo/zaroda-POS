@@ -211,7 +211,7 @@ export class SchoolLedgerService {
         date: day(i.issueDate),
         kind: 'INVOICE' as const,
         reference: i.invoiceNumber,
-        description: `${i.isOpening ? 'Balance brought forward' : 'Invoice'}, due ${day(i.dueDate)}`,
+        description: `${i.isOpening ? 'Balance brought forward' : i.bouncedPaymentId ? 'Bounced cheque fee' : 'Invoice'}, due ${day(i.dueDate)}`,
         debit: Number(i.total),
         credit: 0,
         at: i.createdAt.getTime(),

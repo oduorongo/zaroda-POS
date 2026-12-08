@@ -25,6 +25,7 @@ import {
   saleDraft,
   schoolReceiptDraft,
   openingReceivableDraft,
+  schoolChargeDraft,
   openingPayableDraft,
   stockCountDraft,
   leaseEndDraft,
@@ -199,6 +200,13 @@ describe('other sources', () => {
     expect(amount(owing, 'AP')).toBe(-400);
     expect(amount(owing, 'OPENING_BALANCE')).toBe(400);
     expect(amount(owing, 'INVENTORY')).toBe(0);
+  });
+  it('a bounced-cheque fee charged to a school: owed, as other income (not a sale)', () => {
+    const fee = schoolChargeDraft({ date: 'd', reference: 'INV-9', school: 'S', amountCents: 2000 });
+    expect(amount(fee, 'AR')).toBe(2000);
+    expect(amount(fee, 'OTHER_INCOME')).toBe(-2000);
+    expect(amount(fee, 'SALES')).toBe(0);
+    expect(fee.memo).toContain('Bounced cheque fee');
   });
   it('bad debts: a write-off and a change in the amount set aside, up or down', () => {
     expect(amount(writeOffDraft({ date: 'd', reference: 'INV', amountCents: 300 }), 'BAD_DEBTS')).toBe(300);
