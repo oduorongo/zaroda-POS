@@ -6,6 +6,7 @@
 - **No Zaroda approval for riders**: a rider who signs up is active once their name, phone and vehicle are filled in; riders signed up by a sales team are active at once. Zaroda can still suspend a rider and re-activate one (Platform Admin > Riders). Wording updated in the rider portal, Team app, Platform Admin and guides.
 - **Flyers and pages**: new flyer 16 for school uniform makers (tailor jobs, hand-ins, tailor pay, uniform sets, schools) with its page at /industries/school-uniforms; sign-up link `?plan=school-supplier&type=uniforms` picks School uniforms. All POS flyers now show the Online Shop as a free add-on with your own riders and drivers.
 - **Flyers page** in the ZARODA Team app (/team/flyers) and **Marketing** in Platform Admin: every flyer, the WhatsApp status pictures and the door sticker, with Share, Save and PDF.
+- **School invoices & payments on a phone**: the tab row scrolls sideways instead of widening the page (which made the phone zoom out), amounts stay on the right of each school, receipt numbers no longer break, and the "did not clear" form uses the full width.
 - DB step: data migration `20270208100000_riders_without_approval` activates riders already waiting with a complete profile. No schema change.
 
 ## Guides: own-till eTIMS, bills for received goods, bounced cheques (2026-12-08)

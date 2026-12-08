@@ -470,7 +470,7 @@ export default function SchoolMoneyPage() {
     <div className="min-h-screen bg-background text-foreground">
       <Nav session={session} />
       <PageHeader />
-      <main className="mx-auto max-w-4xl space-y-4 p-6">
+      <main className="mx-auto max-w-4xl space-y-4 p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-xl font-bold">School invoices &amp; payments</h1>
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
@@ -483,15 +483,15 @@ export default function SchoolMoneyPage() {
           <div className="grid grid-cols-3 gap-3 text-center">
             <div className="rounded-lg border border-border bg-surface p-3">
               <p className="text-xs text-secondary-500">Schools owe you</p>
-              <p className="font-mono text-lg font-bold">{kes(receivables.totals.owed)}</p>
+              <p className="font-mono text-base font-bold sm:text-lg">{kes(receivables.totals.owed)}</p>
             </div>
             <div className="rounded-lg border border-border bg-surface p-3">
               <p className="text-xs text-secondary-500">Of that, late</p>
-              <p className="font-mono text-lg font-bold text-red-400">{kes(receivables.totals.overdue)}</p>
+              <p className="font-mono text-base font-bold sm:text-lg text-red-400">{kes(receivables.totals.overdue)}</p>
             </div>
             <div className="rounded-lg border border-border bg-surface p-3">
               <p className="text-xs text-secondary-500">Paid in advance</p>
-              <p className="font-mono text-lg font-bold text-green-400">{kes(receivables.totals.credit)}</p>
+              <p className="font-mono text-base font-bold sm:text-lg text-green-400">{kes(receivables.totals.credit)}</p>
             </div>
           </div>
         )}
@@ -633,7 +633,7 @@ export default function SchoolMoneyPage() {
         )}
 
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex gap-2">
+          <div className="-mx-4 flex w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:w-auto sm:flex-wrap sm:px-0">
             {(
               [
                 ["owing", "Who owes"],
@@ -646,7 +646,7 @@ export default function SchoolMoneyPage() {
                 ["baddebts", `Bad debts${bd && bd.pendingWriteOffs > 0 ? ` (${bd.pendingWriteOffs})` : ""}`],
               ] as [Tab, string][]
             ).map(([key, label]) => (
-              <button key={key} onClick={() => setTab(key)} className={`rounded-full border px-3 py-1 text-sm ${tab === key ? "border-primary-600 bg-primary-600 text-white" : "border-border hover:bg-secondary-500/10"}`}>
+              <button key={key} onClick={() => setTab(key)} className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-sm ${tab === key ? "border-primary-600 bg-primary-600 text-white" : "border-border hover:bg-secondary-500/10"}`}>
                 {label}
               </button>
             ))}
@@ -667,13 +667,13 @@ export default function SchoolMoneyPage() {
             <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
               {receivables?.rows.map((r) => (
                 <li key={r.schoolId} className="space-y-1 p-3 text-sm">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
                       <p className="font-semibold">{r.name}</p>
                       <p className="text-xs text-secondary-500">{r.openInvoices} unpaid {r.openInvoices === 1 ? "invoice" : "invoices"}</p>
                     </div>
-                    <div className="text-right">
-                      <p className="font-mono text-base font-bold">{kes(r.owed)}</p>
+                    <div className="shrink-0 text-right">
+                      <p className="shrink-0 whitespace-nowrap font-mono text-base font-bold">{kes(r.owed)}</p>
                       {r.overdue > 0 && <p className="text-xs text-red-400">{kes(r.overdue)} late</p>}
                       {r.credit > 0 && <p className="text-xs text-green-400">{kes(r.credit)} paid in advance</p>}
                     </div>
@@ -706,10 +706,10 @@ export default function SchoolMoneyPage() {
             <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
               {overdue?.rows.map((r) => (
                 <li key={r.id} className="space-y-2 p-3 text-sm">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
                       <p className="font-semibold">
-                        {r.school.name} <span className="font-mono text-xs text-secondary-500">{r.invoiceNumber}</span>
+                        {r.school.name} <span className="whitespace-nowrap font-mono text-xs text-secondary-500">{r.invoiceNumber}</span>
                       </p>
                       <p className="text-xs text-secondary-500">
                         due {r.dueDate} · <span className="text-red-400">{r.daysLate} {r.daysLate === 1 ? "day" : "days"} late</span> · {r.school.contactName ? `${r.school.contactName} ` : ""}{r.school.phone}
@@ -721,8 +721,8 @@ export default function SchoolMoneyPage() {
                       </p>
                       {r.note && <p className="mt-1 text-xs text-secondary-600">Note: {r.note}</p>}
                     </div>
-                    <div className="text-right">
-                      <p className="font-mono text-base font-bold">{kes(r.balance)}</p>
+                    <div className="shrink-0 text-right">
+                      <p className="shrink-0 whitespace-nowrap font-mono text-base font-bold">{kes(r.balance)}</p>
                       <p className="mt-1 flex justify-end gap-3 text-xs">
                         <Link href={`/school-print/invoice/${r.id}`} target="_blank" className="text-primary-600 hover:underline">Invoice</Link>
                         {canEdit && (
@@ -809,10 +809,10 @@ export default function SchoolMoneyPage() {
             {invoices && invoices.length === 0 && <p className="rounded-lg border border-border bg-surface p-4 text-sm text-secondary-500">No invoices yet. They are made when you deliver an order.</p>}
             <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
               {invoices?.map((i) => (
-                <li key={i.id} className="flex flex-wrap items-start justify-between gap-2 p-3 text-sm">
-                  <div>
+                <li key={i.id} className="flex items-start justify-between gap-3 p-3 text-sm">
+                  <div className="min-w-0 flex-1">
                     <p className="font-semibold">
-                      {i.school.name} <span className="font-mono text-xs text-secondary-500">{i.invoiceNumber}</span>
+                      {i.school.name} <span className="whitespace-nowrap font-mono text-xs text-secondary-500">{i.invoiceNumber}</span>
                       {i.isOpening && <span className="ml-1 rounded bg-warning-50 px-1.5 py-0.5 text-xs font-normal text-warning-700">Opening balance</span>}
                       {i.bounceFee && <span className="ml-1 rounded bg-warning-50 px-1.5 py-0.5 text-xs font-normal text-warning-700">Bounced cheque fee</span>}
                     </p>
@@ -826,7 +826,7 @@ export default function SchoolMoneyPage() {
                       {canEdit && i.status !== "VOID" && <button onClick={() => void openCredit(i)} className="text-primary-600 hover:underline">Credit note</button>}
                     </p>
                   </div>
-                  <div className="text-right">
+                  <div className="shrink-0 text-right">
                     <span className={`rounded px-2 py-0.5 text-xs ${INVOICE_TONE[i.status]}`}>{INVOICE_LABEL[i.status]}</span>
                     <p className="mt-1 font-mono font-semibold">{kes(i.total)}</p>
                     {i.status !== "VOID" && (i.amountPaid > 0 || i.creditAmount > 0) && <p className="text-xs text-secondary-500">{i.amountPaid > 0 ? `paid ${kes(i.amountPaid)} · ` : ""}{i.creditAmount > 0 ? `credited ${kes(i.creditAmount)} · ` : ""}owes {kes(i.balance)}</p>}
@@ -906,15 +906,15 @@ export default function SchoolMoneyPage() {
               <div className="grid grid-cols-3 gap-3 text-center">
                 <div className="rounded-lg border border-border bg-surface p-3">
                   <p className="text-xs text-secondary-500">Withheld by schools</p>
-                  <p className="font-mono text-lg font-bold">{kes(wht.totals.withheld)}</p>
+                  <p className="font-mono text-base font-bold sm:text-lg">{kes(wht.totals.withheld)}</p>
                 </div>
                 <div className="rounded-lg border border-border bg-surface p-3">
                   <p className="text-xs text-secondary-500">With a certificate</p>
-                  <p className="font-mono text-lg font-bold text-green-400">{kes(wht.totals.withCertificate)}</p>
+                  <p className="font-mono text-base font-bold sm:text-lg text-green-400">{kes(wht.totals.withCertificate)}</p>
                 </div>
                 <div className="rounded-lg border border-border bg-surface p-3">
                   <p className="text-xs text-secondary-500">Waiting for a certificate</p>
-                  <p className="font-mono text-lg font-bold text-red-400">{kes(wht.totals.withoutCertificate)}</p>
+                  <p className="font-mono text-base font-bold sm:text-lg text-red-400">{kes(wht.totals.withoutCertificate)}</p>
                 </div>
               </div>
             )}
@@ -922,10 +922,10 @@ export default function SchoolMoneyPage() {
             {wht && wht.rows.length === 0 && <p className="rounded-lg border border-border bg-surface p-4 text-sm text-secondary-500">No tax has been withheld yet. When a school pays, tick &quot;the school also kept back withholding tax&quot; on the payment.</p>}
             <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
               {wht?.rows.map((r) => (
-                <li key={r.id} className="flex flex-wrap items-start justify-between gap-2 p-3 text-sm">
-                  <div>
+                <li key={r.id} className="flex items-start justify-between gap-3 p-3 text-sm">
+                  <div className="min-w-0 flex-1">
                     <p className="font-semibold">
-                      {r.school.name} <span className="font-mono text-xs text-secondary-500">{r.receiptNumber}</span>
+                      {r.school.name} <span className="whitespace-nowrap font-mono text-xs text-secondary-500">{r.receiptNumber}</span>
                     </p>
                     <p className="text-xs text-secondary-500">Withheld {r.receivedOn}</p>
                     <p className="mt-1 flex flex-wrap items-center gap-3 text-xs">
@@ -956,7 +956,7 @@ export default function SchoolMoneyPage() {
                       )}
                     </p>
                   </div>
-                  <p className="font-mono font-semibold">{kes(r.amount)}</p>
+                  <p className="shrink-0 whitespace-nowrap font-mono font-semibold">{kes(r.amount)}</p>
                 </li>
               ))}
             </ul>
@@ -969,19 +969,19 @@ export default function SchoolMoneyPage() {
               <div className="grid grid-cols-2 gap-3 text-center sm:grid-cols-4">
                 <div className="rounded-lg border border-border bg-surface p-3">
                   <p className="text-xs text-secondary-500">Held back by schools</p>
-                  <p className="font-mono text-lg font-bold">{kes(ret.totals.held)}</p>
+                  <p className="font-mono text-base font-bold sm:text-lg">{kes(ret.totals.held)}</p>
                 </div>
                 <div className="rounded-lg border border-border bg-surface p-3">
                   <p className="text-xs text-secondary-500">Ready to ask for</p>
-                  <p className="font-mono text-lg font-bold text-amber-400">{kes(ret.totals.dueForRelease)}</p>
+                  <p className="font-mono text-base font-bold sm:text-lg text-amber-400">{kes(ret.totals.dueForRelease)}</p>
                 </div>
                 <div className="rounded-lg border border-border bg-surface p-3">
                   <p className="text-xs text-secondary-500">Disputed</p>
-                  <p className="font-mono text-lg font-bold text-red-400">{kes(ret.totals.disputed)}</p>
+                  <p className="font-mono text-base font-bold sm:text-lg text-red-400">{kes(ret.totals.disputed)}</p>
                 </div>
                 <div className="rounded-lg border border-border bg-surface p-3">
                   <p className="text-xs text-secondary-500">Released so far</p>
-                  <p className="font-mono text-lg font-bold text-green-400">{kes(ret.totals.released)}</p>
+                  <p className="font-mono text-base font-bold sm:text-lg text-green-400">{kes(ret.totals.released)}</p>
                 </div>
               </div>
             )}
@@ -995,10 +995,10 @@ export default function SchoolMoneyPage() {
                 .filter((r) => retShowAll || r.held > 0)
                 .map((r) => (
                   <li key={r.invoiceId} className="space-y-1 p-3 text-sm">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
                         <p className="font-semibold">
-                          {r.school.name} <span className="font-mono text-xs text-secondary-500">{r.invoiceNumber}</span>
+                          {r.school.name} <span className="whitespace-nowrap font-mono text-xs text-secondary-500">{r.invoiceNumber}</span>
                           {r.contract && <span className="ml-2 text-xs text-secondary-500">{r.contract.contractNumber}</span>}
                         </p>
                         <p className="text-xs text-secondary-500">
@@ -1014,8 +1014,8 @@ export default function SchoolMoneyPage() {
                           {r.note && <span className="ml-2 text-secondary-500">{r.note}</span>}
                         </p>
                       </div>
-                      <div className="text-right">
-                        <p className="font-mono font-semibold">{kes(r.held)}</p>
+                      <div className="shrink-0 text-right">
+                        <p className="shrink-0 whitespace-nowrap font-mono font-semibold">{kes(r.held)}</p>
                         <p className="text-xs text-secondary-500">of {kes(r.retained)} held</p>
                       </div>
                     </div>
@@ -1099,19 +1099,19 @@ export default function SchoolMoneyPage() {
               <div className="grid grid-cols-2 gap-3 text-center sm:grid-cols-4">
                 <div className="rounded-lg border border-border bg-surface p-3">
                   <p className="text-xs text-secondary-500">Set aside for bad debts</p>
-                  <p className="font-mono text-lg font-bold">{kes(bd.provision.total)}</p>
+                  <p className="font-mono text-base font-bold sm:text-lg">{kes(bd.provision.total)}</p>
                 </div>
                 <div className="rounded-lg border border-border bg-surface p-3">
                   <p className="text-xs text-secondary-500">Overdue</p>
-                  <p className="font-mono text-lg font-bold text-amber-400">{kes(bd.provision.overdue)}</p>
+                  <p className="font-mono text-base font-bold sm:text-lg text-amber-400">{kes(bd.provision.overdue)}</p>
                 </div>
                 <div className="rounded-lg border border-border bg-surface p-3">
                   <p className="text-xs text-secondary-500">Written off so far</p>
-                  <p className="font-mono text-lg font-bold text-red-400">{kes(bd.writtenOffToDate)}</p>
+                  <p className="font-mono text-base font-bold sm:text-lg text-red-400">{kes(bd.writtenOffToDate)}</p>
                 </div>
                 <div className="rounded-lg border border-border bg-surface p-3">
                   <p className="text-xs text-secondary-500">Waiting for approval</p>
-                  <p className="font-mono text-lg font-bold">{bd.pendingWriteOffs}</p>
+                  <p className="font-mono text-base font-bold sm:text-lg">{bd.pendingWriteOffs}</p>
                 </div>
               </div>
             )}
@@ -1288,10 +1288,10 @@ export default function SchoolMoneyPage() {
                 <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
                   {writeOffs.map((w) => (
                     <li key={w.id} className="space-y-1 p-3 text-sm">
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div>
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0 flex-1">
                           <p className="font-semibold">
-                            {w.school.name} <span className="font-mono text-xs text-secondary-500">{w.invoice.invoiceNumber}</span>
+                            {w.school.name} <span className="whitespace-nowrap font-mono text-xs text-secondary-500">{w.invoice.invoiceNumber}</span>
                           </p>
                           <p className="text-xs text-secondary-500">
                             {w.reason} · asked by {w.requestedByName ?? "-"}
@@ -1300,8 +1300,8 @@ export default function SchoolMoneyPage() {
                           {w.overrideReason && <p className="text-xs text-amber-300">Approved by the person who asked: {w.overrideReason}</p>}
                           {w.reversalReason && <p className="text-xs text-secondary-500">Put back: {w.reversalReason}</p>}
                         </div>
-                        <div className="text-right">
-                          <p className="font-mono font-semibold">{kes(w.amount)}</p>
+                        <div className="shrink-0 text-right">
+                          <p className="shrink-0 whitespace-nowrap font-mono font-semibold">{kes(w.amount)}</p>
                           <p className="text-xs">
                             {w.status === "PENDING" && <span className="rounded bg-amber-900 px-2 py-0.5 text-amber-200">Waiting for approval</span>}
                             {w.status === "APPROVED" && <span className="rounded bg-red-950 px-2 py-0.5 text-red-300">Written off</span>}
@@ -1404,10 +1404,10 @@ export default function SchoolMoneyPage() {
             {creditNotes && creditNotes.length === 0 && <p className="rounded-lg border border-border bg-surface p-4 text-sm text-secondary-500">No credit notes yet. To credit goods a school sent back, open Invoices and press &quot;Credit note&quot; on the invoice.</p>}
             <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
               {creditNotes?.map((c) => (
-                <li key={c.id} className="flex flex-wrap items-start justify-between gap-2 p-3 text-sm">
-                  <div>
+                <li key={c.id} className="flex items-start justify-between gap-3 p-3 text-sm">
+                  <div className="min-w-0 flex-1">
                     <p className="font-semibold">
-                      {c.school.name} <span className="font-mono text-xs text-secondary-500">{c.creditNumber}</span>
+                      {c.school.name} <span className="whitespace-nowrap font-mono text-xs text-secondary-500">{c.creditNumber}</span>
                     </p>
                     <p className="text-xs text-secondary-500">
                       {c.issueDate} · against {c.invoice.invoiceNumber} · {c.reasonText}
@@ -1417,7 +1417,7 @@ export default function SchoolMoneyPage() {
                       <Link href={`/school-print/credit-note/${c.id}`} target="_blank" className="text-primary-600 hover:underline">Print</Link>
                     </p>
                   </div>
-                  <p className="font-mono font-semibold">{kes(c.total)}</p>
+                  <p className="shrink-0 whitespace-nowrap font-mono font-semibold">{kes(c.total)}</p>
                 </li>
               ))}
             </ul>
@@ -1429,10 +1429,11 @@ export default function SchoolMoneyPage() {
             {payments && payments.length === 0 && <p className="rounded-lg border border-border bg-surface p-4 text-sm text-secondary-500">No payments recorded yet.</p>}
             <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
               {payments?.map((p) => (
-                <li key={p.id} className="flex flex-wrap items-start justify-between gap-2 p-3 text-sm">
-                  <div>
+                <li key={p.id} className="p-3 text-sm">
+                  <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
                     <p className="font-semibold">
-                      {p.school.name} <span className="font-mono text-xs text-secondary-500">{p.receiptNumber}</span>
+                      {p.school.name} <span className="whitespace-nowrap font-mono text-xs text-secondary-500">{p.receiptNumber}</span>
                     </p>
                     <p className="text-xs text-secondary-500">
                       {p.receivedOn} · {METHODS.find(([k]) => k === p.method)?.[1] ?? p.method}
@@ -1447,6 +1448,12 @@ export default function SchoolMoneyPage() {
                         </button>
                       )}
                     </p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className={`whitespace-nowrap font-mono font-semibold ${p.status === "BOUNCED" ? "text-secondary-500 line-through" : ""}`}>{kes(p.amount)}</p>
+                    {p.status === "RECEIVED" && p.onAccount > 0 && <p className="text-xs text-green-400">{kes(p.onAccount)} kept as credit</p>}
+                  </div>
+                  </div>
                     {bounceFor?.id === p.id && (
                       <form
                         onSubmit={(e) => {
@@ -1482,11 +1489,6 @@ export default function SchoolMoneyPage() {
                         </div>
                       </form>
                     )}
-                  </div>
-                  <div className="text-right">
-                    <p className={`font-mono font-semibold ${p.status === "BOUNCED" ? "text-secondary-500 line-through" : ""}`}>{kes(p.amount)}</p>
-                    {p.status === "RECEIVED" && p.onAccount > 0 && <p className="text-xs text-green-400">{kes(p.onAccount)} kept as credit</p>}
-                  </div>
                 </li>
               ))}
             </ul>
