@@ -173,6 +173,8 @@ Enter the M-Pesa confirmation code, e.g. SJK1ABC2DE:`);
   if (!session) return null;
 
   const canCancel = session.role === "MANAGER" || session.role === "OWNER";
+  // An auditor sees every order but changes none.
+  const canAct = session.role !== "AUDITOR";
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -187,7 +189,7 @@ Enter the M-Pesa confirmation code, e.g. SJK1ABC2DE:`);
         )}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-xl font-bold">Online Orders</h1>
-          <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          <div className={canCancel ? "flex flex-wrap gap-x-4 gap-y-1 text-sm" : "hidden"}>
             <Link href="/settings/online-shop/riders" className="text-primary-600 hover:underline">
               My riders
             </Link>
@@ -282,10 +284,10 @@ Enter the M-Pesa confirmation code, e.g. SJK1ABC2DE:`);
                 </table>
 
                 {order.fulfilmentType === "DELIVERY" && ["ACCEPTED", "READY", "COMPLETED"].includes(order.status) && (
-                  <DeliveryBox orderId={order.id} canManage={session.role === "MANAGER" || session.role === "OWNER"} />
+                  <DeliveryBox orderId={order.id} canManage={canCancel} readOnly={!canAct} />
                 )}
 
-                <div className="mt-3 flex flex-wrap gap-2">
+                <div className={canAct ? "mt-3 flex flex-wrap gap-2" : "hidden"}>
                   {order.status === "PAID" && (
                     <Button size="sm" onClick={() => void act(order, "accept")} disabled={busy}>
                       Accept order
