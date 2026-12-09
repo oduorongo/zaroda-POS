@@ -19,5 +19,5 @@ export function footerNote(path: string): string | null {
 
 export default function FooterNote() {
   const note = footerNote(usePathname() ?? "/");
-  return note ? <p className="px-4 pb-4 text-center text-xs text-secondary-500">{note}</p> : null;
+  return note ? <p className="px-4 pb-4 text-center print:hidden text-xs text-secondary-500">{note}</p> : null;
 }

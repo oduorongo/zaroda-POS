@@ -1,4 +1,4 @@
-import type { Buyer, BuyerDelivery, Reservation, HotelDetail, HotelSummary, HouseDetail, HouseSummary, MyJob, RoomBooking, TableInfo, TableOrder, OpenJob, Order, OrderCheck, Rider, Shop, ShopSummary, VehicleType } from "./types";
+import type { Buyer, BuyerDelivery, Reservation, HotelDetail, HotelSummary, HouseDetail, HouseSummary, MyJob, RoomBooking, TableInfo, TableOrder, OpenJob, Order, OrderCheck, Rider, Shop, ShopSummary, ShopperReceipt, VehicleType } from "./types";
 
 export class ApiError extends Error {
   status: number;
@@ -405,6 +405,7 @@ export function orderApi(access: OrderAccess) {
       cancel: (id: string) => cancelOrder(t, id),
       delivery: (id: string) => getOrderDelivery(t, id),
       acceptQuote: (id: string, quoteId: string) => acceptDeliveryQuote(t, id, quoteId),
+      receipt: (id: string) => request<ShopperReceipt>(`/buyer/orders/${id}/receipt`, { token: t }),
     };
   }
   const key = access.key;
@@ -417,5 +418,6 @@ export function orderApi(access: OrderAccess) {
     cancel: (id: string) => post<Order>(`${base(id)}/cancel`),
     delivery: (id: string) => request<BuyerDelivery | null>(`${base(id)}/delivery?k=${encodeURIComponent(key)}`),
     acceptQuote: (id: string, quoteId: string) => post<BuyerDelivery>(`${base(id)}/delivery/quotes/${quoteId}/accept`),
+    receipt: (id: string) => request<ShopperReceipt>(`${base(id)}/receipt?k=${encodeURIComponent(key)}`),
   };
 }

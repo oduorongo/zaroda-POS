@@ -7,6 +7,14 @@
 - The online orders section now says who does what: supervisors and up accept, pack and hand over; only managers and owners cancel, mark as paid by hand or use their own riders; cashiers have no access, so a packer should be a Supervisor, not a Manager.
 - No DB step.
 
+## Online shop: shoppers download their receipt (2026-12-09)
+
+- A **Download receipt** button on a paid order opens a receipt laid out for the printer or "save as PDF" from the phone. Signed-in shoppers and guests (private link) both have it.
+- It shows the business name, phone, KRA PIN and location; the order number, date, customer and delivery or pickup; each item with quantity and price; the convenience fee or tip; the total paid and the M-Pesa receipt number.
+- Once KRA has signed the sale it adds the CU invoice number, the time KRA signed it and the KRA QR code (or the shop's own KRA invoice number if its other till reported the sale). A cancelled paid order's receipt says it was cancelled and refunded.
+- Not offered before payment. New endpoints: `GET /buyer/orders/:id/receipt` and `GET /public/orders/:id/receipt?k=`.
+- No DB step.
+
 ## Marketplace: filter shops by what they sell (2026-12-09)
 
 - A business chooses **what it sells** (13 categories, among them supermarket, minimart & general shop; fashion; phones & electronics; hardware; food, drinks & bakery; agrovet, seeds & seedlings; furniture, household & cleaning) when it signs up: on the sign-up page, in the Team app and from platform admin. Restaurants, salons, school suppliers, uniform makers and farms get their usual category filled in; a retail shop must choose. A production business chooses by what it makes (bread under food, soap under household, seedlings under agrovet), with a hint on the form.
