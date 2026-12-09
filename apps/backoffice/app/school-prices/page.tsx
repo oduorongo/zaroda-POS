@@ -208,6 +208,14 @@ export default function SchoolPricesPage() {
           Tick the products schools may order. A school price left empty means schools pay your counter price. Prices are before VAT. Schools only see this list after they sign in.
         </p>
 
+        {canEdit && dirty > 0 && (
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface p-3">
+            <span className="text-sm text-secondary-500">{`${dirty} unsaved ${dirty === 1 ? "change" : "changes"}.`}</span>
+            <button disabled={busy} onClick={() => void save()} className="rounded-md bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
+              {busy ? "Saving..." : "Save changes"}
+            </button>
+          </div>
+        )}
         {error && <p className="rounded-md bg-red-950 p-3 text-sm text-red-300">{error}</p>}
         {notice && <p className="rounded-md bg-green-950 p-3 text-sm text-green-300">{notice}</p>}
         {problems.length > 0 && (
@@ -321,7 +329,7 @@ export default function SchoolPricesPage() {
         {shown.length > PAGE && <p className="text-xs text-secondary-500">Showing the first {PAGE} of {shown.length}. Search to narrow it down.</p>}
 
         {canEdit && (
-          <div className="sticky bottom-3 flex items-center justify-between gap-3 rounded-lg border border-border bg-surface p-3 shadow-lg">
+          <div className="sticky bottom-3 mr-16 flex items-center justify-between gap-3 rounded-lg border border-border bg-surface p-3 shadow-lg sm:mr-0">
             <span className="text-sm text-secondary-500">{dirty === 0 ? "No changes yet." : `${dirty} unsaved ${dirty === 1 ? "change" : "changes"}.`}</span>
             <button disabled={busy || dirty === 0} onClick={() => void save()} className="rounded-md bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
               {busy ? "Saving..." : "Save changes"}

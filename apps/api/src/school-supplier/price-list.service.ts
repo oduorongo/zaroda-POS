@@ -56,10 +56,16 @@ export class PriceListService {
     }));
   }
 
-  /** Saves a batch of changes (a whole page of the editor at a time). A changed counter price is written to the audit log. */
+  /**
+   * Saves a batch of changes (up to 500 at a time) in one UPDATE, so a whole list of a thousand items saves well inside the
+   * transaction's time limit. A changed counter price is written to the audit log.
+   */
   async save(dto: SavePriceListDto) {
+    const entries = [
+      ...new Map(dto.entries.map((e) => [e.variantId, e])).values(),
+    ];
     return this.tenantPrisma.run(async (tx) => {
-      const ids = Array.from(new Set(dto.entries.map((e) => e.variantId)));
+      const ids = entries.map((e) => e.variantId);
       const found = await tx.productVariant.findMany({
         where: { id: { in: ids } },
         select: { id: true, sku: true, price: true },
@@ -67,30 +73,43 @@ export class PriceListService {
       if (found.length !== ids.length)
         throw new BadRequestException('One of those products was not found');
       const before = new Map(found.map((v) => [v.id, v]));
-      let repriced = 0;
-      for (const e of dto.entries) {
-        const old = before.get(e.variantId)!;
-        const newPrice = e.price !== undefined && e.price !== Number(old.price) ? e.price : undefined;
-        await tx.productVariant.update({
-          where: { id: e.variantId },
-          data: {
-            onSchoolList: e.onSchoolList,
-            schoolPrice:
-              e.schoolPrice === undefined ? undefined : e.schoolPrice,
-            price: newPrice,
-          },
-        });
-        if (newPrice === undefined) continue;
-        repriced++;
-        await this.audit.logInTx(tx, {
-          action: 'catalog.counter_price_changed',
-          entityType: 'ProductVariant',
-          entityId: e.variantId,
-          before: { sku: old.sku, price: Number(old.price) },
-          after: { sku: old.sku, price: newPrice },
-        });
-      }
-      return { saved: dto.entries.length, counterPricesChanged: repriced };
+      const newPrice = (e: (typeof entries)[number]) => {
+        const old = Number(before.get(e.variantId)!.price);
+        return e.price !== undefined && e.price !== old ? e.price : undefined;
+      };
+      const money = (n: number | null | undefined) =>
+        n === null || n === undefined ? null : n.toFixed(2);
+      const rows = entries.map((e) => ({
+        id: e.variantId,
+        on_list: e.onSchoolList ?? null,
+        set_school: e.schoolPrice !== undefined,
+        school_price: money(e.schoolPrice),
+        price: money(newPrice(e)),
+      }));
+      await tx.$executeRaw`
+        UPDATE "product_variants" v SET
+          "onSchoolList" = COALESCE(d.on_list, v."onSchoolList"),
+          "schoolPrice" = CASE WHEN d.set_school THEN d.school_price ELSE v."schoolPrice" END,
+          "price" = COALESCE(d.price, v."price"),
+          "updatedAt" = now()
+        FROM jsonb_to_recordset(${JSON.stringify(rows)}::jsonb)
+          AS d(id text, on_list boolean, set_school boolean, school_price numeric, price numeric)
+        WHERE v.id = d.id`;
+      const repriced = entries.filter((e) => newPrice(e) !== undefined);
+      await this.audit.logManyInTx(
+        tx,
+        repriced.map((e) => {
+          const old = before.get(e.variantId)!;
+          return {
+            action: 'catalog.counter_price_changed',
+            entityType: 'ProductVariant',
+            entityId: e.variantId,
+            before: { sku: old.sku, price: Number(old.price) },
+            after: { sku: old.sku, price: newPrice(e) },
+          };
+        }),
+      );
+      return { saved: entries.length, counterPricesChanged: repriced.length };
     });
   }
 

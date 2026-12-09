@@ -1,5 +1,11 @@
 # Changelog
 
+## School price list: big lists save, and Save at the top (2026-12-09)
+
+- Fix: **Keep all as school prices** on a large catalogue (1,243 items) failed with "Internal server error". Each batch of 400 was saved one item at a time, plus an audit row for every changed counter price, and ran past the 15-second transaction limit. A batch is now one UPDATE plus one audit insert: 500 items save in about a tenth of a second. Saving is unchanged otherwise: what an entry leaves out stays as it was, a school price sent as null clears it, and each changed counter price is audited.
+- The price list shows **Save changes** at the top as well whenever there are unsaved changes, so a long list need not be scrolled. The bottom bar no longer sits under the alerts bell on phones.
+- No DB step.
+
 ## Schools: hand the sign-in to a new contact person (2026-12-09)
 
 - New public endpoint `POST /school-auth/hand-over` `{ phone, accounts: [{ slug, pin }], contactName, newPhone, newPin }`: for each supplier whose own PIN is right, the school's phone, contact name and PIN change to the new ones. A wrong PIN counts against that account like a wrong sign-in, so one supplier cannot use the PIN it issued to move the school's accounts at others. A supplier that already has the new phone on another school is skipped. Each result is `moved`, `wrong-pin`, `locked` or `taken`. Throttled like sign-in.
