@@ -18,6 +18,7 @@ import {
   ConfirmReceiptDto,
   RetentionRequestDto,
   DeclineQuoteDto,
+  FindSchoolSuppliersDto,
   SchoolJoinDto,
   SchoolLoginDto,
   StatementQueryDto,
@@ -56,6 +57,15 @@ export class SchoolAuthController {
   @Post('join')
   join(@Body() dto: SchoolJoinDto) {
     return this.auth.join(dto);
+  }
+
+  /** The ZARODA SCHOOL app's "Find my suppliers": every supplier with this phone, proved by one of their PINs. */
+  @Public()
+  @Throttle(AUTH_THROTTLE)
+  @Post('find-suppliers')
+  @HttpCode(200)
+  findSuppliers(@Body() dto: FindSchoolSuppliersDto) {
+    return this.auth.findSuppliers(dto);
   }
 
   @Public()

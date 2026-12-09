@@ -1,5 +1,12 @@
 # Changelog
 
+## Schools: find every supplier at once from the ZARODA SCHOOL app (2026-12-09)
+
+- New public endpoint `POST /school-auth/find-suppliers` `{ phone, pin }`: every supplier on Zaroda (live school portal) that has registered that phone as a school, as `{ slug, name, school, pending }`. The PIN of any one of those suppliers proves the phone; a wrong PIN counts against each of those accounts and locks them like a wrong sign-in, and an unknown phone gets the same answer as a wrong PIN. Suspended schools are left out. Throttled like sign-in.
+- Used by **Find my suppliers** on the Supplies page of the ZARODA SCHOOL app, so a school added by its suppliers no longer needs each supplier's link.
+- School supplier and team guides: Find my suppliers, register schools with the phone they use elsewhere, and what to do when a school's contact person is transferred (change the phone, give a new PIN).
+- No DB step.
+
 ## Online Shop only plan: selling online, not the whole back office (2026-12-09)
 
 - The free **Online Shop only** plan now covers what selling online needs: products and stock, stock sync with the shop's other POS, receiving stock (without a supplier), online orders and riders, sales and sales reports, and KRA eTIMS for online sales.
