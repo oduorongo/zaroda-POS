@@ -164,6 +164,9 @@ export default function PosPage() {
   }
 
   const [customer, setCustomer] = useState<Customer | null>(null);
+  // Phones show one side at a time: the products, or the cart. Wide screens show both.
+  const [pane, setPane] = useState<"products" | "cart">("products");
+  const cartListRef = useRef<HTMLDivElement>(null);
   const wholesale = !!customer?.isWholesale;
   const [customerModalOpen, setCustomerModalOpen] = useState(false);
   const [customerSearch, setCustomerSearch] = useState("");
@@ -292,6 +295,13 @@ export default function PosPage() {
         .filter((entry): entry is CartEntry => entry !== null),
     [cart, variants],
   );
+  // A newly added item shows at the bottom of the cart: scroll to it so the cashier and the customer see it.
+  const cartCount = cartEntries.length;
+  const lastCount = useRef(0);
+  useEffect(() => {
+    if (cartCount > lastCount.current) cartListRef.current?.scrollTo({ top: cartListRef.current.scrollHeight, behavior: "smooth" });
+    lastCount.current = cartCount;
+  }, [cartCount]);
   const saleLines = () =>
     cartEntries.map((e) => ({ variantId: e.variant.id, quantity: e.quantity, ...(e.variant.isService && fitLater.has(e.variant.id) ? { fitLater: true } : {}) }));
   const toggleFitLater = (variantId: string) =>
@@ -510,6 +520,7 @@ export default function PosPage() {
 
   function resetSaleState() {
     setCart(new Map());
+    setPane("products");
     setLineBatches(new Map());
     setFitLater(new Set());
     setCheckoutOpen(false);
@@ -836,36 +847,36 @@ export default function PosPage() {
 
   return (
     <div className="flex h-screen flex-col bg-secondary-900 text-secondary-100">
-      <header className="flex items-center justify-between border-b border-secondary-800 p-3">
-        <div>
+      <header className="flex items-center justify-between gap-3 border-b border-secondary-800 p-3">
+        <div className="shrink-0">
           <p className="font-semibold">{session.cashierName}</p>
           <p className="text-xs text-secondary-400">
             {sync.isSyncing ? "Syncing..." : sync.pendingCount > 0 ? `${sync.pendingCount} sale(s) pending sync` : "All synced"}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 overflow-x-auto">
           {(device.industryType === "RESTAURANT" || device.industryType === "HOTEL") && (
             <>
-              <button onClick={() => router.push("/tables")} className="min-h-touch rounded-md bg-secondary-800 px-3 py-2 text-sm hover:bg-secondary-700">
+              <button onClick={() => router.push("/tables")} className="min-h-touch shrink-0 whitespace-nowrap rounded-md bg-secondary-800 px-3 py-2 text-sm hover:bg-secondary-700">
                 Tables
               </button>
-              <button onClick={() => router.push("/kds")} className="min-h-touch rounded-md bg-secondary-800 px-3 py-2 text-sm hover:bg-secondary-700">
+              <button onClick={() => router.push("/kds")} className="min-h-touch shrink-0 whitespace-nowrap rounded-md bg-secondary-800 px-3 py-2 text-sm hover:bg-secondary-700">
                 Kitchen
               </button>
             </>
           )}
           {device.industryType === "SALON" && (
-            <button onClick={() => router.push("/salon")} className="min-h-touch rounded-md bg-secondary-800 px-3 py-2 text-sm hover:bg-secondary-700">
+            <button onClick={() => router.push("/salon")} className="min-h-touch shrink-0 whitespace-nowrap rounded-md bg-secondary-800 px-3 py-2 text-sm hover:bg-secondary-700">
               Bookings
             </button>
           )}
-          <button onClick={() => router.push("/returns")} className="min-h-touch rounded-md bg-secondary-800 px-3 py-2 text-sm hover:bg-secondary-700">
+          <button onClick={() => router.push("/returns")} className="min-h-touch shrink-0 whitespace-nowrap rounded-md bg-secondary-800 px-3 py-2 text-sm hover:bg-secondary-700">
             Returns
           </button>
-          <button onClick={() => router.push("/shift")} className="min-h-touch rounded-md bg-secondary-800 px-3 py-2 text-sm hover:bg-secondary-700">
+          <button onClick={() => router.push("/shift")} className="min-h-touch shrink-0 whitespace-nowrap rounded-md bg-secondary-800 px-3 py-2 text-sm hover:bg-secondary-700">
             End shift
           </button>
-          <button onClick={switchCashier} className="min-h-touch rounded-md bg-secondary-800 px-3 py-2 text-sm hover:bg-secondary-700">
+          <button onClick={switchCashier} className="min-h-touch shrink-0 whitespace-nowrap rounded-md bg-secondary-800 px-3 py-2 text-sm hover:bg-secondary-700">
             Switch cashier
           </button>
         </div>
@@ -874,7 +885,7 @@ export default function PosPage() {
       {toast && <div className="bg-success-700 p-2 text-center text-sm">{toast}</div>}
 
       <div className="flex flex-1 overflow-hidden">
-        <div className="flex flex-1 flex-col overflow-hidden p-3">
+        <div className={`${pane === "cart" ? "hidden lg:flex" : "flex"} min-w-0 flex-1 flex-col overflow-hidden p-3`}>
           <div className="mb-3 flex gap-2">
             <input
               className="flex-1 rounded-md border border-secondary-700 bg-secondary-800 p-2.5 text-secondary-100 placeholder:text-secondary-500"
@@ -899,16 +910,16 @@ export default function PosPage() {
               </svg>
             </button>
           </div>
-          <div className="grid flex-1 grid-cols-2 gap-3 overflow-y-auto sm:grid-cols-3">
+          <div className="grid flex-1 auto-rows-min grid-cols-2 gap-3 overflow-y-auto sm:grid-cols-3 xl:grid-cols-4">
             {filtered.map((variant) => (
               <button
                 key={variant.id}
                 onClick={() => addToCart(variant)}
                 className="flex min-h-touch flex-col items-start rounded-lg bg-secondary-800 p-3 text-left transition-colors hover:bg-secondary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
               >
-                <span className="font-medium">{variant.productName}</span>
+                <span className="line-clamp-2 font-medium">{variant.productName}</span>
                 <span className="text-xs text-secondary-400">{variant.sku}</span>
-                <span className="mt-1 font-mono text-lg font-bold text-primary-400">KES {unitPrice(variant, wholesale).toFixed(2)}</span>
+                <span className="mt-1 font-mono text-lg font-bold text-[#d4af37]">KES {unitPrice(variant, wholesale).toFixed(2)}</span>
               </button>
             ))}
             {filtered.length === 0 && variants.length > 0 && (
@@ -920,12 +931,26 @@ export default function PosPage() {
               </p>
             )}
           </div>
+          <button
+            onClick={() => setPane("cart")}
+            className="mt-3 flex min-h-touch items-center justify-between rounded-lg bg-[#d4af37] px-4 py-3 text-left font-semibold text-[#0f1f45] lg:hidden"
+          >
+            <span>
+              Cart · {cartEntries.length} {cartEntries.length === 1 ? "item" : "items"}
+            </span>
+            <span className="font-mono text-lg">KES {totals.total.toFixed(2)} →</span>
+          </button>
         </div>
 
-        <div className="flex w-80 flex-col border-l border-secondary-800 p-3">
-          <h2 className="font-semibold">Cart · Rukwama</h2>
+        <div className={`${pane === "products" ? "hidden lg:flex" : "flex"} w-full flex-col p-3 lg:w-[44%] lg:max-w-2xl lg:border-l lg:border-secondary-800 lg:p-4`}>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold lg:text-2xl">Cart · Rukwama</h2>
+            <button onClick={() => setPane("products")} className="min-h-touch rounded-md bg-secondary-800 px-3 py-2 text-sm hover:bg-secondary-700 lg:hidden">
+              ← Add items
+            </button>
+          </div>
 
-          <div className="mt-2 space-y-2">
+          <div className="mt-2 grid grid-cols-2 gap-2">
             {customer ? (
               <div className="flex items-center justify-between rounded-md bg-secondary-800 p-2 text-sm">
                 <div>
@@ -953,7 +978,7 @@ export default function PosPage() {
                 placeholder={`Redeem points (max ${customer.loyaltyPoints})`}
                 value={redeemPoints}
                 onChange={(e) => setRedeemPoints(e.target.value)}
-                className="w-full rounded-md border border-secondary-700 bg-secondary-800 p-2 text-sm text-secondary-100"
+                className="col-span-2 w-full rounded-md border border-secondary-700 bg-secondary-800 p-2 text-sm text-secondary-100"
               />
             )}
 
@@ -977,11 +1002,14 @@ export default function PosPage() {
             )}
           </div>
 
-          <div className="mt-2 flex-1 space-y-2 overflow-y-auto">
+          <div ref={cartListRef} className="mt-2 flex-1 space-y-2 overflow-y-auto">
             {cartEntries.map(({ variant, quantity }) => (
-              <div key={variant.id} className="rounded-md bg-secondary-800 p-2">
-                <p className="text-sm font-medium">{variant.productName}</p>
-                <div className="mt-1 flex items-center justify-between">
+              <div key={variant.id} className="rounded-lg bg-secondary-800 p-3">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <p className="min-w-0 basis-full text-base font-semibold lg:flex-1 lg:basis-auto lg:text-xl">
+                    {variant.productName}
+                    <span className="block font-mono text-sm font-normal text-secondary-400">{quantity} × KES {unitPrice(variant, wholesale).toFixed(2)}</span>
+                  </p>
                   {variant.quantityMode === "WEIGHT" ? (
                     <div className="flex items-center gap-2">
                       <input
@@ -996,16 +1024,16 @@ export default function PosPage() {
                     </div>
                   ) : (
                     <div className="flex items-center gap-2">
-                      <button onClick={() => setQuantity(variant.id, quantity - 1)} className="h-8 w-8 rounded bg-secondary-700 hover:bg-secondary-600">
+                      <button onClick={() => setQuantity(variant.id, quantity - 1)} aria-label={`One less ${variant.productName}`} className="h-10 w-10 rounded-md bg-secondary-700 text-lg hover:bg-secondary-600">
                         -
                       </button>
-                      <span className="w-6 text-center">{quantity}</span>
-                      <button onClick={() => setQuantity(variant.id, quantity + 1)} className="h-8 w-8 rounded bg-secondary-700 hover:bg-secondary-600">
+                      <span className="w-10 text-center text-lg font-semibold lg:text-xl">{quantity}</span>
+                      <button onClick={() => setQuantity(variant.id, quantity + 1)} aria-label={`One more ${variant.productName}`} className="h-10 w-10 rounded-md bg-secondary-700 text-lg hover:bg-secondary-600">
                         +
                       </button>
                     </div>
                   )}
-                  <span className="font-mono">KES {(unitPrice(variant, wholesale) * quantity).toFixed(2)}</span>
+                  <span className="ml-auto shrink-0 font-mono text-lg font-bold lg:text-2xl">KES {(unitPrice(variant, wholesale) * quantity).toFixed(2)}</span>
                 </div>
                 {variant.isService && (
                   <label className="mt-2 flex min-h-touch items-center gap-2 text-xs text-secondary-300">
@@ -1039,7 +1067,7 @@ export default function PosPage() {
             {cartEntries.length === 0 && <p className="text-sm text-secondary-500">Cart is empty · Rukwama iko wazi.</p>}
           </div>
 
-          <div className="mt-3 space-y-1 border-t border-secondary-700 pt-3 text-sm">
+          <div className="mt-3 space-y-1 border-t border-secondary-700 pt-3 text-sm lg:text-base">
             <div className="flex justify-between text-secondary-400">
               <span>Subtotal</span>
               <span>KES {totals.subtotal.toFixed(2)}</span>
@@ -1060,8 +1088,8 @@ export default function PosPage() {
                 <span>-KES {totals.redemptionValue.toFixed(2)}</span>
               </div>
             )}
-            <div className="flex justify-between text-pos-total">
-              <span className="text-lg font-bold">Total</span>
+            <div className="flex items-baseline justify-between text-pos-total">
+              <span className="text-lg font-bold lg:text-2xl">Total</span>
               <span>KES {totals.total.toFixed(2)}</span>
             </div>
           </div>
@@ -1071,7 +1099,7 @@ export default function PosPage() {
             disabled={cartEntries.length === 0}
             variant="primary"
             size="touch"
-            className="mt-3 w-full"
+            className="mt-3 w-full !bg-[#d4af37] text-lg !text-[#0f1f45] hover:!bg-[#c9a332] disabled:opacity-40"
           >
             Charge · Lipa
           </Button>

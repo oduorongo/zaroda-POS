@@ -1,5 +1,12 @@
 # Changelog
 
+## Till: a clear cart on phones and laptops (2026-12-09)
+
+- **Phones:** the till shows one side at a time. The products come first, full width, with a gold **Cart · N items · KES total** bar at the bottom. The cart comes with **Add items** to go back, and it returns to the products after each sale. The header buttons scroll sideways instead of squeezing the screen.
+- **Laptops and tablets:** the cart takes 44% of the screen in large print. Each line is one row (name, count, quantity buttons, line total), and the newest item scrolls into view, so the customer can follow from where they stand. Attach customer and Apply discount sit side by side.
+- Prices on the product tiles and the Charge button are gold, readable on the dark screen.
+- No DB step.
+
 ## Installations: how to start a job (2026-12-09)
 
 - The Installations page explains how a job starts: add the work as a product ticked "This is a service", sell it at the till with "Fit later" ticked, and it appears under To do; Mark done when the work is finished. Links to Products and the till. The steps open by themselves while nothing is waiting.
