@@ -52,7 +52,7 @@ const kes = (n: number) => `KES ${n.toLocaleString("en-KE")}`;
  * rider), watch the quotes come in, see who the customer chose, and follow the delivery. The customer
  * picks the rider and pays them cash at the door; the rider confirms with a code only the customer has.
  */
-export function DeliveryBox({ orderId, canManage }: { orderId: string; canManage: boolean }) {
+export function DeliveryBox({ orderId, canManage, readOnly = false }: { orderId: string; canManage: boolean; readOnly?: boolean }) {
   const [job, setJob] = useState<Job | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -188,7 +188,7 @@ export function DeliveryBox({ orderId, canManage }: { orderId: string; canManage
         <p className="text-secondary-600">{job.status === "EXPIRED" ? "Nobody was chosen in time." : `Cancelled${job.cancelReason ? `: ${job.cancelReason}` : "."}`} You can ask again.</p>
       )}
 
-      {canManage || !live ? (
+      {!readOnly && (canManage || !live) ? (
         <div className="flex flex-wrap gap-2">
           {!live && !finished && !asking && (
             <Button size="sm" onClick={() => void startAsking()}>

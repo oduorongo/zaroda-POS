@@ -8,6 +8,13 @@
 - `GET /organizations/me` now returns the plan (`tier`, `name`).
 - Pricing page, sign-up, POS guide and team guide say what the free plan includes. No DB step.
 
+## Online orders: auditors can view; guides say who processes orders (2026-12-09)
+
+- **Auditors** now see **Online Orders** (every order and its delivery) without being able to accept, complete, cancel or call a rider. The server allows them to read only.
+- The POS guide's roles table was wrong: it said cashiers and supervisors never sign in to the back office. It now says what each role sees there, and that supervisors process online orders.
+- The online orders section now says who does what: supervisors and up accept, pack and hand over; only managers and owners cancel, mark as paid by hand or use their own riders; cashiers have no access, so a packer should be a Supervisor, not a Manager.
+- No DB step.
+
 ## Online shop: shoppers download their receipt (2026-12-09)
 
 - A **Download receipt** button on a paid order opens a receipt laid out for the printer or "save as PDF" from the phone. Signed-in shoppers and guests (private link) both have it.

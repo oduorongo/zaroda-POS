@@ -16,6 +16,7 @@ import { GuestTokenDto } from '../online-orders/dto/online-order.dto';
 export class DeliveryStaffController {
   constructor(private readonly delivery: DeliveryService) {}
 
+  @Roles(Role.AUDITOR, Role.SUPERVISOR, Role.MANAGER, Role.OWNER)
   @Get(':id/delivery')
   get(@Param('id', ParseUUIDPipe) id: string) {
     return this.delivery.getForOrder(id);
