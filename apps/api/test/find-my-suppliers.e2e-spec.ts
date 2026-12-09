@@ -25,7 +25,7 @@ describeIfDb('Find my suppliers', () => {
     prisma = new PrismaService();
     await prisma.onModuleInit();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    auth = new SchoolAuthService(prisma, {} as any, { getOrThrow: () => PEPPER } as any, {} as any);
+    auth = new SchoolAuthService(prisma, {} as any, { getOrThrow: () => PEPPER } as any, {} as any, {} as any);
     const supplier = async (name: string, schoolPhone: string, pin: string, status: 'ACTIVE' | 'PENDING' | 'SUSPENDED' = 'ACTIVE') => {
       const id = randomUUID();
       orgs.push(id);

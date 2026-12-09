@@ -323,7 +323,7 @@ A school that buys from several suppliers on Zaroda uses the **same phone and em
 
 **All its suppliers in one place:** in the **ZARODA SCHOOL** app, the school opens **Supplies** and taps **Find my suppliers**. It types its phone number and the PIN from any one supplier, and every supplier on Zaroda that has that phone appears in one tap. That is why the same phone matters: tell every supplier you sign up to register schools with the phone the school already uses.
 
-**When the school's contact person is transferred:** the account belongs to the school, so its orders and balance stay. Each supplier changes the contact name and phone on **Schools** and taps **New PIN** for the new person; the old phone and PIN stop working. The new contact then uses Find my suppliers with the new phone.
+**When the school's contact person is transferred:** the account belongs to the school, so its orders and balance stay. The school hands over itself: in Supplies, after Find my suppliers, it taps **Hand over to a new contact** and types the new person's name, phone and new PIN, with each supplier's PIN. Every supplier is told. If the PINs left with the old teacher, each supplier changes the phone on **Schools** and taps **New PIN** instead.
 
 **Why owners love this:** no more phone calls and lost paper LPOs. Orders arrive written down, and the school can always check its own balance, so there are fewer arguments about money.
 

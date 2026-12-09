@@ -1062,6 +1062,40 @@ export class FindSchoolSuppliersDto {
   pin!: string;
 }
 
+export class HandOverAccountDto {
+  @IsString()
+  @MaxLength(60)
+  slug!: string;
+
+  @Matches(/^\d{4,6}$/, { message: 'Each PIN is 4 to 6 digits' })
+  pin!: string;
+}
+
+/** The school moves its sign-in at each supplier to a new contact person, proving each account with that supplier's PIN. */
+export class SchoolHandOverDto {
+  @IsString()
+  @MaxLength(20)
+  phone!: string;
+
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(30)
+  @ValidateNested({ each: true })
+  @Type(() => HandOverAccountDto)
+  accounts!: HandOverAccountDto[];
+
+  @IsString()
+  @MaxLength(80)
+  contactName!: string;
+
+  @IsString()
+  @MaxLength(20)
+  newPhone!: string;
+
+  @Matches(/^\d{4,6}$/, { message: 'The new PIN is 4 to 6 digits' })
+  newPin!: string;
+}
+
 /** A school asking to join a supplier through the supplier's joining link. It chooses its own PIN. */
 export class SchoolJoinDto {
   @IsString()
