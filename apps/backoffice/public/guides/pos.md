@@ -171,7 +171,7 @@ If the device still holds **sales it never sent**, setting it up again shows the
 "**Who's selling?**": the cashier taps their **PIN**. If no shift is open on this till, they open one with the **opening float** (the cash in the drawer at the start).
 
 ### Make a sale
-1. **Search** a product by name or code, or **scan** its barcode. Tap to add it to the **cart**; change quantities there (weighed items take decimals). If the product has batches, choose the batch.
+1. **Search** a product by name or code, or **scan** its barcode. Tap to add it to the **cart**; change quantities there (weighed items take decimals). If the product has batches, choose the batch. On a **phone**, the till shows the products first: tap the gold **Cart** bar at the bottom to see the cart and charge, and **Add items** to go back. On a laptop or tablet the cart sits beside the products in large print, so the customer can follow from where they stand.
 2. Add the **customer** if you like (search by name or phone, or add a new one) so they earn **loyalty points** and the sale is on their record. A **wholesale** customer pays your wholesale prices. They can **redeem points** to pay part of the sale.
 3. A **discount** needs a supervisor (or above) to approve it on the till.
 4. **Payment**:
