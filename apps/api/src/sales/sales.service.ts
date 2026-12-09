@@ -208,6 +208,10 @@ export class SalesService {
         variantIds,
       );
 
+      // A wholesale customer pays each item's wholesale price where it has one (the till shows the same).
+      const wholesale = dto.customerId
+        ? ((await tx.customer.findUnique({ where: { id: dto.customerId }, select: { isWholesale: true } }))?.isWholesale ?? false)
+        : false;
       let total = 0;
       const lineItemRows = dto.lineItems.map((li) => {
         const variant = variantById.get(li.variantId)!;
@@ -227,7 +231,8 @@ export class SalesService {
           }
         }
         const unitPrice =
-          opts.priceOverrides?.[li.variantId] ?? Number(variant.price);
+          opts.priceOverrides?.[li.variantId] ??
+          Number(wholesale && variant.wholesalePrice !== null ? variant.wholesalePrice : variant.price);
         const lineSubtotal = unitPrice * li.quantity;
         const taxClass = variant.product.taxClass;
         const taxAmount =

@@ -40,6 +40,8 @@ export interface CachedVariant {
   sku: string;
   barcode: string | null;
   price: number;
+  /** What a wholesale customer pays; null or missing = the normal price. */
+  wholesalePrice?: number | null;
   /** Decimal fraction (0.16 = 16%), 0 if untaxed/exempt/no tax class set. */
   taxRate: number;
   /** COUNT = whole units only. WEIGHT = fractional quantity allowed (kg, litre, ...) - see api's schema.prisma QuantityMode comment. */

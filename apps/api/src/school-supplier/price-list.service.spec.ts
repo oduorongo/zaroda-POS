@@ -45,14 +45,14 @@ describe('PriceListService.save', () => {
         id: 'v1',
         on_list: true,
         set_school: true,
-        school_price: '60.00',
+        school_price: '60.00', set_wholesale: false, wholesale_price: null,
         price: '70.00',
       },
       {
         id: 'v2',
         on_list: true,
         set_school: true,
-        school_price: '230.00',
+        school_price: '230.00', set_wholesale: false, wholesale_price: null,
         price: null,
       },
     ]);

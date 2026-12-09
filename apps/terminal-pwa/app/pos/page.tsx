@@ -14,6 +14,7 @@ import {
   type OutboxDiscount,
 } from "../../lib/db";
 import { apiGet, apiPost, ApiError, OfflineError } from "../../lib/api";
+import { fetchCatalog, saveCatalog, unitPrice } from "../../lib/catalog";
 import { approveDiscount } from "../../lib/discount-approval";
 import { useSyncEngine } from "../../hooks/use-sync-engine";
 import { BarcodeScanner } from "../../components/barcode-scanner";
@@ -29,6 +30,7 @@ interface Customer {
   name: string;
   phone: string | null;
   loyaltyPoints: number;
+  isWholesale?: boolean;
 }
 
 interface Batch {
@@ -162,6 +164,7 @@ export default function PosPage() {
   }
 
   const [customer, setCustomer] = useState<Customer | null>(null);
+  const wholesale = !!customer?.isWholesale;
   const [customerModalOpen, setCustomerModalOpen] = useState(false);
   const [customerSearch, setCustomerSearch] = useState("");
   const [customerResults, setCustomerResults] = useState<Customer[]>([]);
@@ -249,6 +252,14 @@ export default function PosPage() {
       setSession(activeSession);
       setVariants(await db.variants.toArray());
       setOrgUsers(await db.orgUsers.toArray());
+      // Fresh prices whenever the till is online, so what it shows is what the server charges.
+      try {
+        const fresh = await fetchCatalog(activeSession.accessToken);
+        await saveCatalog(fresh);
+        setVariants(fresh);
+      } catch {
+        // offline: keep selling from the saved list
+      }
     })();
   }, [router]);
 
@@ -294,7 +305,7 @@ export default function PosPage() {
     let subtotal = 0;
     let tax = 0;
     for (const { variant, quantity } of cartEntries) {
-      const lineSubtotal = variant.price * quantity;
+      const lineSubtotal = unitPrice(variant, wholesale) * quantity;
       subtotal += lineSubtotal;
       tax += lineSubtotal * variant.taxRate;
     }
@@ -316,7 +327,7 @@ export default function PosPage() {
 
     const total = Math.max(0, preDiscountTotal - discountAmount - redemptionValue);
     return { subtotal, tax, discountAmount, redemptionValue, total };
-  }, [cartEntries, discount, redeemPoints, customer]);
+  }, [cartEntries, discount, redeemPoints, customer, wholesale]);
 
   // A scanner gun is a very fast keyboard: digits then Enter. Listen for that when nobody is typing in a box and no window is open.
   const anyDialogOpen = checkoutOpen || customerModalOpen || discountModalOpen || prescriptionModalOpen || scannerOpen;
@@ -483,8 +494,8 @@ export default function PosPage() {
         name: variant.productName,
         sku: variant.sku,
         quantity,
-        unitPrice: variant.price,
-        lineTotal: variant.price * quantity,
+        unitPrice: unitPrice(variant, wholesale),
+        lineTotal: unitPrice(variant, wholesale) * quantity,
       })),
       subtotal: totals.subtotal,
       tax: totals.tax,
@@ -897,7 +908,7 @@ export default function PosPage() {
               >
                 <span className="font-medium">{variant.productName}</span>
                 <span className="text-xs text-secondary-400">{variant.sku}</span>
-                <span className="mt-1 font-mono text-lg font-bold text-primary-400">KES {variant.price.toFixed(2)}</span>
+                <span className="mt-1 font-mono text-lg font-bold text-primary-400">KES {unitPrice(variant, wholesale).toFixed(2)}</span>
               </button>
             ))}
             {filtered.length === 0 && variants.length > 0 && (
@@ -919,7 +930,7 @@ export default function PosPage() {
               <div className="flex items-center justify-between rounded-md bg-secondary-800 p-2 text-sm">
                 <div>
                   <p className="font-medium">{customer.name}</p>
-                  <p className="text-xs text-secondary-400">{customer.loyaltyPoints} pts</p>
+                  <p className="text-xs text-secondary-400">{customer.loyaltyPoints} pts{wholesale ? " · Wholesale prices" : ""}</p>
                 </div>
                 <button onClick={() => { setCustomer(null); setRedeemPoints(""); }} className="min-h-touch px-2 text-xs text-error-500">
                   Remove
@@ -994,7 +1005,7 @@ export default function PosPage() {
                       </button>
                     </div>
                   )}
-                  <span className="font-mono">KES {(variant.price * quantity).toFixed(2)}</span>
+                  <span className="font-mono">KES {(unitPrice(variant, wholesale) * quantity).toFixed(2)}</span>
                 </div>
                 {variant.isService && (
                   <label className="mt-2 flex min-h-touch items-center gap-2 text-xs text-secondary-300">

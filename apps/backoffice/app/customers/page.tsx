@@ -14,6 +14,8 @@ interface Customer {
   phone: string | null;
   kraPin: string | null;
   loyaltyPoints: number;
+  isWholesale: boolean;
+  buyerId: string | null;
 }
 
 /**
@@ -35,6 +37,7 @@ export default function CustomersPage() {
   const [kraPin, setKraPin] = useState("");
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
+  const [link, setLink] = useState<{ name: string; url: string; copied?: boolean } | null>(null);
 
   useEffect(() => {
     const s = getSession();
@@ -81,7 +84,26 @@ export default function CustomersPage() {
     }
   }
 
+  async function setWholesale(c: Customer, isWholesale: boolean) {
+    try {
+      await apiPatch("/customers/" + c.id, { isWholesale });
+      await load(search);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not save.");
+    }
+  }
+
+  async function makeLink(c: Customer) {
+    try {
+      const r = await apiPost<{ url: string }>(`/customers/${c.id}/wholesale-link`, {});
+      setLink({ name: c.name, url: r.url });
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not make the link.");
+    }
+  }
+
   if (!session) return null;
+  const canPrice = session.role === "OWNER" || session.role === "MANAGER";
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -104,6 +126,39 @@ export default function CustomersPage() {
             {createError && <p className="mt-2 text-sm text-error-600">{createError}</p>}
           </CardContent>
         </Card>
+
+        {link && (
+          <Card className="mb-4">
+            <CardContent>
+              <p className="font-semibold">Wholesale link for {link.name}</p>
+              <p className="mt-1 text-sm text-secondary-500">
+                Send it to {link.name} only. They open it, sign in to your online shop, and from then on see and pay your wholesale prices online. It works once, within 14 days.
+              </p>
+              <p className="mt-2 break-all rounded-md bg-secondary-500/10 p-2 font-mono text-xs">{link.url}</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <Button
+                  onClick={() => {
+                    void navigator.clipboard?.writeText(link.url);
+                    setLink({ ...link, copied: true });
+                  }}
+                >
+                  {link.copied ? "Copied" : "Copy"}
+                </Button>
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(`Your wholesale prices online: ${link.url}`)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-md border border-border px-4 py-2 text-sm hover:bg-secondary-500/10"
+                >
+                  Send on WhatsApp
+                </a>
+                <Button variant="ghost" onClick={() => setLink(null)}>
+                  Close
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         <div className="mb-4 flex gap-2">
           <Input
@@ -130,6 +185,7 @@ export default function CustomersPage() {
                   <TableHeaderCell>Phone</TableHeaderCell>
                   <TableHeaderCell>KRA PIN</TableHeaderCell>
                   <TableHeaderCell>Loyalty points</TableHeaderCell>
+                  <TableHeaderCell>Wholesale</TableHeaderCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -172,6 +228,17 @@ export default function CustomersPage() {
                     </TableCell>
                     <TableCell>
                       <Badge variant={c.loyaltyPoints > 0 ? "success" : "neutral"}>{c.loyaltyPoints} pts</Badge>
+                    </TableCell>
+                    <TableCell className="text-sm">
+                      <label className="flex items-center gap-2" title={canPrice ? "Pays your wholesale prices" : "Only the owner or a manager can change this"}>
+                        <input type="checkbox" checked={c.isWholesale} disabled={!canPrice} onChange={(e) => void setWholesale(c, e.target.checked)} aria-label={`${c.name} pays wholesale prices`} />
+                        {c.isWholesale ? "Yes" : "No"}
+                      </label>
+                      {c.isWholesale && canPrice && (
+                        <button className="mt-1 block text-xs text-primary-600 hover:underline" onClick={() => void makeLink(c)}>
+                          {c.buyerId ? "Buys online · new link" : "Online link"}
+                        </button>
+                      )}
                     </TableCell>
                   </TableRow>
                 ))}

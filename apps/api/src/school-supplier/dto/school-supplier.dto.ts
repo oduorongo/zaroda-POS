@@ -179,6 +179,13 @@ export class PriceListEntryDto {
   @IsOptional()
   schoolPrice?: number | null;
 
+  /** What wholesale customers pay (never shown to schools). Send null to use the normal price. */
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(100_000_000)
+  @IsOptional()
+  wholesalePrice?: number | null;
+
   /** A new counter (walk-in) price, when it changes too. */
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)

@@ -37,7 +37,7 @@ import { kitchenProgress, sendTableOrderToKitchen, stationsFor } from './dine-in
 import { ShopCatalogService } from './shop-catalog.service';
 import { guestSecretMatches, parseGuestToken } from './guest-token';
 import { CancelOnlineOrderDto, CreateOnlineOrderDto, CreateTableOrderDto } from './dto/online-order.dto';
-import { generateCallbackToken, generateOrderNumber, normalizeKenyanPhone, roundMoney } from './online-orders.util';
+import { generateCallbackToken, generateOrderNumber, normalizeKenyanPhone, roundMoney, sha256 } from './online-orders.util';
 import { checkDelivery, normalizeCounty, servedCounties } from './delivery-area';
 import { totalWithFee } from './convenience-fee';
 import { hasReceipt, receiptExtras } from './shopper-receipt';
@@ -192,6 +192,48 @@ export class OnlineOrdersService {
 
   // ── Buyer: checkout and payment ───────────────────────────────────────
 
+  /** The wholesale customer this shopper is linked to at the shop open in `tx`, if any. */
+  private wholesaleCustomer(tx: TenantTx, buyerId: string | null) {
+    return buyerId ? tx.customer.findFirst({ where: { buyerId, isWholesale: true }, select: { id: true, name: true } }) : Promise.resolve(null);
+  }
+
+  /**
+   * The shopper opens the shop's private wholesale link while signed in: their account is linked to that wholesale
+   * customer, and the link is used up. A shopper is linked to at most one customer per shop.
+   */
+  async claimWholesale(buyerId: string, slug: string, secret: string) {
+    const bad = new NotFoundException('This wholesale link is not working: it was used already or is too old. Ask the shop for a new one.');
+    if (!secret || secret.length > 100) throw bad;
+    return this.catalog.runForShop(
+      slug,
+      async (tx, shop) => {
+        const customer = await tx.customer.findUnique({ where: { wholesaleLinkHash: sha256(secret) } });
+        if (!customer || !customer.isWholesale || !customer.wholesaleLinkExpiresAt || customer.wholesaleLinkExpiresAt < new Date()) throw bad;
+        await tx.customer.updateMany({ where: { buyerId, id: { not: customer.id } }, data: { buyerId: null } });
+        await tx.customer.update({ where: { id: customer.id }, data: { buyerId, wholesaleLinkHash: null, wholesaleLinkExpiresAt: null } });
+        return { shopName: shop.displayName, customerName: customer.name };
+      },
+      { buyerId },
+    );
+  }
+
+  /** Wholesale prices at this shop for a linked shopper (only items that have one); `wholesale: false` for everyone else. */
+  async wholesalePrices(buyerId: string, slug: string) {
+    return this.catalog.runForShop(
+      slug,
+      async (tx) => {
+        const customer = await this.wholesaleCustomer(tx, buyerId);
+        if (!customer) return { wholesale: false as const };
+        const variants = await tx.productVariant.findMany({
+          where: { wholesalePrice: { not: null }, product: { onlineVisible: true, isActive: true } },
+          select: { id: true, wholesalePrice: true },
+        });
+        return { wholesale: true as const, customerName: customer.name, prices: Object.fromEntries(variants.map((v) => [v.id, Number(v.wholesalePrice)])) };
+      },
+      { buyerId },
+    );
+  }
+
   /**
    * A shop order: from a signed-in shopper (buyerId), or from a guest (null) who needs no account. A guest gives only the
    * M-Pesa number: the prompt proves they hold that phone, nothing is handed over before it is paid, and they follow the
@@ -273,6 +315,7 @@ export class OnlineOrdersService {
               throw new BadRequestException('Some items in your cart are no longer available - refresh the shop and try again');
             }
             const available = await this.catalog.availableQuantities(tx, shop.fulfilmentBranchId, [...wanted.keys()], shop.onlineStockBuffer);
+            const wholesale = await this.wholesaleCustomer(tx, buyerId);
 
             const lines = variants.map((v) => {
               const quantity = wanted.get(v.id)!;
@@ -280,7 +323,7 @@ export class OnlineOrdersService {
               if ((available.get(v.id) ?? 0) < quantity) {
                 throw new ConflictException(`Only ${available.get(v.id) ?? 0} of ${variantTitle(v.product.name, v.name)} left`);
               }
-              const unitPrice = Number(v.price);
+              const unitPrice = Number(wholesale && v.wholesalePrice !== null ? v.wholesalePrice : v.price);
               return {
                 variantId: v.id,
                 productName: variantTitle(v.product.name, v.name),

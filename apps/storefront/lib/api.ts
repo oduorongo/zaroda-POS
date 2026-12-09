@@ -198,6 +198,11 @@ export const setBuyerPin = (token: string, pin: string, phone?: string) =>
 
 export const getMe = (token: string) => request<Buyer>("/buyer/me", { token });
 
+export type WholesalePrices = { wholesale: false } | { wholesale: true; customerName: string; prices: Record<string, number> };
+export const getWholesalePrices = (token: string, slug: string) => request<WholesalePrices>(`/buyer/wholesale/${encodeURIComponent(slug)}`, { token });
+export const claimWholesale = (token: string, slug: string, key: string) =>
+  request<{ shopName: string; customerName: string }>("/buyer/wholesale/claim", { method: "POST", token, body: JSON.stringify({ slug, key }) });
+
 export const updateMe = (token: string, name: string) =>
   request<Buyer>("/buyer/me", { method: "PATCH", token, body: JSON.stringify({ name }) });
 

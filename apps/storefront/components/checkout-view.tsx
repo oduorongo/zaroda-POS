@@ -14,6 +14,7 @@ import AuthForm from "./auth-form";
 import { cartTotals, feeLabel } from "./cart-summary";
 import PracticeBanner from "./practice-banner";
 import { useStore } from "./store-provider";
+import { useWholesale } from "./wholesale";
 
 type Fulfilment = "PICKUP" | "DELIVERY";
 
@@ -24,7 +25,8 @@ const field = "mt-1 w-full rounded-md border border-border bg-surface p-3 text-b
  * theirs) and follows the order through a private link. What a shopper typed last time is remembered on this device,
  * so a returning shopper just checks the total and taps Pay.
  */
-export default function CheckoutView({ shop }: { shop: Shop }) {
+export default function CheckoutView({ shop: listed }: { shop: Shop }) {
+  const { shop } = useWholesale(listed);
   const router = useRouter();
   const { ready, buyer, token, cartFor, clearCart } = useStore();
 

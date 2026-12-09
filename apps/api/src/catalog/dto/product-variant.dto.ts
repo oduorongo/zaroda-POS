@@ -10,6 +10,7 @@ import {
   MaxLength,
   MinLength,
   IsUUID,
+  ValidateIf,
 } from 'class-validator';
 import { PartialType } from '@nestjs/mapped-types';
 import { QuantityMode } from '@prisma/client';
@@ -40,6 +41,12 @@ export class CreateProductVariantDto {
   @Min(0)
   @IsOptional()
   cost?: number;
+
+  /** What a wholesale customer pays; null (or leaving it out) means the normal price. */
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  wholesalePrice?: number | null;
 
   // COUNT (default) = sold/stocked in whole units. WEIGHT = fractional
   // quantities allowed (kg, litre, ...) - see schema.prisma's QuantityMode
