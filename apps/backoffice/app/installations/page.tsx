@@ -8,6 +8,8 @@ import { getSession, clearSession, isBackofficeRole, type Session } from "../../
 import { Nav } from "../../components/nav";
 import { PageHeader } from "../../components/page-header";
 
+const TERMINAL_URL = process.env.NEXT_PUBLIC_TERMINAL_URL ?? "https://pos.zarodashop.com";
+
 type Status = "PENDING" | "DONE" | "CANCELLED";
 
 interface Line {
@@ -114,6 +116,22 @@ export default function InstallationsPage() {
           Fitting and other services paid for at the till and done later. The fee counts as income on the day you mark the work done.
         </p>
 
+        <details className="mb-4 rounded-lg border border-border bg-surface p-4 text-sm" open={!loading && tab === "PENDING" && rows.length === 0}>
+          <summary className="cursor-pointer font-semibold">How to start an installation job</summary>
+          <ol className="mt-3 list-decimal space-y-2 pl-5 text-secondary-600">
+            <li>
+              Add the work as a product once, ticked <strong>This is a service</strong>, for example "Curtain fitting" at your fitting fee, on{" "}
+              <Link href="/products" className="font-medium text-primary-600 underline">Products</Link>. An existing product can be ticked there too.
+            </li>
+            <li>
+              At the till, sell the goods and the fitting service together. On the service line in the cart, tick <strong>Fit later</strong>, add the customer, and take the payment.{" "}
+              <a href={TERMINAL_URL} className="font-medium text-primary-600 underline">Open the till</a>
+            </li>
+            <li>The job appears here under <strong>To do</strong>, with the customer, the items and what they paid.</li>
+            <li>When the work is finished, tap <strong>Mark done</strong>. The fitting fee counts as income that day.</li>
+          </ol>
+        </details>
+
         <div className="mb-4 flex gap-2">
           {TABS.map(([key, label]) => (
             <button
@@ -132,7 +150,7 @@ export default function InstallationsPage() {
           <p className="text-sm text-secondary-500">Loading...</p>
         ) : rows.length === 0 ? (
           <p className="rounded-lg border border-border p-4 text-sm text-secondary-500">
-            {tab === "PENDING" ? 'Nothing waiting. At the till, tick "Fit later" on a service line when the work will be done another day.' : "Nothing here yet."}
+            {tab === "PENDING" ? 'Nothing waiting. A job appears here when a service is sold at the till with "Fit later" ticked (see How to start an installation job above).' : "Nothing here yet."}
           </p>
         ) : (
           <div className="space-y-3">
