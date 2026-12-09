@@ -321,6 +321,10 @@ Each supplier gets its own **online ordering page** for schools. The school neve
 
 A school that buys from several suppliers on Zaroda uses the **same phone and email** with each one, and has a separate PIN, prices and credit terms with each.
 
+**All its suppliers in one place:** in the **ZARODA SCHOOL** app, the school opens **Supplies** and taps **Find my suppliers**. It types its phone number and the PIN from any one supplier, and every supplier on Zaroda that has that phone appears in one tap. That is why the same phone matters: tell every supplier you sign up to register schools with the phone the school already uses.
+
+**When the school's contact person is transferred:** the account belongs to the school, so its orders and balance stay. Each supplier changes the contact name and phone on **Schools** and taps **New PIN** for the new person; the old phone and PIN stop working. The new contact then uses Find my suppliers with the new phone.
+
 **Why owners love this:** no more phone calls and lost paper LPOs. Orders arrive written down, and the school can always check its own balance, so there are fewer arguments about money.
 
 **Show them:** a school order becoming a delivery note and an invoice, then the list of who owes what. Then open the ordering page on your phone as the school and place an order.

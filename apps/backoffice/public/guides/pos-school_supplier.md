@@ -12,6 +12,8 @@ The school never sees your back office. Each school gets its own **sign-in to yo
    - **Put a poster on your door**: Schools → **Print a poster for your door** makes an A4 poster with a QR code to your joining link. Print it, save it as a PDF, or download only the QR code.
 
    A school that buys from several suppliers on Zaroda joins each one with the **same email and phone**: each supplier keeps its own account for the school, with its own PIN, prices and credit terms. A school you supply under a tender or contract is still added here first.
+
+   **The school keeps all its suppliers in the ZARODA SCHOOL app (Supplies).** It opens Supplies, taps **Find my suppliers**, and types its phone number and the PIN from any one supplier. Every supplier on Zaroda that has that phone number appears at once, yours included, so register each school with the phone number it uses with its other suppliers. A school can also open your ordering link and tap **Add to ZARODA SCHOOL app**.
 2. **Put items on the school price list** (School price list): choose which products schools can order and, if it differs from your shop price, the **school price**. Walk-in customers at your till still pay the shop price.
    - **Many items?** **Download the list (CSV)**, type each item's school price (and any new counter price) in Excel, save it as CSV and **Upload the filled-in list**. Zaroda matches each row by its code and shows the changes; tap **Save changes**.
    - **Brought in your products with school prices as the price?** Tap **Keep all as school prices**: each price becomes the school price and the item goes on the list. Schools usually pay more than walk-in customers: choose **Lower than school prices** and type a percentage, for example 10, and each counter (walk-in) price becomes the school price less 10%, to the shilling. Choose **Higher than school prices** for the opposite.
@@ -74,6 +76,10 @@ School suppliers can pay by **school term** instead of monthly: three instalment
 
 ### Common questions for school suppliers
 **A school cannot sign in.** Check the phone number on Schools and give a new PIN. Schools sign in on your ordering link, not on zarodashop.com.
+
+**The school's contact person was transferred or left.** The school account belongs to the school, not the teacher, so nothing is lost: its orders, invoices and balance stay. On **Schools**, open the school, **Change** the contact name and phone to the new person's, then tap **New PIN** and give the PIN only to the new contact. The old phone and PIN stop working at once. Each supplier does this for its own account, so the school should tell all its suppliers. The new contact then uses **Find my suppliers** in the ZARODA SCHOOL app with the new phone. Only suppliers that have already changed the phone will show up; the rest appear once they change it.
+
+**My school does not appear under Find my suppliers.** The school's phone on **Schools** is different from the one it typed. Change it to the phone the school uses, or the school pastes your ordering link in Supplies.
 
 **I cannot deliver an order.** Delivering takes the goods out of stock, so you need enough stock in the branch. Receive the goods from your supplier first, or deliver part now.
 

@@ -21,7 +21,7 @@ import {
   PIN_LOCK_MS,
   verifyPin,
 } from '../../riders/rider-pin.util';
-import { SchoolJoinDto, SchoolLoginDto } from '../dto/school-supplier.dto';
+import { FindSchoolSuppliersDto, SchoolJoinDto, SchoolLoginDto } from '../dto/school-supplier.dto';
 import { schoolNameKey } from '../school-name.util';
 import { SchoolOrdersService } from '../school-orders.service';
 import { SchoolJwtPayload } from './school-auth';
@@ -152,6 +152,54 @@ export class SchoolAuthService {
           .catch(() => undefined),
     );
     return { supplierName: portal.displayName, status: 'PENDING' as const };
+  }
+
+  /**
+   * Every supplier on ZARODA that has registered this phone number as a school, for the Supplies page of the ZARODA SCHOOL
+   * app. The PIN of any one of them proves the phone is the school's; a wrong PIN counts against each of those accounts, as a
+   * wrong sign-in does, so the lookup cannot be used to guess PINs or to learn another school's suppliers.
+   */
+  async findSuppliers(dto: FindSchoolSuppliersDto) {
+    const invalid = new UnauthorizedException('That phone number and PIN do not match any supplier. Use the PIN one of your suppliers gave you.');
+    const phone = normalizeKenyanPhone(dto.phone);
+    if (!phone) throw invalid;
+    const pepper = this.config.getOrThrow<string>('BUYER_JWT_SECRET');
+    const outcome = await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT set_config('app.public_school_portal', 'on', true)`;
+      const portals = await tx.schoolPortal.findMany({ orderBy: { displayName: 'asc' } });
+      const found = [];
+      for (const portal of portals) {
+        await tx.$executeRaw`SELECT set_config('app.current_tenant', ${portal.organizationId}, true)`;
+        const school = await tx.supplierSchool.findUnique({ where: { organizationId_phone: { organizationId: portal.organizationId, phone } } });
+        if (school && school.status !== SchoolStatus.SUSPENDED) found.push({ portal, school });
+      }
+      const now = new Date();
+      const open = found.filter((f) => !f.school.pinLockedUntil || f.school.pinLockedUntil <= now);
+      if (found.length === 0) return { kind: 'invalid' as const };
+      if (open.length === 0) return { kind: 'locked' as const };
+      if (!open.some((f) => verifyPin(dto.pin, f.school.pinHash, pepper))) {
+        let locked = false;
+        for (const { portal, school } of open) {
+          await tx.$executeRaw`SELECT set_config('app.current_tenant', ${portal.organizationId}, true)`;
+          const failures = school.pinFailCount + 1;
+          const lock = failures >= MAX_PIN_FAILURES;
+          locked ||= lock;
+          await tx.supplierSchool.update({
+            where: { id: school.id },
+            data: { pinFailCount: lock ? 0 : failures, pinLockedUntil: lock ? new Date(Date.now() + PIN_LOCK_MS) : null },
+          });
+        }
+        return { kind: locked ? ('locked' as const) : ('invalid' as const) };
+      }
+      return {
+        kind: 'ok' as const,
+        suppliers: found.map(({ portal, school }) => ({ slug: portal.slug, name: portal.displayName, school: school.name, pending: school.status === SchoolStatus.PENDING })),
+      };
+    }, TX_OPTIONS);
+    if (outcome.kind === 'locked')
+      throw new HttpException('Too many wrong PINs. Wait 15 minutes and try again, or ask your supplier for a new PIN.', HttpStatus.TOO_MANY_REQUESTS);
+    if (outcome.kind === 'invalid') throw invalid;
+    return { suppliers: outcome.suppliers };
   }
 
   private findPortal(slug: string) {

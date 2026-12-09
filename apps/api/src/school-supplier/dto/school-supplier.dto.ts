@@ -1052,6 +1052,16 @@ export class SchoolLoginDto {
   pin!: string;
 }
 
+/** The ZARODA SCHOOL app finds every supplier that has this school's phone, proved by the PIN of any one of them. */
+export class FindSchoolSuppliersDto {
+  @IsString()
+  @MaxLength(20)
+  phone!: string;
+
+  @Matches(/^\d{4,6}$/, { message: 'Your PIN is 4 to 6 digits' })
+  pin!: string;
+}
+
 /** A school asking to join a supplier through the supplier's joining link. It chooses its own PIN. */
 export class SchoolJoinDto {
   @IsString()
