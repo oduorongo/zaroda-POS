@@ -647,6 +647,9 @@ model ProductVariant {
   // School suppliers: whether this option is on the price list schools order from, and the price schools pay (null = the normal price).
   onSchoolList Boolean      @default(false)
   schoolPrice  Decimal?     @db.Decimal(12, 2)
+  // What a wholesale customer pays (null = the normal price): at the till when the cashier picks a wholesale customer, and
+  // online for a shopper linked to one. Never shown to schools or on the public shop.
+  wholesalePrice Decimal?   @db.Decimal(12, 2)
   // What this size/option is called to people ("Large loaf 800g"). Optional: without it the product code is all there is to tell
   // options apart. Shown with the product name in the shop, on the till and in orders.
   name         String?
@@ -1145,10 +1148,18 @@ model Customer {
   etimsCustNo    String?
   etimsSentKey   String?
   loyaltyPoints  Int      @default(0)
+  /// Pays wholesale prices (ProductVariant.wholesalePrice) at the till and, once linked to a shopper account, online.
+  isWholesale    Boolean  @default(false)
+  /// The shopper account that buys online at wholesale prices, linked when the shopper opens the shop's private link.
+  buyerId        String?
+  /// The private link's secret (hash only) and when it stops working; cleared once used.
+  wholesaleLinkHash      String?   @unique
+  wholesaleLinkExpiresAt DateTime?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
   organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  buyer             Buyer?             @relation(fields: [buyerId], references: [id], onDelete: SetNull)
   sales             Sale[]
   layaways          Layaway[]
   salonAppointments SalonAppointment[]
@@ -1159,6 +1170,7 @@ model Customer {
   dataImport DataImport? @relation("DataImportCustomer", fields: [importId], references: [id], onDelete: SetNull)
 
   @@unique([organizationId, phone])
+  @@unique([organizationId, buyerId])
   @@index([organizationId])
   @@index([importId])
   @@map("customers")
@@ -2907,7 +2919,8 @@ model Buyer {
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
-  orders OnlineOrder[]
+  orders             OnlineOrder[]
+  wholesaleCustomers Customer[]
 
   @@map("buyers")
 }

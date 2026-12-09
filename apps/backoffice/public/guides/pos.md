@@ -172,7 +172,7 @@ If the device still holds **sales it never sent**, setting it up again shows the
 
 ### Make a sale
 1. **Search** a product by name or code, or **scan** its barcode. Tap to add it to the **cart**; change quantities there (weighed items take decimals). If the product has batches, choose the batch.
-2. Add the **customer** if you like (search by name or phone, or add a new one) so they earn **loyalty points** and the sale is on their record. They can **redeem points** to pay part of the sale.
+2. Add the **customer** if you like (search by name or phone, or add a new one) so they earn **loyalty points** and the sale is on their record. A **wholesale** customer pays your wholesale prices. They can **redeem points** to pay part of the sale.
 3. A **discount** needs a supervisor (or above) to approve it on the till.
 
 <!-- not: HOTEL RESTAURANT PHARMACY -->
@@ -205,6 +205,14 @@ If the internet drops, the till keeps selling for **cash**: sales are saved on t
 
 - **Sales**: every sale with its total and status. Open one to see its lines and payments, reprint the receipt or the KRA receipt, and see any refunds.
 - **Customers & Loyalty**: customer records, their purchase history and loyalty points. A customer can have a **KRA PIN**, which is printed on their receipts and sent to KRA with their sales.
+
+### Wholesale customers
+
+Some customers buy in bulk at lower prices. Give each product a **wholesale price** (Products, edit an option, **Wholesale price**; leave it empty for the selling price), then on **Customers** tick **Wholesale** for each wholesale buyer. Only the owner or a manager can do either.
+
+- **At the till**, when the cashier adds a wholesale customer to the sale, every item that has a wholesale price is charged at it. The cart shows "Wholesale prices" under the customer's name. A till picks up new prices whenever it is online.
+- **Online**, tap **Online link** next to the customer and send them the link (Copy, or Send on WhatsApp). They open it and sign in to your shop, and from then on they see and pay your wholesale prices whenever they are signed in. Everyone else, and anyone not signed in, sees your normal prices. The link works once, within 14 days; make a new one if they lose it.
+- Wholesale prices are never shown on your public shop or to schools. Untick **Wholesale** to stop a customer's wholesale prices, at the till and online.
 <!-- not: HOTEL RESTAURANT SALON SERVICE MANUFACTURING -->
 - **Lipa polepole** (layaway): a customer pays for goods in parts. **New lipa polepole** records the goods and the total; each part-payment is recorded until it is paid in full and the goods are handed over.
 

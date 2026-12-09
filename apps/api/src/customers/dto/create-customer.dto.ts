@@ -1,5 +1,5 @@
 import { Transform } from 'class-transformer';
-import { IsOptional, IsString, Matches, MaxLength } from 'class-validator';
+import { IsBoolean, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 
 /** A KRA PIN: a letter (A for a person, P for a company), nine digits, a letter. */
 export const KRA_PIN_PATTERN = /^[AP]\d{9}[A-Z]$/;
@@ -33,4 +33,9 @@ export class UpdateCustomerDto {
   @Matches(KRA_PIN_PATTERN, { message: 'A KRA PIN is a letter, nine digits and a letter, e.g. A123456789Z' })
   @IsOptional()
   kraPin?: string | null;
+
+  /** Pays wholesale prices. Owners and managers only. */
+  @IsBoolean()
+  @IsOptional()
+  isWholesale?: boolean;
 }

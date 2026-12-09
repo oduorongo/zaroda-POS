@@ -34,6 +34,7 @@ import {
   BuyerPhoneDto,
   BuyerPinResetDto,
   SetBuyerPinDto,
+  ClaimWholesaleDto,
 } from './dto/online-order.dto';
 
 // Same tight shape as staff login (auth.controller.ts) - these are public
@@ -175,6 +176,20 @@ export class BuyerController {
   @Patch('me')
   updateMe(@CurrentBuyerId() buyerId: string, @Body() dto: UpdateBuyerDto) {
     return this.auth.updateMe(buyerId, dto.name);
+  }
+
+  /** A shopper opens a shop's private wholesale link while signed in. */
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post('wholesale/claim')
+  @HttpCode(200)
+  claimWholesale(@CurrentBuyerId() buyerId: string, @Body() dto: ClaimWholesaleDto) {
+    return this.orders.claimWholesale(buyerId, dto.slug, dto.key);
+  }
+
+  /** This shopper's wholesale prices at a shop, if the shop linked them as a wholesale customer. */
+  @Get('wholesale/:slug')
+  wholesalePrices(@CurrentBuyerId() buyerId: string, @Param('slug') slug: string) {
+    return this.orders.wholesalePrices(buyerId, slug);
   }
 
   @Throttle(CHECKOUT_THROTTLE)

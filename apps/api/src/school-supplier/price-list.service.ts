@@ -49,6 +49,7 @@ export class PriceListService {
       category: v.product.category?.name ?? null,
       price: Number(v.price),
       schoolPrice: v.schoolPrice === null ? null : Number(v.schoolPrice),
+      wholesalePrice: v.wholesalePrice === null ? null : Number(v.wholesalePrice),
       onSchoolList: v.onSchoolList,
       cost: v.cost === null ? null : Number(v.cost),
       taxRate: taxRateOf(v.product.taxClass),
@@ -84,16 +85,19 @@ export class PriceListService {
         on_list: e.onSchoolList ?? null,
         set_school: e.schoolPrice !== undefined,
         school_price: money(e.schoolPrice),
+        set_wholesale: e.wholesalePrice !== undefined,
+        wholesale_price: money(e.wholesalePrice),
         price: money(newPrice(e)),
       }));
       await tx.$executeRaw`
         UPDATE "product_variants" v SET
           "onSchoolList" = COALESCE(d.on_list, v."onSchoolList"),
           "schoolPrice" = CASE WHEN d.set_school THEN d.school_price ELSE v."schoolPrice" END,
+          "wholesalePrice" = CASE WHEN d.set_wholesale THEN d.wholesale_price ELSE v."wholesalePrice" END,
           "price" = COALESCE(d.price, v."price"),
           "updatedAt" = now()
         FROM jsonb_to_recordset(${JSON.stringify(rows)}::jsonb)
-          AS d(id text, on_list boolean, set_school boolean, school_price numeric, price numeric)
+          AS d(id text, on_list boolean, set_school boolean, school_price numeric, set_wholesale boolean, wholesale_price numeric, price numeric)
         WHERE v.id = d.id`;
       const repriced = entries.filter((e) => newPrice(e) !== undefined);
       await this.audit.logManyInTx(

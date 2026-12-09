@@ -34,6 +34,12 @@ export class CustomersController {
     return this.customers.update(id, dto);
   }
 
+  /** A private link for a wholesale customer to buy online at wholesale prices. Owners and managers. */
+  @Post(':id/wholesale-link')
+  wholesaleLink(@Param('id', ParseUUIDPipe) id: string) {
+    return this.customers.wholesaleLink(id);
+  }
+
   @Get(':id')
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.customers.findOne(id);
