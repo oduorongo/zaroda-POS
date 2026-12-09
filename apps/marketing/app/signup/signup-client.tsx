@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { apiPost, ApiError } from "../../lib/api";
 import { RENTALS_URL } from "../../components/rentals-section";
 import { PRICING_PLANS } from "../../components/pricing-section";
-import { Button, Input, Label, SHOP_CATEGORIES } from "@zaroda/ui";
+import { Button, Input, Label, MAKER_CATEGORY_HINT, SHOP_CATEGORIES } from "@zaroda/ui";
 
 const INDUSTRY_TYPES = [
   { value: "RETAIL", label: "General retail / supermarket / minimart" },
@@ -218,7 +218,9 @@ export default function SignupClient() {
               <option value="">Choose a category</option>
               {SHOP_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
             </select>
-            <p className="mt-1 text-xs text-secondary-500">Shoppers on the Zaroda Marketplace find your shop under this category. You can change it later.</p>
+            <p className="mt-1 text-xs text-secondary-500">
+              {industryType === "MANUFACTURING" && `${MAKER_CATEGORY_HINT} `}Shoppers on the Zaroda Marketplace find your shop under this category. You can change it later.
+            </p>
           </div>
         )}
         {!rental && (

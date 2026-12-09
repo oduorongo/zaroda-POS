@@ -2,7 +2,7 @@
 
 ## Marketplace: filter shops by what they sell (2026-12-09)
 
-- A business chooses **what it sells** (13 categories: groceries, fashion, phones & electronics, hardware, pharmacy, beauty, food & drinks, agrovet, stationery, furniture & home, motor spares, baby & kids, other) when it signs up: on the sign-up page, in the Team app and from platform admin. Restaurants, salons, school suppliers, uniform makers and farms get their usual category filled in; a retail shop must choose.
+- A business chooses **what it sells** (13 categories, among them supermarket, minimart & general shop; fashion; phones & electronics; hardware; food, drinks & bakery; agrovet, seeds & seedlings; furniture, household & cleaning) when it signs up: on the sign-up page, in the Team app and from platform admin. Restaurants, salons, school suppliers, uniform makers and farms get their usual category filled in; a retail shop must choose. A production business chooses by what it makes (bread under food, soap under household, seedlings under agrovet), with a hint on the form.
 - Shops already on Zaroda choose it under **Online Shop → What do you sell?**; until they do, a reminder shows there and the shop is missing from category filters (it still shows under All shops and in search).
 - The marketplace shows a row of category chips with the number of shops in each. A chip combines with the search box ("hardware" + "Kisumu"), and each shop card shows its category.
 - DB step: one new nullable column, `organizations.businessCategory` (migration `20270212100000_business_category`). No RLS change.
