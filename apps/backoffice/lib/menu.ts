@@ -52,7 +52,7 @@ const POS: Def[] = [
 
   { group: "Customers", href: "/customers", label: "Customers", icon: UserRound, roles: SUP },
   { group: "Customers", href: "/layaways", label: "Lipa polepole", icon: PiggyBank, roles: SUP, hideFor: ["HOTEL", "RESTAURANT", "SALON", "SERVICE", "MANUFACTURING"] },
-  { group: "Customers", href: "/online-orders", label: "Online Orders", icon: ShoppingBag, roles: ["OWNER", "MANAGER", "SUPERVISOR"], hideFor: ["HOTEL"] },
+  { group: "Customers", href: "/online-orders", label: "Online Orders", icon: ShoppingBag, roles: SUP, hideFor: ["HOTEL"] },
   { group: "Customers", href: "/settings/online-shop", label: "Online Shop", icon: Store, roles: MGR },
 
   { group: "People", href: "/staff", label: "Staff", icon: Users },

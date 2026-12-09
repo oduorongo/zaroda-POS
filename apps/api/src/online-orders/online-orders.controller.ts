@@ -223,11 +223,14 @@ export class BuyerController {
 export class OnlineOrdersController {
   constructor(private readonly orders: OnlineOrdersService) {}
 
+  // Auditors look, never act: they read orders but every action below keeps the class roles.
+  @Roles(Role.AUDITOR, Role.SUPERVISOR, Role.MANAGER, Role.OWNER)
   @Get()
   list(@Query() query: ListOnlineOrdersQueryDto) {
     return this.orders.listForBusiness(query.status);
   }
 
+  @Roles(Role.AUDITOR, Role.SUPERVISOR, Role.MANAGER, Role.OWNER)
   @Get(':id')
   get(@Param('id', ParseUUIDPipe) id: string) {
     return this.orders.getForBusiness(id);

@@ -14,13 +14,13 @@ Everyone who works in the shop is added under **Staff** with a **role**:
 
 | Role | Where they work | What they can do |
 |---|---|---|
-| **Cashier** | The till only (signs in with a PIN) | Sell, take payments, open and close their shift |
-| **Supervisor** | The till (PIN) | Everything a cashier does, plus approve discounts and refunds |
-| **Manager** | Back office and till | Run the shop: products, stock, suppliers, staff, reports, money |
+| **Cashier** | The till (PIN); in the back office they see only Home, Sales and this guide | Sell, take payments, open and close their shift |
+| **Supervisor** | The till (PIN) and the back office (email and password) | Everything a cashier does, plus approve discounts and refunds, count stock, and **process online orders**: accept, pack, hand over, and ask the Zaroda pool for a rider |
+| **Manager** | Back office and till | Run the shop: products, stock, suppliers, staff, reports, money. With online orders, also cancel an order (and owe the refund), mark one as paid by hand, and send it to your own riders |
 | **Owner** | Back office and till | Everything, including closing the books and settings only the owner may change |
-| **Auditor** | Back office | Look at everything, change nothing |
+| **Auditor** | Back office | Look at everything, including online orders, change nothing |
 
-Cashiers and supervisors never sign in to the back office; they use their **PIN** at the till.
+At the till everyone signs in with their **PIN**. In the back office they sign in with their email and password and see only the screens their role allows: the server refuses anything else, even if someone types the address.
 
 ---
 
@@ -342,7 +342,9 @@ Each sales team's training businesses can have the online shop switched on by Za
 
 <!-- not: HOTEL -->
 ### Online orders
-**Online Orders**: **accept** a paid order, **prepare** it, and hand it over (pickup, or delivery by a rider). If your own till system reports your online sales to KRA, see **Your other till reports your online sales** under **KRA eTIMS**. Delivery is by your own riders and drivers (add them under **Online Shop**, **Riders**: they are active at once) or riders from the Zaroda pool, who quote a delivery fee the buyer accepts and are paid cash on delivery.
+**Online Orders**: **accept** a paid order, **prepare** it, and hand it over (pickup, or delivery by a rider).
+
+**Who can do it:** supervisors, managers and owners accept, pack and hand over orders, and supervisors can ask the Zaroda pool for a rider. Only **managers and owners** can cancel an order (the shopper is owed a refund), **mark an order as paid** when the M-Pesa message came but the order did not update, send a job to your own riders, or cancel a rider request. **Auditors** see every order but cannot change any. **Cashiers** do not see Online Orders, so give your packer the **Supervisor** role, not Manager (Manager also opens money, staff and settings). If your own till system reports your online sales to KRA, see **Your other till reports your online sales** under **KRA eTIMS**. Delivery is by your own riders and drivers (add them under **Online Shop**, **Riders**: they are active at once) or riders from the Zaroda pool, who quote a delivery fee the buyer accepts and are paid cash on delivery.
 
 <!-- not: HOTEL -->
 ### The shopper's convenience fee
@@ -377,7 +379,7 @@ Each plan covers a number of **tills (devices)** and **branches**. After the fre
 
 ## Common questions
 
-**A cashier cannot sign in to the back office.** That is on purpose: cashiers and supervisors use their PIN at the till. Give someone the Manager role if they need the back office.
+**A cashier signs in to the back office but sees almost nothing.** That is on purpose: a cashier sees only Home, Sales and this guide. For someone who processes online orders, counts stock or runs shifts, use **Supervisor**; give **Manager** only to someone who should also handle money, staff and settings.
 
 **The till says it is offline.** Keep selling for cash; the sales send themselves when the connection is back. For M-Pesa, wait for the connection.
 

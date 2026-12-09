@@ -1,5 +1,12 @@
 # Changelog
 
+## Online orders: auditors can view; guides say who processes orders (2026-12-09)
+
+- **Auditors** now see **Online Orders** (every order and its delivery) without being able to accept, complete, cancel or call a rider. The server allows them to read only.
+- The POS guide's roles table was wrong: it said cashiers and supervisors never sign in to the back office. It now says what each role sees there, and that supervisors process online orders.
+- The online orders section now says who does what: supervisors and up accept, pack and hand over; only managers and owners cancel, mark as paid by hand or use their own riders; cashiers have no access, so a packer should be a Supervisor, not a Manager.
+- No DB step.
+
 ## Marketplace: filter shops by what they sell (2026-12-09)
 
 - A business chooses **what it sells** (13 categories, among them supermarket, minimart & general shop; fashion; phones & electronics; hardware; food, drinks & bakery; agrovet, seeds & seedlings; furniture, household & cleaning) when it signs up: on the sign-up page, in the Team app and from platform admin. Restaurants, salons, school suppliers, uniform makers and farms get their usual category filled in; a retail shop must choose. A production business chooses by what it makes (bread under food, soap under household, seedlings under agrovet), with a hint on the form.
