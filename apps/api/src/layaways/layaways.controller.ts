@@ -15,11 +15,13 @@ import { CreateLayawayDto } from './dto/create-layaway.dto';
 import { RecordLayawayPaymentDto } from './dto/record-layaway-payment.dto';
 import { CancelLayawayDto } from './dto/cancel-layaway.dto';
 import { ListLayawaysDto } from './dto/list-layaways.dto';
+import { PaidPlan } from '../common/plans/paid-plan';
 
 // JwtAuthGuard is global. Create/pay/complete are register-floor operations
 // open to any authenticated role (including cashier); cancellation is
 // restricted, same reasoning as void-sale, since it writes off a
 // customer's paid-in deposit without a refund happening automatically.
+@PaidPlan('Lipa polepole')
 @Controller('layaways')
 export class LayawaysController {
   constructor(private readonly layaways: LayawaysService) {}

@@ -13,12 +13,14 @@ import { Roles } from '../auth/roles.decorator';
 import { PurchaseOrdersService } from './purchase-orders.service';
 import { CreatePurchaseOrderDto } from './dto/create-purchase-order.dto';
 import { ReceivePurchaseOrderDto } from './dto/receive-purchase-order.dto';
+import { PaidPlan } from '../common/plans/paid-plan';
 
 // JwtAuthGuard and RolesGuard are both global (see app.module.ts). Raising,
 // receiving, and cancelling a PO all move real stock or commit spend, so
 // they're gated the same as any other stock-movement/write endpoint; plain
 // reads are open to any authenticated role.
 @Roles(Role.SUPERVISOR, Role.MANAGER, Role.OWNER)
+@PaidPlan('Purchase orders')
 @Controller('purchase-orders')
 export class PurchaseOrdersController {
   constructor(private readonly purchaseOrders: PurchaseOrdersService) {}

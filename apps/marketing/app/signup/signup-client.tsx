@@ -228,7 +228,7 @@ export default function SignupClient() {
             <input type="checkbox" className="mt-1" checked={onlineOnlyChosen} onChange={(e) => setOnlineOnly(e.target.checked)} />
             <span>
               <b>I already have a POS and only want the online shop</b>
-              <span className="block text-secondary-500">Free Online Shop only plan for retail shops: no tills, no monthly fee.</span>
+              <span className="block text-secondary-500">Free Online Shop only plan for retail shops: no tills, no monthly fee. Covers selling online; suppliers, payroll and accounts are on paid plans.</span>
             </span>
           </label>
         )}

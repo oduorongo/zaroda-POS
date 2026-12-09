@@ -2,8 +2,10 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { getSession, homePath } from "../lib/auth";
+import { getSession, homePath, type Session } from "../lib/auth";
 import { limitedTo } from "../lib/menu";
+import { ONLINE_ONLY, paidFeature, usePlanTier } from "../lib/plan";
+import { UpgradeScreen } from "./upgrade-screen";
 
 // Pages for people who are not signed in (or have their own sign-in): never held back, and rendered on the server as before.
 const PUBLIC = [
@@ -20,14 +22,20 @@ export default function RouteGuard({ children }: { children: ReactNode }) {
   const router = useRouter();
   const open = pathname === "/" || under(pathname, PUBLIC);
   const [checked, setChecked] = useState<string | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
+  const tier = usePlanTier();
 
   useEffect(() => {
     if (open) return;
     const s = getSession();
+    setSession(s);
     const allowed = s ? limitedTo(s) : null;
     if (s && allowed && !under(pathname, allowed)) router.replace(homePath(s.role, s.industryType));
     else setChecked(pathname);
   }, [open, pathname, router]);
 
+  // A screen the free Online Shop only plan does not include shows how to upgrade instead (the API refuses it too).
+  const feature = !open && tier === ONLINE_ONLY ? paidFeature(pathname) : null;
+  if (feature && session) return <UpgradeScreen session={session} feature={feature} />;
   return open || checked === pathname ? children : null;
 }

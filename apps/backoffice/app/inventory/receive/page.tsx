@@ -11,6 +11,7 @@ import { variantLabel } from "../../../lib/variant-label";
 import { findByCode } from "../../../lib/barcode";
 import { useScanner } from "../../../hooks/use-scanner";
 import { BarcodeScanner } from "../../../components/barcode-scanner";
+import { ONLINE_ONLY, usePlanTier } from "../../../lib/plan";
 
 interface Variant {
   id: string;
@@ -89,6 +90,7 @@ export default function ReceiveStockPage() {
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [supplierId, setSupplierId] = useState("");
   const [makeBill, setMakeBill] = useState(false);
+  const tier = usePlanTier();
   const [billNumber, setBillNumber] = useState("");
   const [damaged, setDamaged] = useState("");
   const [result, setResult] = useState<ReceiptResult | null>(null);
@@ -323,7 +325,8 @@ export default function ReceiveStockPage() {
           </div>
         </div>
 
-        <div className="mb-4 space-y-2 rounded-lg border border-border p-4">
+        {/* Suppliers and their bills are on paid plans; the free Online Shop only plan receives stock without them. */}
+        <div className={`mb-4 space-y-2 rounded-lg border border-border p-4 ${tier === ONLINE_ONLY ? "hidden" : ""}`}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="block text-xs text-secondary-500">Supplier (optional)</label>

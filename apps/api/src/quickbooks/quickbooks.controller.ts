@@ -16,11 +16,13 @@ import {
   QboSettingsDto,
 } from './dto/quickbooks.dto';
 import { QuickbooksService } from './quickbooks.service';
+import { PaidPlan } from '../common/plans/paid-plan';
 
 const READERS = [Role.MANAGER, Role.OWNER, Role.AUDITOR];
 const WRITERS = [Role.MANAGER, Role.OWNER];
 
 /** The link to the business's QuickBooks Online company: owners and managers set it up, auditors see what was sent. */
+@PaidPlan('QuickBooks Online')
 @Controller('quickbooks')
 export class QuickbooksController {
   constructor(private readonly quickbooks: QuickbooksService) {}

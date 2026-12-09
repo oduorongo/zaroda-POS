@@ -222,7 +222,7 @@ A **pharmacy** works the same way, and it also records **batches and expiry date
 **What they do:** a shop sells on the **Zaroda marketplace** and through its **own shop link** that it shares on WhatsApp and Facebook. There are two ways:
 
 - A shop that uses Zaroda at the till adds the online shop. It sells the same stock, and online sales show in the same reports.
-- **Online shop only (free):** a retail shop that already has **another POS** keeps it for in-store sales and uses Zaroda only to sell online. No tills, no monthly fee. The online shop is on from the day it signs up.
+- **Online shop only (free):** a retail shop that already has **another POS** keeps it for in-store sales and uses Zaroda only to sell online. No tills, no monthly fee. The online shop is on from the day it signs up. It covers what selling online needs: products and stock, **stock sync** with the other POS, online orders and riders, sales and sales reports for online orders, and KRA eTIMS for online sales. **Suppliers and purchases, Lipa polepole, roster and payroll, and the books of accounts** (expenses, petty cash, QuickBooks) are on the paid plans: the shop sees them with a padlock and an upgrade screen. That is your opening to move it to **Basic** once it wants to run the whole shop on Zaroda; everything it entered stays.
   - **eTIMS without waiting for KRA:** if its POS already has eTIMS, the owner ticks **My other till system reports my online sales to KRA** under KRA eTIMS. Zaroda then sends nothing to KRA. Each day the shop puts every online order through its own till (one invoice per order) using **Online orders to report**, and saves the KRA number there. Only one system reports each sale, so KRA never gets a sale twice.
 
 **The flow:**

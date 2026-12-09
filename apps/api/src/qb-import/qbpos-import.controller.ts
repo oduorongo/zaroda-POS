@@ -3,7 +3,9 @@ import { Role } from '@prisma/client';
 import { Roles } from '../auth/roles.decorator';
 import { QbposImportDto } from './dto/qbpos-import.dto';
 import { QbposImportService } from './qbpos-import.service';
+import { PaidPlan } from '../common/plans/paid-plan';
 
+@PaidPlan('Switching from QuickBooks')
 @Controller('imports/quickbooks-pos')
 @Roles(Role.MANAGER, Role.OWNER)
 export class QbposImportController {

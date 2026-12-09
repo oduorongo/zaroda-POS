@@ -1,6 +1,7 @@
 import { randomUUID } from 'crypto';
 import { SeasonalBillingModule } from './seasonal-billing/seasonal-billing.module';
 import { SeasonalReadOnlyInterceptor } from './seasonal-billing/seasonal-read-only.interceptor';
+import { PaidPlanInterceptor } from './common/plans/paid-plan';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { EventEmitterModule } from '@nestjs/event-emitter';
@@ -195,6 +196,8 @@ import { DeliveryModule } from './delivery/delivery.module';
     { provide: APP_INTERCEPTOR, useClass: TenantContextInterceptor },
     // After the tenant context: a seasonal plan past its grace days makes the business read-only.
     { provide: APP_INTERCEPTOR, useExisting: SeasonalReadOnlyInterceptor },
+    // The free Online Shop only plan: features it does not include are refused here (see @PaidPlan).
+    { provide: APP_INTERCEPTOR, useClass: PaidPlanInterceptor },
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
   ],
 })

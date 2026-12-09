@@ -5,10 +5,12 @@ import { RosterService } from './roster.service';
 import { CreateRosterShiftDto } from './dto/create-roster-shift.dto';
 import { UpdateRosterShiftDto } from './dto/update-roster-shift.dto';
 import { ListRosterShiftsDto } from './dto/list-roster-shifts.dto';
+import { PaidPlan } from '../common/plans/paid-plan';
 
 // JwtAuthGuard and RolesGuard are both global (see app.module.ts). Building
 // the roster is a supervisory task; any authenticated staff member can
 // still read it (no @Roles on the GET) to see their own published shifts.
+@PaidPlan('The staff roster')
 @Controller('roster')
 export class RosterController {
   constructor(private readonly roster: RosterService) {}

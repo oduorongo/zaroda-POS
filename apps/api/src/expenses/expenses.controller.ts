@@ -3,8 +3,10 @@ import { Role } from '@prisma/client';
 import { Roles } from '../auth/roles.decorator';
 import { CreateExpenseDto, ListExpensesQueryDto, UpdateExpenseDto } from './dto/expense.dto';
 import { ExpensesService } from './expenses.service';
+import { PaidPlan } from '../common/plans/paid-plan';
 
 /** Owners and managers record and correct expenses; auditors can read them. */
+@PaidPlan('Expenses')
 @Controller('expenses')
 export class ExpensesController {
   constructor(private readonly expenses: ExpensesService) {}

@@ -43,6 +43,10 @@ export default function PricingClient() {
             Keep selling in-store on your current system and sell online with Zaroda for free: no monthly fee, no tills. Your online shop is on from the
             day you sign up; you add your products and prices in the back office. Zaroda earns only the 3% convenience fee your shoppers pay.
           </p>
+          <p className="mt-2 text-sm text-secondary-500">
+            Included: products and stock, stock sync with your other POS, online orders and riders, sales reports, and KRA eTIMS for your online sales.
+            Suppliers and purchases, Lipa polepole, roster and payroll, and the books of accounts come with the paid plans.
+          </p>
           <Link href="/signup?plan=online" className="mt-3 inline-block rounded-md bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700">
             Sign up free
           </Link>

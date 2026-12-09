@@ -1,5 +1,13 @@
 # Changelog
 
+## Online Shop only plan: selling online, not the whole back office (2026-12-09)
+
+- The free **Online Shop only** plan now covers what selling online needs: products and stock, stock sync with the shop's other POS, receiving stock (without a supplier), online orders and riders, sales and sales reports, and KRA eTIMS for online sales.
+- On paid plans only: **suppliers, purchase orders and supplier bills; Lipa polepole; roster and payroll; accounts (books), expenses, petty cash and QuickBooks**. The API refuses them to a free shop (`403`, `code: PLAN_UPGRADE`, `@PaidPlan()` on those controllers) and the back office shows a padlock in the menu and an upgrade screen on those pages. Receiving stock against a supplier, an order or a bill is refused the same way.
+- Nothing is deleted: a shop that moves to a paid plan finds everything it entered. Paid plans are unchanged.
+- `GET /organizations/me` now returns the plan (`tier`, `name`).
+- Pricing page, sign-up, POS guide and team guide say what the free plan includes. No DB step.
+
 ## Online orders: auditors can view; guides say who processes orders (2026-12-09)
 
 - **Auditors** now see **Online Orders** (every order and its delivery) without being able to accept, complete, cancel or call a rider. The server allows them to read only.

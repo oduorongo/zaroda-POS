@@ -9,7 +9,7 @@ import type { Session } from "./auth";
 const TERMINAL_URL = process.env.NEXT_PUBLIC_TERMINAL_URL ?? "https://pos.zarodashop.com";
 import { hasConRole, isDirector, type ConMe } from "./construction";
 
-export type MenuItem = { href: string; label: string; icon: LucideIcon; group: string; match?: string[] };
+export type MenuItem = { href: string; label: string; icon: LucideIcon; group: string; match?: string[]; locked?: boolean };
 type Def = MenuItem & { roles?: readonly string[]; types?: string[]; hideFor?: string[] };
 
 const OFFICE = ["OWNER", "MANAGER", "AUDITOR"];

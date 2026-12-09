@@ -5,11 +5,13 @@ import { PayrollProfilesService } from './payroll-profiles.service';
 import { PayrollRunsService } from './payroll-runs.service';
 import { SetPayrollProfileDto } from './dto/set-payroll-profile.dto';
 import { CreatePayrollRunDto } from './dto/create-payroll-run.dto';
+import { PaidPlan } from '../common/plans/paid-plan';
 
 // JwtAuthGuard and RolesGuard are both global (see app.module.ts). Payroll
 // touches pay rates and statutory numbers - restricted the same tier as
 // discount/refund approval, not the routine cashier/front-desk tier.
 @Roles(Role.SUPERVISOR, Role.MANAGER, Role.OWNER)
+@PaidPlan('Payroll')
 @Controller('payroll')
 export class PayrollController {
   constructor(
