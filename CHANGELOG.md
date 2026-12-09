@@ -1,5 +1,12 @@
 # Changelog
 
+## Schools: hand the sign-in to a new contact person (2026-12-09)
+
+- New public endpoint `POST /school-auth/hand-over` `{ phone, accounts: [{ slug, pin }], contactName, newPhone, newPin }`: for each supplier whose own PIN is right, the school's phone, contact name and PIN change to the new ones. A wrong PIN counts against that account like a wrong sign-in, so one supplier cannot use the PIN it issued to move the school's accounts at others. A supplier that already has the new phone on another school is skipped. Each result is `moved`, `wrong-pin`, `locked` or `taken`. Throttled like sign-in.
+- The old phone gets a text (and the school an email) saying who now holds the sign-in, and the supplier's owner and managers get an email, so a handover nobody asked for is noticed.
+- Used by **Hand over to a new contact** on the Supplies page of the ZARODA SCHOOL app. Guides updated.
+- No DB step.
+
 ## Schools: find every supplier at once from the ZARODA SCHOOL app (2026-12-09)
 
 - New public endpoint `POST /school-auth/find-suppliers` `{ phone, pin }`: every supplier on Zaroda (live school portal) that has registered that phone as a school, as `{ slug, name, school, pending }`. The PIN of any one of those suppliers proves the phone; a wrong PIN counts against each of those accounts and locks them like a wrong sign-in, and an unknown phone gets the same answer as a wrong PIN. Suspended schools are left out. Throttled like sign-in.

@@ -19,6 +19,7 @@ import {
   RetentionRequestDto,
   DeclineQuoteDto,
   FindSchoolSuppliersDto,
+  SchoolHandOverDto,
   SchoolJoinDto,
   SchoolLoginDto,
   StatementQueryDto,
@@ -66,6 +67,15 @@ export class SchoolAuthController {
   @HttpCode(200)
   findSuppliers(@Body() dto: FindSchoolSuppliersDto) {
     return this.auth.findSuppliers(dto);
+  }
+
+  /** The school hands its sign-in at each supplier to a new contact person, with each supplier's PIN. */
+  @Public()
+  @Throttle(AUTH_THROTTLE)
+  @Post('hand-over')
+  @HttpCode(200)
+  handOver(@Body() dto: SchoolHandOverDto) {
+    return this.auth.handOver(dto);
   }
 
   @Public()

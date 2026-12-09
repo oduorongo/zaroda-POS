@@ -77,7 +77,9 @@ School suppliers can pay by **school term** instead of monthly: three instalment
 ### Common questions for school suppliers
 **A school cannot sign in.** Check the phone number on Schools and give a new PIN. Schools sign in on your ordering link, not on zarodashop.com.
 
-**The school's contact person was transferred or left.** The school account belongs to the school, not the teacher, so nothing is lost: its orders, invoices and balance stay. On **Schools**, open the school, **Change** the contact name and phone to the new person's, then tap **New PIN** and give the PIN only to the new contact. The old phone and PIN stop working at once. Each supplier does this for its own account, so the school should tell all its suppliers. The new contact then uses **Find my suppliers** in the ZARODA SCHOOL app with the new phone. Only suppliers that have already changed the phone will show up; the rest appear once they change it.
+**The school's contact person was transferred or left.** The school account belongs to the school, not the teacher, so nothing is lost: its orders, invoices and balance stay. The quickest way is the school's own: in the ZARODA SCHOOL app, Supplies, it taps **Find my suppliers**, then **Hand over to a new contact**, types the new person's name, phone and a new PIN, and the PIN each supplier gave it. Every supplier whose PIN is right moves to the new phone at once. You get an email saying the school has a new contact person, and the old phone gets a text. If it looks wrong, call the school and stop it ordering on **Schools**.
+
+If the old teacher left without handing over the PINs, you change it: on **Schools**, open the school, **Change** the contact name and phone to the new person's, then tap **New PIN** and give the PIN only to the new contact. The old phone and PIN stop working at once.
 
 **My school does not appear under Find my suppliers.** The school's phone on **Schools** is different from the one it typed. Change it to the phone the school uses, or the school pastes your ordering link in Supplies.
 
