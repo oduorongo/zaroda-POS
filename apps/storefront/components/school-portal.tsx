@@ -458,6 +458,22 @@ function NewOrder({ token, guard, onPlaced }: { token: string; guard: Guard; onP
 
   return (
     <div className="space-y-4">
+      <div className="sticky top-[4.75rem] z-20 flex items-center justify-between gap-3 rounded-lg border border-border bg-surface p-3 shadow-md">
+        <div className="min-w-0 text-sm">
+          <p className="font-semibold">Total {kes(totals.total)}</p>
+          <p className="text-xs text-secondary-500">
+            {chosen.length} {chosen.length === 1 ? "item" : "items"} · VAT {kes(totals.tax)}
+            {typedReady.length > 0 && <> · {typedReady.length} typed-in to be priced</>}
+          </p>
+        </div>
+        <button
+          disabled={chosen.length === 0 && typedReady.length === 0}
+          onClick={() => document.getElementById("school-order-send")?.scrollIntoView({ behavior: "smooth", block: "center" })}
+          className={`${primary} shrink-0 text-sm`}
+        >
+          Review and send
+        </button>
+      </div>
       {items.length === 0 ? (
         <p className="rounded-lg border border-border bg-surface p-4 text-sm text-secondary-500">Your supplier has not put any items on the price list yet. You can still type in what you need below.</p>
       ) : (
@@ -513,7 +529,7 @@ function NewOrder({ token, guard, onPlaced }: { token: string; guard: Guard; onP
         </button>
       </div>
 
-      <div className="space-y-3 rounded-lg border border-border bg-surface p-4">
+      <div id="school-order-send" className="space-y-3 rounded-lg border border-border bg-surface p-4">
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="text-sm">
             Your order number (LPO) <span className="text-secondary-500">(optional)</span>

@@ -234,7 +234,7 @@ export default function SchoolPricesPage() {
           <div className="grid gap-3 sm:grid-cols-2">
             <section className="space-y-2 rounded-lg border border-border bg-surface p-3">
               <h2 className="text-sm font-semibold">Your prices are school prices?</h2>
-              <p className="text-xs text-secondary-500">If the prices you brought in are what schools pay, keep them as school prices in one go. Your counter (walk-in) prices can go down or up by a percentage at the same time.</p>
+              <p className="text-xs text-secondary-500">If the prices you brought in are what schools pay, keep them as school prices in one go. Your counter (walk-in) prices can go down or up by a percentage at the same time. Nothing changes until you tap the button below, check the prices, then tap <strong>Save changes</strong> at the top or bottom.</p>
               <label className="block text-xs text-secondary-500">
                 Counter prices
                 <select value={lower ? "lower" : "higher"} onChange={(e) => setLower(e.target.value === "lower")} className={`${field} mt-1 w-full`}>
