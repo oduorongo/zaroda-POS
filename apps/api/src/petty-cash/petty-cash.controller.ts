@@ -3,11 +3,13 @@ import { Role } from '@prisma/client';
 import { Roles } from '../auth/roles.decorator';
 import { BookQueryDto, CountDto, CreateBoxDto, PayDto, TopUpDto, UpdateBoxDto, VoidEntryDto } from './dto/petty-cash.dto';
 import { PettyCashService } from './petty-cash.service';
+import { PaidPlan } from '../common/plans/paid-plan';
 
 const LOOK = [Role.MANAGER, Role.OWNER, Role.AUDITOR];
 const WORK = [Role.MANAGER, Role.OWNER];
 
 /** A business's petty cash: owners and managers keep it, auditors can look. */
+@PaidPlan('Petty cash')
 @Controller('petty-cash')
 export class PettyCashController {
   constructor(private readonly pettyCash: PettyCashService) {}

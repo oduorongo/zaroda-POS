@@ -27,7 +27,9 @@ export class OrganizationsService {
     return this.tenantPrisma.run(async (tx) => {
       const org = await tx.organization.findUniqueOrThrow({ where: { id: organizationId }, select: SELECT });
       const me = await tx.orgUser.findUnique({ where: { id: orgUserId }, select: { user: { select: { fullName: true } } } });
-      return { ...org, me: { fullName: me?.user.fullName ?? null } };
+      // Which plan, so the back office can show an upgrade screen for what the free Online Shop only plan does not include.
+      const sub = await tx.subscription.findUnique({ where: { organizationId }, select: { plan: { select: { tier: true, name: true } } } });
+      return { ...org, me: { fullName: me?.user.fullName ?? null }, plan: sub ? { tier: sub.plan.tier, name: sub.plan.name } : null };
     });
   }
 

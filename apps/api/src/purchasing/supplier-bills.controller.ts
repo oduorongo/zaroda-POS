@@ -21,11 +21,13 @@ import {
 import { SupplierBillsService } from './supplier-bills.service';
 import { OpeningBillsService } from './opening-bills.service';
 import { OpeningBalancesDto } from '../common/import/opening-balances.dto';
+import { PaidPlan } from '../common/plans/paid-plan';
 
 // What the business owes is for managers and owners; an auditor can read it.
 const READERS = [Role.SUPERVISOR, Role.MANAGER, Role.OWNER, Role.AUDITOR];
 const WRITERS = [Role.MANAGER, Role.OWNER];
 
+@PaidPlan('Supplier bills')
 @Controller('supplier-bills')
 export class SupplierBillsController {
   constructor(

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { KeyRound, LogOut, Menu, X } from "lucide-react";
+import { KeyRound, Lock, LogOut, Menu, X } from "lucide-react";
 import { ThemeToggle } from "@zaroda/ui";
 import type { MenuItem } from "../lib/menu";
 
@@ -87,6 +87,7 @@ export function SideNav({ title, subtitle, homeHref, items, user, actions, onSig
                 >
                   <Icon size={17} className="shrink-0" />
                   <span className="truncate">{item.label}</span>
+                  {item.locked && <Lock size={13} className="ml-auto shrink-0 opacity-60" aria-label="On paid plans" />}
                 </Link>
               );
             })}

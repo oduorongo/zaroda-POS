@@ -9,6 +9,8 @@ const BRANCH = 'b1';
 function setup(lineUnitCost: number | null) {
   const line = { id: 'l1', variantId: 'v1', quantityOrdered: 50, quantityReceived: 0, unitCost: lineUnitCost, variant: { sku: 'RICE-KG', quantityMode: 'WEIGHT', cost: 90 } };
   const tx = {
+    // No subscription row: not on the free Online Shop only plan, so receiving against an order is allowed.
+    subscription: { findUnique: jest.fn().mockResolvedValue(null) },
     purchaseOrder: {
       findUnique: jest.fn().mockResolvedValue({ id: ORDER, branchId: BRANCH, status: 'ORDERED', lineItems: [line] }),
       update: jest.fn().mockResolvedValue({}),

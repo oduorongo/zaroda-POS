@@ -374,6 +374,8 @@ Landlords use **ZARODA RENTALS** and contractors use **Zaroda Build**: each has 
 
 Each plan covers a number of **tills (devices)** and **branches**. After the free trial, Zaroda invoices your plan and you pay by M-Pesa. The online shop is a free add-on you switch on yourself. Ask Zaroda to change your plan.
 
+**The free Online Shop only plan** (for a shop that keeps its other POS) has no tills and covers selling online: products and stock, stock sync with your other POS, **Inventory → Receive stock** (without a supplier), online orders and riders, sales and sales reports, and KRA eTIMS for your online sales. **Suppliers and purchases, Lipa polepole, roster and payroll, and the books of accounts** (expenses, petty cash, QuickBooks) show a padlock in the menu and open an upgrade screen. Move to a paid plan to use them; nothing you entered is lost.
+
 ---
 
 ## Common questions

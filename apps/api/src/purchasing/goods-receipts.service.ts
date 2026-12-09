@@ -24,6 +24,7 @@ import {
   receiptSequence,
   receiptValue,
 } from './payables.util';
+import { isOnlineOnly, upgradeError } from '../common/plans/paid-plan';
 
 const DEFAULT_MIN_MARGIN = 10;
 const kenyaToday = () => isoDay(new Date(Date.now() + 3 * 3_600_000));
@@ -64,6 +65,8 @@ export class GoodsReceiptsService {
   /** Receives a delivery inside a transaction that is already open. Used by the receipts endpoint and by receiving against an order. */
   async receiveInTx(tx: TenantTx, dto: CreateGoodsReceiptDto) {
     const { organizationId, orgUserId } = getTenantStore();
+    // The free Online Shop only plan receives stock, but suppliers, their orders and bills are on paid plans.
+    if ((dto.bill || dto.purchaseOrderId || dto.supplierId) && (await isOnlineOnly(tx, organizationId))) throw upgradeError('Suppliers and purchases');
 
     // The order, locked so two deliveries booked at once cannot both take the same outstanding quantity.
     let order: Prisma.PurchaseOrderGetPayload<{

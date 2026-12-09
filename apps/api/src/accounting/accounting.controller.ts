@@ -14,11 +14,13 @@ import {
   UpdateAccountDto,
   VatQueryDto,
 } from './dto/accounting.dto';
+import { PaidPlan } from '../common/plans/paid-plan';
 
 const READERS = [Role.MANAGER, Role.OWNER, Role.AUDITOR];
 const WRITERS = [Role.MANAGER, Role.OWNER];
 
 /** The books: owners and managers keep them, auditors read them. Closing a period is the owner's (checked in the service). */
+@PaidPlan('Accounts (books)')
 @Controller('accounting')
 export class AccountingController {
   constructor(private readonly accounting: AccountingService) {}
