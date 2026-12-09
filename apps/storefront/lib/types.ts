@@ -113,6 +113,15 @@ export interface Order {
   lines: OrderLine[];
 }
 
+/** A paid order as a receipt: the order, who sold it, and KRA's signature once the sale is signed. */
+export type ShopperReceipt = Order & {
+  paidAt: string | null;
+  buyerName: string | null;
+  cancelledAt: string | null;
+  seller: { name: string | null; phone: string | null; kraPin: string | null; address: string | null };
+  kra: { cuInvoiceNo: string; signedAt: string | null; qr: string | null } | null;
+};
+
 /** What the "I've paid, check now" button gets back. */
 export type OrderCheck = Order & { checkResult: 'paid' | 'not-paid-yet' | 'unavailable' | 'not-needed' };
 

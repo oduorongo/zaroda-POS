@@ -193,6 +193,11 @@ export class BuyerController {
     return this.orders.getForBuyer(buyerId, id);
   }
 
+  @Get('orders/:id/receipt')
+  receipt(@CurrentBuyerId() buyerId: string, @Param('id', ParseUUIDPipe) id: string) {
+    return this.orders.receiptForBuyer(buyerId, id);
+  }
+
   @Throttle(CHECKOUT_THROTTLE)
   @Post('orders/:id/pay')
   @HttpCode(200)
@@ -339,6 +344,13 @@ export class GuestOrdersController {
   @Get(':id')
   get(@Param('id', ParseUUIDPipe) id: string, @Query('k') token: string) {
     return this.orders.getForGuest(id, token ?? '');
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @Get(':id/receipt')
+  receipt(@Param('id', ParseUUIDPipe) id: string, @Query('k') token: string) {
+    return this.orders.receiptForGuest(id, token ?? '');
   }
 
   @Public()

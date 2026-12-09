@@ -40,6 +40,7 @@ import { CancelOnlineOrderDto, CreateOnlineOrderDto, CreateTableOrderDto } from 
 import { generateCallbackToken, generateOrderNumber, normalizeKenyanPhone, roundMoney } from './online-orders.util';
 import { checkDelivery, normalizeCounty, servedCounties } from './delivery-area';
 import { totalWithFee } from './convenience-fee';
+import { hasReceipt, receiptExtras } from './shopper-receipt';
 import { variantTitle } from '../catalog/variant-title';
 
 const TX_OPTIONS = { timeout: 15_000, maxWait: 15_000 };
@@ -570,6 +571,23 @@ export class OnlineOrdersService {
       : null;
     if (!order || !parsed || !guestSecretMatches(order.guestTokenHash, parsed.secret)) throw new NotFoundException('Order not found');
     return order;
+  }
+
+  /** The shopper's receipt: the order as they see it, plus who sold it and KRA's signature. Only for a paid order. */
+  private async receiptFor(order: OrderWithLines) {
+    if (!hasReceipt(order)) throw new BadRequestException('A receipt is ready once the order is paid');
+    const extras = await this.runAsTenant(order.organizationId, (tx) => receiptExtras(tx, order));
+    return { ...toOrderView(order), ...extras };
+  }
+
+  async receiptForGuest(orderId: string, guestToken: string) {
+    return this.receiptFor(await this.findGuestOrder(guestToken, orderId));
+  }
+
+  async receiptForBuyer(buyerId: string, orderId: string) {
+    const order = await this.findBuyerOrder(buyerId, orderId);
+    if (!order) throw new NotFoundException('Order not found');
+    return this.receiptFor(order);
   }
 
   /** A guest cancels before paying, like a signed-in shopper (cancelByBuyer). */
