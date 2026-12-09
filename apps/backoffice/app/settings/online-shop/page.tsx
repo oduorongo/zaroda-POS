@@ -7,7 +7,7 @@ import { apiDelete, apiGet, apiPatch, apiPost, ApiError } from "../../../lib/api
 import { getSession, clearSession, isBackofficeRole, type Session } from "../../../lib/auth";
 import { Nav } from "../../../components/nav";
 import { PageHeader } from "../../../components/page-header";
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, EmptyState, Input, KENYA_COUNTIES, Label, LoadingState, SHOP_CATEGORIES } from "@zaroda/ui";
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, EmptyState, Input, KENYA_COUNTIES, Label, LoadingState, MAKER_CATEGORY_HINT, SHOP_CATEGORIES } from "@zaroda/ui";
 
 interface OnlineStore {
   addonActive: boolean;
@@ -692,6 +692,7 @@ export default function OnlineShopSettingsPage() {
                     ))}
                   </select>
                   <p className={`mt-1 text-xs ${businessCategory ? "text-secondary-500" : "text-warning-700"}`}>
+                    {session?.industryType === "MANUFACTURING" && `${MAKER_CATEGORY_HINT} `}
                     {businessCategory
                       ? "Shoppers on the marketplace find your shop under this category."
                       : "Choose one: shoppers who filter the marketplace by category won't see your shop until you do."}

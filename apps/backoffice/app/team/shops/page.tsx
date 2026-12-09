@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Badge, Button, EmptyState, LoadingState, PasswordInput, SHOP_CATEGORIES } from "@zaroda/ui";
+import { Badge, Button, EmptyState, LoadingState, MAKER_CATEGORY_HINT, PasswordInput, SHOP_CATEGORIES } from "@zaroda/ui";
 import { ApiError } from "../../../lib/api";
 import { TeamShell } from "../../../components/team-shell";
 import { TeamProductLinks } from "../../../components/team-product-links";
@@ -202,6 +202,7 @@ function ShopsBody({ me }: { me: TeamMe }) {
                     </option>
                   ))}
                 </select>
+                {industryType === "MANUFACTURING" && <span className="mt-1 block text-xs text-secondary-500">{MAKER_CATEGORY_HINT}</span>}
               </label>
             )}
             <label className="text-sm">
