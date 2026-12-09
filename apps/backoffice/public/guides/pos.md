@@ -174,21 +174,23 @@ If the device still holds **sales it never sent**, setting it up again shows the
 1. **Search** a product by name or code, or **scan** its barcode. Tap to add it to the **cart**; change quantities there (weighed items take decimals). If the product has batches, choose the batch.
 2. Add the **customer** if you like (search by name or phone, or add a new one) so they earn **loyalty points** and the sale is on their record. A **wholesale** customer pays your wholesale prices. They can **redeem points** to pay part of the sale.
 3. A **discount** needs a supervisor (or above) to approve it on the till.
-
-<!-- not: HOTEL RESTAURANT PHARMACY -->
-### Work done later (installations)
-When a customer pays today for work done another day (curtains to hang next week), tick **Fit later** on the service line in the cart before taking payment.
-- The fee is held in your books as **Installations paid, not yet done**: it is not income yet.
-- The job appears on **Installations** in the back office (supervisors and up), under **To do**, with the items, the customer and what they paid.
-- When the work is finished, tap **Mark done**: the fee becomes income that day.
-- If it will not be done, **Cancel installation** (supervisor or above) with the reason. To pay the customer back, do a **refund** on the sale.
-- Voiding the sale cancels its installation by itself.
 4. **Payment**:
    - **Cash**: enter the amount tendered and the till shows the change.
    - **M-Pesa**: enter the customer's Safaricom number and an M-Pesa prompt goes to their phone. When they enter their PIN the sale completes by itself ("M-Pesa payment confirmed"). If nothing comes, ask them to check their phone or try again.
 <!-- for: HOTEL RESTAURANT -->
    - **Charge to room** (hotels): the amount goes on the guest's bill, paid at check-out.
 5. The receipt shows; print it or start the next sale.
+
+<!-- not: HOTEL RESTAURANT PHARMACY -->
+### Work done later (installations)
+When a customer pays today for work done another day (curtains to hang next week):
+1. **Once**: on **Products**, add the work as a product ticked **This is a service** (for example "Curtain fitting" at your fitting fee), or tick it on an existing product.
+2. **At the till**: add the goods and the service to the cart, tick **Fit later** on the service line, add the customer, and take payment.
+- The fee is held in your books as **Installations paid, not yet done**: it is not income yet.
+- The job appears on **Installations** in the back office (supervisors and up), under **To do**, with the items, the customer and what they paid.
+- When the work is finished, tap **Mark done**: the fee becomes income that day.
+- If it will not be done, **Cancel installation** (supervisor or above) with the reason. To pay the customer back, do a **refund** on the sale.
+- Voiding the sale cancels its installation by itself.
 
 ### Working offline
 If the internet drops, the till keeps selling for **cash**: sales are saved on the device and sent automatically when the connection is back ("Syncing..."). M-Pesa, customer lookup and charging to a room need a connection.

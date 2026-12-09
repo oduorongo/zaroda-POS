@@ -1,5 +1,11 @@
 # Changelog
 
+## Installations: how to start a job (2026-12-09)
+
+- The Installations page explains how a job starts: add the work as a product ticked "This is a service", sell it at the till with "Fit later" ticked, and it appears under To do; Mark done when the work is finished. Links to Products and the till. The steps open by themselves while nothing is waiting.
+- Guide: the same steps, and the section now sits after the sale steps instead of splitting the numbered list.
+- No DB step.
+
 ## Wholesale customers: wholesale prices at the till and online (2026-12-09)
 
 - Each product option can have a **wholesale price** (`product_variants.wholesalePrice`, null = the normal price): set on Products, or in bulk through the School price list's download and upload (new "Wholesale price" column).
