@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { apiPost, ApiError } from "../../lib/api";
 import { RENTALS_URL } from "../../components/rentals-section";
 import { PRICING_PLANS } from "../../components/pricing-section";
-import { Button, Input, Label } from "@zaroda/ui";
+import { Button, Input, Label, SHOP_CATEGORIES } from "@zaroda/ui";
 
 const INDUSTRY_TYPES = [
   { value: "RETAIL", label: "General retail / supermarket / minimart" },
@@ -22,6 +22,12 @@ const ONLINE_SHOP_TYPES = ["RETAIL"];
 
 /** Business types the School Supplier plan is for; the shop plans (Basic, Standard, Business) are for the rest. Landlords sign up on ZARODA RENTALS. */
 const SCHOOL_TYPES = ["SCHOOL_SUPPLIER", "UNIFORM_MAKER"];
+
+/** The category a business type almost always sells in (the API fills in the same); a retail shop picks its own. */
+const CATEGORY_FOR: Record<string, string> = { RESTAURANT: "FOOD", SALON: "BEAUTY", SCHOOL_SUPPLIER: "STATIONERY", UNIFORM_MAKER: "FASHION" };
+
+/** Business types that sell on the marketplace and so choose what they sell. */
+const SELLS_ONLINE = ["RETAIL", "RESTAURANT", "SALON", "SCHOOL_SUPPLIER", "UNIFORM_MAKER", "MANUFACTURING", "SERVICE"];
 
 type ChosenBilling = "annual" | "monthly";
 
@@ -57,6 +63,10 @@ interface RegisterResponse {
 export default function SignupClient() {
   const [organizationName, setOrganizationName] = useState("");
   const [industryType, setIndustryType] = useState("RETAIL");
+  const [businessCategory, setBusinessCategory] = useState("");
+  const asksCategory = SELLS_ONLINE.includes(industryType);
+  // A new business type starts on its usual category; a retail shop chooses.
+  useEffect(() => setBusinessCategory(CATEGORY_FOR[industryType] ?? ""), [industryType]);
   const [ownerFullName, setOwnerFullName] = useState("");
   const [ownerEmail, setOwnerEmail] = useState("");
   const [ownerPassword, setOwnerPassword] = useState("");
@@ -117,6 +127,7 @@ export default function SignupClient() {
       const response = await apiPost<RegisterResponse>("/auth/register", {
         organizationName: organizationName.trim(),
         industryType,
+        businessCategory: asksCategory && businessCategory ? businessCategory : undefined,
         ownerFullName: ownerFullName.trim(),
         ownerEmail: ownerEmail.trim(),
         ownerPassword,
@@ -136,6 +147,7 @@ export default function SignupClient() {
   }
 
   const canSubmit =
+    (!asksCategory || businessCategory) &&
     organizationName.trim() && ownerFullName.trim() && ownerEmail.trim() && ownerPassword.length >= 8 && branchName.trim();
 
   if (done) {
@@ -195,6 +207,20 @@ export default function SignupClient() {
             {typeChoices.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
           </select>
         </div>
+        {asksCategory && (
+          <div>
+            <Label>What do you sell?</Label>
+            <select
+              value={businessCategory}
+              onChange={(e) => setBusinessCategory(e.target.value)}
+              className="h-10 w-full rounded-md border border-border bg-surface px-3 text-sm text-foreground"
+            >
+              <option value="">Choose a category</option>
+              {SHOP_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+            </select>
+            <p className="mt-1 text-xs text-secondary-500">Shoppers on the Zaroda Marketplace find your shop under this category. You can change it later.</p>
+          </div>
+        )}
         {!rental && (
           <label className="flex items-start gap-2 rounded-md border border-border bg-surface p-3 text-sm text-foreground">
             <input type="checkbox" className="mt-1" checked={onlineOnlyChosen} onChange={(e) => setOnlineOnly(e.target.checked)} />

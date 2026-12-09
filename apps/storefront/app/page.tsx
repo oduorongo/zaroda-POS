@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { SHOP_CATEGORIES, shopCategoryLabel } from "@zaroda/ui";
 import CountyBar from "../components/county-bar";
 import ShopGrid from "../components/shop-grid";
 import { listShops } from "../lib/api";
@@ -7,16 +9,34 @@ import type { ShopSummary } from "../lib/types";
 // sells out shows up quickly without hitting the API on every visit.
 export const revalidate = 30;
 
-export default async function HomePage(props: { searchParams: Promise<{ q?: string }> }) {
+/** The home page link for a search and a category, either left out when empty. */
+function hrefFor(q: string | undefined, cat: string | undefined) {
+  const params = new URLSearchParams();
+  if (q) params.set("q", q);
+  if (cat) params.set("cat", cat);
+  const query = params.toString();
+  return query ? `/?${query}` : "/";
+}
+
+export default async function HomePage(props: { searchParams: Promise<{ q?: string; cat?: string }> }) {
   const searchParams = await props.searchParams;
   const q = searchParams.q?.trim() || undefined;
-  let shops: ShopSummary[] = [];
+  const catLabel = shopCategoryLabel(searchParams.cat);
+  const cat = catLabel ? searchParams.cat : undefined;
+  let found: ShopSummary[] = [];
   let failed = false;
   try {
-    shops = await listShops(q);
+    found = await listShops(q);
   } catch {
     failed = true;
   }
+
+  // Every category with a shop in it gets a chip with its count; the one picked filters the list.
+  const counts = new Map<string, number>();
+  for (const s of found) if (s.category) counts.set(s.category, (counts.get(s.category) ?? 0) + 1);
+  const chips = SHOP_CATEGORIES.filter((c) => counts.has(c.value) || c.value === cat);
+  const shops = cat ? found.filter((s) => s.category === cat) : found;
+  const heading = [catLabel, q ? `matching "${q}"` : null].filter(Boolean).join(" ");
 
   return (
     <div className="space-y-8">
@@ -26,6 +46,7 @@ export default async function HomePage(props: { searchParams: Promise<{ q?: stri
           Order from shops near you, pay straight from your phone, then pick up in store or have it delivered.
         </p>
         <form action="/" className="mt-6 flex max-w-xl gap-2">
+          {cat && <input type="hidden" name="cat" value={cat} />}
           <input
             name="q"
             defaultValue={q}
@@ -39,11 +60,33 @@ export default async function HomePage(props: { searchParams: Promise<{ q?: stri
         </form>
       </section>
 
+      {chips.length > 0 && (
+        <nav aria-label="Shop categories" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+          <Link
+            href={hrefFor(q, undefined)}
+            aria-current={!cat ? "page" : undefined}
+            className={`shrink-0 rounded-full border px-3 py-1.5 text-sm ${!cat ? "border-primary-600 bg-primary-600 text-white" : "border-border bg-surface hover:border-primary-600"}`}
+          >
+            All shops
+          </Link>
+          {chips.map((c) => (
+            <Link
+              key={c.value}
+              href={hrefFor(q, c.value)}
+              aria-current={c.value === cat ? "page" : undefined}
+              className={`shrink-0 rounded-full border px-3 py-1.5 text-sm ${c.value === cat ? "border-primary-600 bg-primary-600 text-white" : "border-border bg-surface hover:border-primary-600"}`}
+            >
+              {c.label} <span className={c.value === cat ? "text-primary-50" : "text-secondary-500"}>{counts.get(c.value) ?? 0}</span>
+            </Link>
+          ))}
+        </nav>
+      )}
+
       <CountyBar />
 
       <section aria-labelledby="shops-heading">
         <h2 id="shops-heading" className="mb-4 text-xl font-semibold">
-          {q ? `Shops matching "${q}"` : "Shops"}
+          {heading ? `Shops: ${heading}` : "Shops"}
         </h2>
         {failed ? (
           <p className="rounded-md border border-border bg-surface p-6 text-center text-secondary-500">
@@ -51,7 +94,18 @@ export default async function HomePage(props: { searchParams: Promise<{ q?: stri
           </p>
         ) : shops.length === 0 ? (
           <p className="rounded-md border border-border bg-surface p-6 text-center text-secondary-500">
-            {q ? "No shops match your search." : "No shops are open yet - check back soon."}
+            {q || cat ? (
+              <>
+                No shops match your search.{" "}
+                {cat && (
+                  <Link href={hrefFor(q, undefined)} className="text-primary-600 underline">
+                    See all categories
+                  </Link>
+                )}
+              </>
+            ) : (
+              "No shops are open yet - check back soon."
+            )}
           </p>
         ) : (
           <ShopGrid shops={shops} />

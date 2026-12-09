@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Badge, Button, EmptyState, LoadingState, PasswordInput } from "@zaroda/ui";
+import { Badge, Button, EmptyState, LoadingState, PasswordInput, SHOP_CATEGORIES } from "@zaroda/ui";
 import { ApiError } from "../../../lib/api";
 import { TeamShell } from "../../../components/team-shell";
 import { TeamProductLinks } from "../../../components/team-product-links";
@@ -13,6 +13,10 @@ const STATUS: Record<NonNullable<TeamShop["subscription"]>["status"], { label: s
   GRACE: { label: "Payment overdue", variant: "warning" },
   SUSPENDED: { label: "Suspended", variant: "error" },
 };
+/** The category a business type almost always sells in (the API fills in the same); a retail shop picks its own. */
+const CATEGORY_FOR: Record<string, string> = { RESTAURANT: "FOOD", SALON: "BEAUTY", SCHOOL_SUPPLIER: "STATIONERY", UNIFORM_MAKER: "FASHION", FARM: "AGRO" };
+/** Business types that sell on the marketplace and so choose what they sell. */
+const SELLS_ONLINE = new Set(["RETAIL", "RESTAURANT", "SALON", "SCHOOL_SUPPLIER", "UNIFORM_MAKER", "MANUFACTURING", "SERVICE", "FARM"]);
 const INDUSTRIES = [
   ["RETAIL", "Retail shop"],
   ["RESTAURANT", "Restaurant"],
@@ -41,6 +45,9 @@ function ShopsBody({ me }: { me: TeamMe }) {
 
   const [organizationName, setOrganizationName] = useState("");
   const [industryType, setIndustryType] = useState("RETAIL");
+  const [businessCategory, setBusinessCategory] = useState("");
+  const asksCategory = SELLS_ONLINE.has(industryType);
+  useEffect(() => setBusinessCategory(CATEGORY_FOR[industryType] ?? ""), [industryType]);
   const [ownerFullName, setOwnerFullName] = useState("");
   const [ownerEmail, setOwnerEmail] = useState("");
   const [ownerPassword, setOwnerPassword] = useState("");
@@ -97,6 +104,7 @@ function ShopsBody({ me }: { me: TeamMe }) {
       const result = await teamPost<{ ownerEmail: string; temporaryPassword?: string }>("/tenants", {
         organizationName: organizationName.trim(),
         industryType,
+        ...(asksCategory && businessCategory ? { businessCategory } : {}),
         ownerFullName: ownerFullName.trim(),
         ownerEmail: ownerEmail.trim(),
         ...(ownerPassword ? { ownerPassword } : {}),
@@ -183,6 +191,19 @@ function ShopsBody({ me }: { me: TeamMe }) {
                 ))}
               </select>
             </label>
+            {asksCategory && (
+              <label className="text-sm">
+                What they sell (for the marketplace)
+                <select required className={inputClass} value={businessCategory} onChange={(e) => setBusinessCategory(e.target.value)}>
+                  <option value="">Choose a category</option>
+                  {SHOP_CATEGORIES.map((c) => (
+                    <option key={c.value} value={c.value}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <label className="text-sm">
               Owner&apos;s full name
               <input required className={inputClass} value={ownerFullName} onChange={(e) => setOwnerFullName(e.target.value)} />

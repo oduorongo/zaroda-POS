@@ -31,35 +31,37 @@ enum Role {
 }
 
 model Organization {
-  id            String    @id @default(uuid())
-  name          String
-  industryType  String // "RETAIL" | "RESTAURANT" | "PHARMACY" | "SALON" | ...
-  country       String    @default("KE")
-  baseCurrency  String    @default("KES") // ISO 4217 — see DESIGN.md §9
+  id               String    @id @default(uuid())
+  name             String
+  industryType     String // "RETAIL" | "RESTAURANT" | "PHARMACY" | "SALON" | ...
+  /// What the business sells, for the marketplace filter (SHOP_CATEGORIES in online-store/shop-categories.ts). Null = not chosen yet.
+  businessCategory String?
+  country          String    @default("KE")
+  baseCurrency     String    @default("KES") // ISO 4217 — see DESIGN.md §9
   // Tax/compliance identity for eTIMS (KRA VSCU) invoicing - not the eTIMS
   // integration itself (no invoice sync exists yet, see the backoffice
   // tax-settings screen's own comment), just the settings a tenant needs
   // to enter before that integration can be wired up.
-  kraPin        String?
-  vatRegistered Boolean   @default(false)
+  kraPin           String?
+  vatRegistered    Boolean   @default(false)
   // Letterhead for documents the business prints (invoices, delivery notes, receipts, statements).
-  address       String?
-  phone         String?
-  email         String?
+  address          String?
+  phone            String?
+  email            String?
   // Printed at the foot of an invoice: who cheques are payable to, bank account, terms.
-  invoiceFooter String?
+  invoiceFooter    String?
   // Soft-delete for platform-admin "delete tenant" - a deactivated org
   // can't log in (tenant login + PIN login both check this) but every
   // row it owns is preserved, unlike a hard DELETE which would cascade
   // away all of it (branches/sales/audit history - see the FK
   // onDelete: Cascade on every child table below). Mirrors the same
   // isActive convention OrgUser already uses for staff deactivation.
-  isActive      Boolean   @default(true)
-  deactivatedAt DateTime?
+  isActive         Boolean   @default(true)
+  deactivatedAt    DateTime?
   // A sales team training business (sample data, shared login): never billed, never earns commission.
-  isDemo        Boolean   @default(false)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  isDemo           Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   schoolPortal              SchoolPortal?
   supplierSchools           SupplierSchool[]
@@ -4884,14 +4886,14 @@ model SchoolOrder {
   createdAt          DateTime          @default(now())
   updatedAt          DateTime          @updatedAt
 
-  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  school       SupplierSchool    @relation(fields: [schoolId], references: [id])
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  school       SupplierSchool       @relation(fields: [schoolId], references: [id])
   lines        SchoolOrderLine[]
   requests     SchoolOrderRequest[]
   deliveries   SchoolDelivery[]
   invoices     SupplierInvoice[]
   quote        SchoolQuote?
-  contract     SchoolContract?   @relation(fields: [contractId], references: [id])
+  contract     SchoolContract?      @relation(fields: [contractId], references: [id])
 
   @@unique([organizationId, orderNumber])
   @@index([organizationId, status])

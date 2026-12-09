@@ -7,7 +7,7 @@ import { apiDelete, apiGet, apiPatch, apiPost, ApiError } from "../../../lib/api
 import { getSession, clearSession, isBackofficeRole, type Session } from "../../../lib/auth";
 import { Nav } from "../../../components/nav";
 import { PageHeader } from "../../../components/page-header";
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, EmptyState, Input, KENYA_COUNTIES, Label, LoadingState } from "@zaroda/ui";
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, EmptyState, Input, KENYA_COUNTIES, Label, LoadingState, SHOP_CATEGORIES } from "@zaroda/ui";
 
 interface OnlineStore {
   addonActive: boolean;
@@ -16,6 +16,7 @@ interface OnlineStore {
   slug: string | null;
   displayName: string | null;
   description: string | null;
+  businessCategory: string | null;
   contactPhone: string | null;
   fulfilmentBranchId: string | null;
   pickupEnabled: boolean;
@@ -103,6 +104,7 @@ export default function OnlineShopSettingsPage() {
   const [slug, setSlug] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [description, setDescription] = useState("");
+  const [businessCategory, setBusinessCategory] = useState("");
   const [contactPhone, setContactPhone] = useState("");
   const [fulfilmentBranchId, setFulfilmentBranchId] = useState("");
   const [pickupEnabled, setPickupEnabled] = useState(true);
@@ -167,6 +169,7 @@ export default function OnlineShopSettingsPage() {
     setSlug(result.slug ?? "");
     setDisplayName(result.displayName ?? "");
     setDescription(result.description ?? "");
+    setBusinessCategory(result.businessCategory ?? "");
     setContactPhone(result.contactPhone ?? "");
     setFulfilmentBranchId(result.fulfilmentBranchId ?? "");
     setPickupEnabled(result.pickupEnabled);
@@ -227,6 +230,7 @@ export default function OnlineShopSettingsPage() {
         slug: slug.trim() || undefined,
         displayName,
         description,
+        businessCategory: businessCategory || undefined,
         contactPhone,
         fulfilmentBranchId: fulfilmentBranchId || undefined,
         pickupEnabled,
@@ -672,6 +676,26 @@ export default function OnlineShopSettingsPage() {
                     placeholder="What you sell, opening hours, anything buyers should know."
                     className="mt-1 w-full rounded-md border border-border bg-surface p-2 text-sm"
                   />
+                </div>
+                <div>
+                  <Label>What do you sell?</Label>
+                  <select
+                    value={businessCategory}
+                    onChange={(e) => setBusinessCategory(e.target.value)}
+                    className="mt-1 w-full rounded-md border border-border bg-surface p-2 text-sm"
+                  >
+                    <option value="">Choose a category</option>
+                    {SHOP_CATEGORIES.map((c) => (
+                      <option key={c.value} value={c.value}>
+                        {c.label}
+                      </option>
+                    ))}
+                  </select>
+                  <p className={`mt-1 text-xs ${businessCategory ? "text-secondary-500" : "text-warning-700"}`}>
+                    {businessCategory
+                      ? "Shoppers on the marketplace find your shop under this category."
+                      : "Choose one: shoppers who filter the marketplace by category won't see your shop until you do."}
+                  </p>
                 </div>
                 <div>
                   <Label>Contact phone</Label>

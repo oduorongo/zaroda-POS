@@ -307,6 +307,8 @@ For a hotel, the online shop is how guests **book rooms on the Zaroda marketplac
 
 The online shop is a **free add-on**: no monthly fee. An owner or manager opens **Online Shop** and taps **Switch on my Online Shop**, then sets it up there:
 1. Your **shop link** (lowercase letters, numbers and hyphens; changing it breaks links you have already shared).
+<!-- not: HOTEL -->
+   Choose **What do you sell?** (groceries, fashion, hardware, phones and so on). Shoppers can filter the marketplace by category, and a shop with no category does not show when they do.
 2. **Payments**: connect your own M-Pesa (Tuma, or your own Paybill/Till). Buyers pay **you** directly.
 3. **Where is your shop?** Type the **shopping centre or estate** (e.g. "Kondele Market, Kisumu"); shoppers see it and can search by it. Then, standing in the shop, tap **Use my location** to drop your **map pin**, and use **check it on the map** to make sure it is right.
 <!-- not: HOTEL -->
@@ -323,7 +325,7 @@ The online shop is a **free add-on**: no monthly fee. An owner or manager opens 
 6. Mark which **products** are online, with photos and descriptions.
 
 <!-- not: HOTEL -->
-Your shop appears on the Zaroda marketplace and at its own link. Shoppers who share their location see the nearest shops first, with the distance, and whether you deliver to them.
+Your shop appears on the Zaroda marketplace and at its own link. Shoppers can narrow the marketplace to one category (for example **Hardware & building**) and search within it. Shoppers who share their location see the nearest shops first, with the distance, and whether you deliver to them.
 
 <!-- not: HOTEL -->
 ### How shoppers order

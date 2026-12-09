@@ -527,6 +527,8 @@ There is a free plan for small farms.
 | Contractor (Build) | Your own **ZARODA Build link** (Team app → **Shops**): open it on the owner's phone or send it to them |
 | Farm (Shamba) | Your own **ZARODA Shamba link** (Team app → **Shops**): open it on the owner's phone or send it to them |
 
+**What they sell.** When you sign up a shop, choose **what they sell** (groceries, fashion, hardware, phones and so on). Shoppers filter the Zaroda marketplace by it, so a shop with the right category is found by the right buyers. Restaurants, salons, school suppliers and uniform makers get theirs filled in; a retail shop must choose. The owner can change it later under **Online Shop**.
+
 **Contractors and farms sign up on their own websites**, not in the Team app. Your own links on the **Shops** page carry your name, so a business that signs up through one is **credited to you automatically** and appears in your Shops list marked ZARODA Build or ZARODA Shamba. If the owner signs up without your link, they can type **your phone number or email** in the box "ZARODA team member's phone or email" on the sign-up form, and it is credited to you the same way.
 
 ### Now practise

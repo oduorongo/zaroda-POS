@@ -12,6 +12,7 @@ import { SetOnlineStoreAddonDto, UpdateOrganizationDto } from './dto/update-orga
 import { DEFAULT_COMMISSION_RATE } from '../online-store/online-store.constants';
 import { effectiveStatus, FREE_PLAN_UNTIL, isFreePlan, needsDeviceSubscription, ONLINE_ONLY_TIER, monthlyPrice, priceProblem, tillPrice, billFor, periodAfterBill, monthlyEquivalent, extraTillPrice, choiceProblem, type BillingChoice } from './subscriptions.util';
 import { endOfKenyaDay, trialAppFor, trialEndProblem } from './trial.util';
+import { defaultCategoryFor } from '../online-store/shop-categories';
 
 const SALT_ROUNDS = 10;
 
@@ -258,6 +259,7 @@ export class PlatformAdminService {
             id: organizationId,
             name: dto.organizationName,
             industryType: dto.industryType,
+            businessCategory: dto.businessCategory ?? defaultCategoryFor(dto.industryType),
             kraPin: dto.kraPin,
             ...(options.attribution ? { ...options.attribution, salesAssignedAt: new Date() } : {}),
           },

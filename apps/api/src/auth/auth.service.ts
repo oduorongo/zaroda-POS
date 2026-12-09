@@ -19,6 +19,7 @@ import { PinLockoutService } from './pin-lockout.service';
 import { FREE_PLAN_UNTIL, needsDeviceSubscription, ONLINE_ONLY_TIER, ONLINE_ONLY_TYPES, choiceProblem } from '../platform-admin/subscriptions.util';
 import { SeasonalBillingService } from '../seasonal-billing/seasonal-billing.service';
 import { signupAgent } from '../sales-teams/self-signups';
+import { defaultCategoryFor } from '../online-store/shop-categories';
 
 const SALT_ROUNDS = 10;
 
@@ -228,6 +229,7 @@ export class AuthService {
               id: organizationId,
               name: dto.organizationName,
               industryType: dto.industryType,
+              businessCategory: dto.businessCategory ?? defaultCategoryFor(dto.industryType),
               country: dto.country ?? 'KE',
               ...(signer ? { salesTeamId: signer.teamId, salesAgentId: signer.id, salesAssignedAt: new Date() } : {}),
             },
