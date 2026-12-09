@@ -1,5 +1,11 @@
 # Changelog
 
+## School ordering: the total stays at the top (2026-12-09)
+
+- A school's new order shows a bar above the price list, which stays in view while it scrolls: the total, the number of items, the VAT, and **Review and send**, which jumps to the LPO and Send order box.
+- School price list: says that nothing changes until **Save changes** is tapped. The guide says the same, and that schools only ever see the school price.
+- No DB step.
+
 ## School price list: big lists save, and Save at the top (2026-12-09)
 
 - Fix: **Keep all as school prices** on a large catalogue (1,243 items) failed with "Internal server error". Each batch of 400 was saved one item at a time, plus an audit row for every changed counter price, and ran past the 15-second transaction limit. A batch is now one UPDATE plus one audit insert: 500 items save in about a tenth of a second. Saving is unchanged otherwise: what an entry leaves out stays as it was, a school price sent as null clears it, and each changed counter price is audited.
