@@ -32,6 +32,7 @@ interface Variant {
   barcode: string | null;
   price: string;
   cost: string | null;
+  wholesalePrice: string | null;
   quantityMode: QuantityMode;
 }
 
@@ -89,6 +90,7 @@ export default function ProductsPage() {
   const [editSku, setEditSku] = useState("");
   const [editPrice, setEditPrice] = useState("");
   const [editCost, setEditCost] = useState("");
+  const [editWholesale, setEditWholesale] = useState("");
   const [editBusy, setEditBusy] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
   const [variantMode, setVariantMode] = useState<QuantityMode>("COUNT");
@@ -287,6 +289,7 @@ export default function ProductsPage() {
     setEditSku(v.sku);
     setEditPrice(String(Number(v.price)));
     setEditCost(v.cost === null ? "" : String(Number(v.cost)));
+    setEditWholesale(v.wholesalePrice === null ? "" : String(Number(v.wholesalePrice)));
     setEditBarcode(v.barcode ?? "");
     setEditError(null);
   }
@@ -309,8 +312,9 @@ export default function ProductsPage() {
   async function saveEdit(productId: string, variantId: string) {
     const price = Number(editPrice);
     const cost = editCost.trim() === "" ? undefined : Number(editCost);
-    if (!Number.isFinite(price) || price < 0 || (cost !== undefined && (!Number.isFinite(cost) || cost < 0))) {
-      setEditError("Price and cost must be amounts in shillings.");
+    const wholesalePrice = editWholesale.trim() === "" ? null : Number(editWholesale);
+    if (!Number.isFinite(price) || price < 0 || (cost !== undefined && (!Number.isFinite(cost) || cost < 0)) || (wholesalePrice !== null && (!Number.isFinite(wholesalePrice) || wholesalePrice < 0))) {
+      setEditError("Prices and cost must be amounts in shillings.");
       return;
     }
     if (!editSku.trim()) {
@@ -320,7 +324,7 @@ export default function ProductsPage() {
     setEditBusy(true);
     setEditError(null);
     try {
-      await apiPatch(`/products/${productId}/variants/${variantId}`, { name: editName.trim(), sku: editSku.trim(), price, barcode: editBarcode.trim(), ...(cost !== undefined ? { cost } : {}) });
+      await apiPatch(`/products/${productId}/variants/${variantId}`, { name: editName.trim(), sku: editSku.trim(), price, wholesalePrice, barcode: editBarcode.trim(), ...(cost !== undefined ? { cost } : {}) });
       setEditingVariantId(null);
       await load();
     } catch (err) {
@@ -564,6 +568,7 @@ export default function ProductsPage() {
                           KES {Number(v.price).toFixed(2)}
                           {v.quantityMode === "WEIGHT" && <span className="text-secondary-500"> /unit</span>}
                           {v.cost !== null && <span className="block text-xs text-secondary-500">cost {Number(v.cost).toFixed(2)}</span>}
+                          {v.wholesalePrice !== null && <span className="block text-xs text-secondary-500">wholesale {Number(v.wholesalePrice).toFixed(2)}</span>}
                         </td>
                         <td className="py-1.5 pl-3 text-right">
                           <button onClick={() => (editingVariantId === v.id ? setEditingVariantId(null) : startEdit(v))} className="mr-3 text-xs text-primary-400 hover:underline">
@@ -608,6 +613,10 @@ export default function ProductsPage() {
                         Selling price (KES)
                         <input type="number" min={0} step="0.01" value={editPrice} onChange={(e) => setEditPrice(e.target.value)} className="mt-1 block w-28 rounded-md border border-border bg-background p-2 text-sm text-foreground" />
                       </label>
+                      <label className="text-xs text-secondary-500" title="What your wholesale customers pay, at the till and online. Never shown to schools or on your public shop.">
+                        Wholesale price (KES)
+                        <input type="number" min={0} step="0.01" placeholder="same as selling" value={editWholesale} onChange={(e) => setEditWholesale(e.target.value)} className="mt-1 block w-32 rounded-md border border-border bg-background p-2 text-sm text-foreground" />
+                      </label>
                       <label className="text-xs text-secondary-500">
                         Cost to you (KES)
                         <input type="number" min={0} step="0.01" placeholder="what it costs you" value={editCost} onChange={(e) => setEditCost(e.target.value)} className="mt-1 block w-32 rounded-md border border-border bg-background p-2 text-sm text-foreground" />
@@ -639,7 +648,7 @@ export default function ProductsPage() {
                         {barcodeBusy ? "Making..." : "Make a barcode"}
                       </button>
                     </div>
-                    <p className="text-xs text-secondary-500">The cost is used for your profit. It also updates by itself when you enter the price paid while receiving stock.</p>
+                    <p className="text-xs text-secondary-500">Wholesale price: what customers marked wholesale (Customers) pay, at the till and online; leave it empty for the selling price. The cost is used for your profit. It also updates by itself when you enter the price paid while receiving stock.</p>
                     {editError && <p className="text-sm text-red-400">{editError}</p>}
                   </div>
                 ) : null,

@@ -17,6 +17,7 @@ interface Row {
   category: string | null;
   price: number;
   schoolPrice: number | null;
+  wholesalePrice: number | null;
   onSchoolList: boolean;
   cost: number | null;
   taxRate: number;
@@ -25,12 +26,13 @@ interface Edit {
   onSchoolList: boolean;
   schoolPrice: string; // "" = the normal price
   price?: number; // a new counter price
+  wholesale?: string; // a new wholesale price, "" = the normal price
 }
 
 const field = "rounded-md border border-border bg-surface p-1.5 text-sm";
 const ghost = "rounded-md border border-border px-3 py-1.5 text-sm hover:bg-secondary-500/10 disabled:opacity-50";
 const PAGE = 500;
-const COLS = { code: "Code", product: "Product", category: "Category", vat: "VAT", counter: "Counter price", school: "School price", onList: "On school list" };
+const COLS = { code: "Code", product: "Product", category: "Category", vat: "VAT", counter: "Counter price", school: "School price", onList: "On school list", wholesale: "Wholesale price" };
 const amount = (text: string | undefined) => {
   const t = (text ?? "").replace(/,/g, "").trim();
   return t === "" ? null : /^\d+(\.\d{1,2})?$/.test(t) ? Number(t) : NaN;
@@ -105,6 +107,7 @@ export default function SchoolPricesPage() {
         onSchoolList: e.onSchoolList,
         schoolPrice: e.schoolPrice.trim() === "" ? null : Number(e.schoolPrice),
         ...(e.price !== undefined ? { price: e.price } : {}),
+        ...(e.wholesale !== undefined ? { wholesalePrice: e.wholesale.trim() === "" ? null : Number(e.wholesale) } : {}),
       }));
       for (let i = 0; i < entries.length; i += 400) await apiPut("/school-supplier/price-list", { entries: entries.slice(i, i + 400) });
       setNotice(`Saved ${entries.length} ${entries.length === 1 ? "change" : "changes"}.`);
@@ -130,7 +133,7 @@ export default function SchoolPricesPage() {
       const next = { ...all };
       for (const r of shown) {
         const now = counter(r);
-        next[r.variantId] = { onSchoolList: true, schoolPrice: String(now), ...(pct ? { price: Math.round(now * (1 + (lower ? -pct : pct) / 100)) } : {}) };
+        next[r.variantId] = { onSchoolList: true, schoolPrice: String(now), ...(pct ? { price: Math.round(now * (1 + (lower ? -pct : pct) / 100)) } : {}), ...(next[r.variantId]?.wholesale !== undefined ? { wholesale: next[r.variantId].wholesale } : {}) };
       }
       return next;
     });
@@ -140,7 +143,7 @@ export default function SchoolPricesPage() {
   function download() {
     const out = shown.map((r) => {
       const c = current(r);
-      return [r.sku, r.title, r.category ?? "", r.taxRate ? `${Math.round(r.taxRate * 100)}%` : "", counter(r).toFixed(2), c.schoolPrice, c.onSchoolList ? "Yes" : "No"];
+      return [r.sku, r.title, r.category ?? "", r.taxRate ? `${Math.round(r.taxRate * 100)}%` : "", counter(r).toFixed(2), c.schoolPrice, c.onSchoolList ? "Yes" : "No", c.wholesale ?? (r.wholesalePrice === null ? "" : r.wholesalePrice.toFixed(2))];
     });
     downloadCsv("school-price-list.csv", toCsv(Object.values(COLS), out));
   }
@@ -156,7 +159,7 @@ export default function SchoolPricesPage() {
       transformHeader: (h) => h.replace(/^\uFEFF/, "").trim().toLowerCase(),
       complete: (parsed) => {
         const has = (name: string) => (parsed.meta.fields ?? []).includes(name.toLowerCase());
-        if (!has(COLS.code) || (!has(COLS.school) && !has(COLS.counter)))
+        if (!has(COLS.code) || (!has(COLS.school) && !has(COLS.counter) && !has(COLS.wholesale)))
           return setError(`The file needs a "${COLS.code}" column and a "${COLS.school}" or "${COLS.counter}" column. Download the list from this page, fill it in, and save it as CSV.`);
         const bySku = new Map((rows ?? []).map((r) => [r.sku.trim().toLowerCase(), r]));
         const found: string[] = [];
@@ -169,15 +172,17 @@ export default function SchoolPricesPage() {
           if (!r) return void found.push(`Row ${i + 2}: no product has the code ${code}.`);
           const school = has(COLS.school) ? amount(line[COLS.school.toLowerCase()]) : undefined;
           const price = has(COLS.counter) ? amount(line[COLS.counter.toLowerCase()]) : undefined;
-          if (Number.isNaN(school) || Number.isNaN(price)) return void found.push(`Row ${i + 2} (${code}): a price is not a number like 150 or 149.50.`);
+          const wholesale = has(COLS.wholesale) ? amount(line[COLS.wholesale.toLowerCase()]) : undefined;
+          if (Number.isNaN(school) || Number.isNaN(price) || Number.isNaN(wholesale)) return void found.push(`Row ${i + 2} (${code}): a price is not a number like 150 or 149.50.`);
           const onListText = (line[COLS.onList.toLowerCase()] ?? "").trim().toLowerCase();
           const was = current(r);
           const edit: Edit = {
             onSchoolList: onListText ? ["yes", "y", "true", "1"].includes(onListText) : school !== undefined && school !== null ? true : was.onSchoolList,
             schoolPrice: school === undefined ? was.schoolPrice : school === null ? "" : String(school),
             ...(price !== undefined && price !== null && price !== r.price ? { price } : {}),
+            ...(wholesale !== undefined && wholesale !== r.wholesalePrice ? { wholesale: wholesale === null ? "" : String(wholesale) } : {}),
           };
-          if (edit.onSchoolList !== r.onSchoolList || edit.schoolPrice !== (r.schoolPrice === null ? "" : String(r.schoolPrice)) || edit.price !== undefined) {
+          if (edit.onSchoolList !== r.onSchoolList || edit.schoolPrice !== (r.schoolPrice === null ? "" : String(r.schoolPrice)) || edit.price !== undefined || edit.wholesale !== undefined) {
             next[r.variantId] = edit;
             changed++;
           }
@@ -247,7 +252,7 @@ export default function SchoolPricesPage() {
             </section>
             <section className="space-y-2 rounded-lg border border-border bg-surface p-3">
               <h2 className="text-sm font-semibold">A different price for each item?</h2>
-              <p className="text-xs text-secondary-500">Download the list, type each school price (and any new counter price) in Excel, save it as CSV, and upload it. You see the changes before you save.</p>
+              <p className="text-xs text-secondary-500">Download the list, type each school price (and any new counter or wholesale price) in Excel, save it as CSV, and upload it. You see the changes before you save. The wholesale price is for your wholesale customers (Customers); schools never see it.</p>
               <div className="flex flex-wrap gap-2">
                 <button onClick={download} disabled={shown.length === 0} className={ghost}>Download the list (CSV)</button>
                 <label className={`${ghost} cursor-pointer`}>

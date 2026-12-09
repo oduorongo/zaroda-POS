@@ -128,6 +128,17 @@ export class OrderLineDto {
   note?: string;
 }
 
+/** A shop's private wholesale link: the shop's address name and the link's secret. */
+export class ClaimWholesaleDto {
+  @IsString()
+  @MaxLength(80)
+  slug!: string;
+
+  @IsString()
+  @MaxLength(100)
+  key!: string;
+}
+
 export class CreateOnlineOrderDto {
   @IsString()
   @MaxLength(60)

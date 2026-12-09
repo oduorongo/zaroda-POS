@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { CalendarClock, MapPin, Phone, ScanBarcode, Search } from "lucide-react";
 import { formatQty, locationLabel, variantTitle } from "../lib/format";
@@ -10,14 +10,27 @@ import CartSummary from "./cart-summary";
 import ProductCard from "./product-card";
 import ShopScanner from "./shop-scanner";
 import { useStore } from "./store-provider";
+import { useWholesale } from "./wholesale";
 
-export default function ShopView({ shop, canReserve = false }: { shop: Shop; canReserve?: boolean }) {
+export default function ShopView({ shop: listed, canReserve = false }: { shop: Shop; canReserve?: boolean }) {
+  const { shop, wholesaleFor } = useWholesale(listed);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string | null>(null);
   const { cartFor, setLineQuantity } = useStore();
   const [scanOpen, setScanOpen] = useState(false);
   const [scanMessage, setScanMessage] = useState<string | null>(null);
   const lastScan = useRef({ code: "", at: 0 });
+
+  // Items already in the cart take this shopper's wholesale price once it is known.
+  useEffect(() => {
+    if (!wholesaleFor) return;
+    const prices = new Map(shop.products.flatMap((p) => p.variants.map((v) => [v.id, v.price] as const)));
+    for (const line of cartFor(shop.slug)) {
+      const price = prices.get(line.variantId);
+      if (price !== undefined && price !== line.price) setLineQuantity(shop.slug, { ...line, price }, line.quantity);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wholesaleFor, shop]);
 
   // A scanned code finds this shop's matching product (by barcode, else product code) and puts one in the cart. The camera
   // reads the same code many times a second, so a repeat within a couple of seconds is ignored; scanning it again later adds one more.
@@ -68,6 +81,11 @@ export default function ShopView({ shop, canReserve = false }: { shop: Shop; can
   return (
     <div className="space-y-6 pb-24 lg:pb-0">
       {shop.practice && <PracticeBanner />}
+      {wholesaleFor && (
+        <p className="rounded-md border border-primary-600/40 bg-primary-600/10 p-3 text-sm">
+          Wholesale prices for <strong>{wholesaleFor}</strong>: the prices you see are your wholesale prices.
+        </p>
+      )}
       <div>
         <Link href="/" className="text-sm text-primary-600 hover:underline">
           All shops

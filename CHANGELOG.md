@@ -1,5 +1,13 @@
 # Changelog
 
+## Wholesale customers: wholesale prices at the till and online (2026-12-09)
+
+- Each product option can have a **wholesale price** (`product_variants.wholesalePrice`, null = the normal price): set on Products, or in bulk through the School price list's download and upload (new "Wholesale price" column).
+- A customer can be marked **wholesale** (`customers.isWholesale`), owners and managers only, audited. At the till, a sale for a wholesale customer charges each item's wholesale price where it has one. The server prices it (`SalesService`), and the till shows the same and now refreshes its product list whenever it is online.
+- Online: `POST /customers/:id/wholesale-link` (owner/manager) makes a private link (`/s/<slug>/wholesale?k=…`), valid once for 14 days, with only its hash stored. A signed-in shopper who opens it is linked (`customers.buyerId`, `POST /buyer/wholesale/claim`). That shopper then gets wholesale prices on the shop (`GET /buyer/wholesale/:slug`) and is charged them on their orders. Unticking wholesale unlinks them.
+- Wholesale prices never appear on the public shop catalog or the school portal.
+- **DB step:** migration `20270213100000_wholesale_prices` (new columns, two unique indexes, a foreign key). No RLS change: customers stay tenant-scoped, and buyers read them only inside the shop's tenant context.
+
 ## School ordering: the total stays at the top (2026-12-09)
 
 - A school's new order shows a bar above the price list, which stays in view while it scrolls: the total, the number of items, the VAT, and **Review and send**, which jumps to the LPO and Send order box.

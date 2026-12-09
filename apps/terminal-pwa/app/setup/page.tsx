@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { db, forgetOldBusiness, unsentSales, type OutboxSale } from "../../lib/db";
 import { apiPost, apiGet, ApiError } from "../../lib/api";
+import { fetchCatalog } from "../../lib/catalog";
 import { ThemeToggle, PasswordInput } from "@zaroda/ui";
 
 interface LoginResponse {
@@ -14,29 +15,6 @@ interface OrgUserResponse {
   id: string;
   role: string;
   user: { fullName: string };
-}
-
-interface TaxClassResponse {
-  rate: string;
-  isExempt: boolean;
-}
-
-interface VariantResponse {
-  id: string;
-  productId: string;
-  sku: string;
-  name?: string | null;
-  barcode: string | null;
-  price: string;
-  quantityMode: "COUNT" | "WEIGHT";
-}
-
-interface ProductResponse {
-  id: string;
-  name: string;
-  isService?: boolean;
-  taxClass: TaxClassResponse | null;
-  variants: VariantResponse[];
 }
 
 interface OrganizationResponse {
@@ -162,21 +140,7 @@ export default function SetupPage() {
       await db.orgUsers.clear();
       await db.orgUsers.bulkPut(orgUsers.map((ou) => ({ id: ou.id, role: ou.role, fullName: ou.user.fullName })));
 
-      const products = await apiGet<ProductResponse[]>("/products", accessToken, apiBaseUrl);
-      const variants = products.flatMap((product) =>
-        product.variants.map((variant) => ({
-          id: variant.id,
-          productId: product.id,
-          // The option name ("Large loaf 800g") goes with the product name, so the till tile, search, cart and receipt all show it.
-          productName: variant.name?.trim() ? (variant.name.trim().toLowerCase().startsWith(product.name.toLowerCase()) ? variant.name.trim() : `${product.name} - ${variant.name.trim()}`) : product.name,
-          sku: variant.sku,
-          barcode: variant.barcode,
-          price: Number(variant.price),
-          taxRate: product.taxClass && !product.taxClass.isExempt ? Number(product.taxClass.rate) : 0,
-          quantityMode: variant.quantityMode,
-          isService: !!product.isService,
-        })),
-      );
+      const variants = await fetchCatalog(accessToken, apiBaseUrl);
       await db.variants.clear();
       await db.variants.bulkPut(variants);
 
