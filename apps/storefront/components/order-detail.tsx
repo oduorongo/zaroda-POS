@@ -338,6 +338,14 @@ export default function OrderDetail({ orderId, guestKey }: { orderId: string; gu
           <p className="text-xs text-secondary-500">{order.practice ? "Practice order: no money was taken." : `Paid by M-Pesa, receipt ${order.mpesaReceiptNumber}`}</p>
         )}
         {order.kraInvoiceNo && <p className="text-xs text-secondary-500">KRA eTIMS invoice {order.kraInvoiceNo}</p>}
+        {order.mpesaReceiptNumber && !["PENDING_PAYMENT", "EXPIRED"].includes(order.status) && (
+          <Link
+            href={`/orders/${order.id}/receipt${guestKey ? `?k=${encodeURIComponent(guestKey)}` : ""}`}
+            className="inline-block rounded-md border border-border px-3 py-1.5 text-sm font-semibold text-primary-600 hover:bg-secondary-500/5"
+          >
+            Download receipt
+          </Link>
+        )}
       </section>
 
       <section className="rounded-lg border border-border bg-surface p-4 text-sm">
