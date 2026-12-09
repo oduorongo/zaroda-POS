@@ -6,6 +6,8 @@ export interface ShopSummary {
   slug: string;
   name: string;
   description: string | null;
+  /** What it sells (SHOP_CATEGORIES); null when the shop has not said yet. */
+  category?: string | null;
   county: string | null;
   subCounty: string | null;
   productCount: number;

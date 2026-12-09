@@ -121,13 +121,19 @@ export class OnlineStoreService {
 
   /** A sales team training business: its online shop works in practice mode (checkout pretends to pay, no M-Pesa needed). */
   private async isPractice(organizationId: string): Promise<boolean> {
-    const org = await this.tenantPrisma.run((tx) => tx.organization.findUnique({ where: { id: organizationId }, select: { isDemo: true } }));
-    return org?.isDemo ?? false;
+    return (await this.orgInfo(organizationId)).practice;
+  }
+
+  private async orgInfo(organizationId: string) {
+    const org = await this.tenantPrisma.run((tx) =>
+      tx.organization.findUnique({ where: { id: organizationId }, select: { isDemo: true, businessCategory: true } }),
+    );
+    return { practice: org?.isDemo ?? false, businessCategory: org?.businessCategory ?? null };
   }
 
   private async view(store: OnlineStore) {
-    const practice = await this.isPractice(store.organizationId);
-    return { ...toTenantView(store), practice, publishBlockers: publishBlockers(store, practice) };
+    const { practice, businessCategory } = await this.orgInfo(store.organizationId);
+    return { ...toTenantView(store), businessCategory, practice, publishBlockers: publishBlockers(store, practice) };
   }
 
   async getMine() {
@@ -135,8 +141,14 @@ export class OnlineStoreService {
     const store = await this.tenantPrisma.run((tx) =>
       tx.onlineStore.findUnique({ where: { organizationId } }),
     );
-    const practice = await this.isPractice(organizationId);
-    return { ...toTenantView(store), switchedOffByZaroda: !!store && !store.addonActive, practice, publishBlockers: store ? publishBlockers(store, practice) : [] };
+    const { practice, businessCategory } = await this.orgInfo(organizationId);
+    return {
+      ...toTenantView(store),
+      businessCategory,
+      switchedOffByZaroda: !!store && !store.addonActive,
+      practice,
+      publishBlockers: store ? publishBlockers(store, practice) : [],
+    };
   }
 
   /** The row exists once the business (activate) or a platform admin has switched the add-on on. */
@@ -213,6 +225,9 @@ export class OnlineStoreService {
           }
         }
 
+        if (dto.businessCategory !== undefined) {
+          await tx.organization.update({ where: { id: organizationId }, data: { businessCategory: dto.businessCategory } });
+        }
         return tx.onlineStore.update({ where: { organizationId }, data });
       });
       return this.view(store);

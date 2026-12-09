@@ -15,6 +15,7 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
+import { SHOP_CATEGORIES } from '../shop-categories';
 
 // Deliberately no addonActive / commissionRate here: a business switches the
 // add-on on with POST /online-store/me/activate, and only a platform admin
@@ -22,6 +23,11 @@ import {
 // ValidationPipe (forbidNonWhitelisted, main.ts) rejects a request that
 // sends them anyway.
 export class UpdateOnlineStoreDto {
+  // What the shop sells, so shoppers find it under that category on the marketplace.
+  @IsIn(SHOP_CATEGORIES)
+  @IsOptional()
+  businessCategory?: string;
+
   @IsBoolean()
   @IsOptional()
   isPublished?: boolean;

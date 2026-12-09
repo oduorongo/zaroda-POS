@@ -49,8 +49,8 @@ export class PublicShopsController {
 
   @Public()
   @Get()
-  listShops(@Query('q') q?: string) {
-    return this.catalog.listShops(q?.slice(0, 80));
+  listShops(@Query('q') q?: string, @Query('category') category?: string) {
+    return this.catalog.listShops(q?.slice(0, 80), category?.slice(0, 20));
   }
 
   @Public()

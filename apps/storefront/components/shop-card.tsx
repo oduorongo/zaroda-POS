@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { MapPin, Store, Truck } from "lucide-react";
+import { shopCategoryLabel } from "@zaroda/ui";
 import { locationLabel } from "../lib/format";
 import { useMyCounty } from "../lib/my-county";
 import { distanceKm, kmLabel, reachFor, useMyLocation } from "../lib/my-location";
@@ -30,6 +31,7 @@ export default function ShopCard({ shop }: { shop: ShopSummary }) {
       </div>
       <div className="space-y-1.5 p-4">
         <h3 className="font-semibold group-hover:text-primary-600">{shop.name}</h3>
+        {shopCategoryLabel(shop.category) && <p className="text-xs font-medium text-primary-600">{shopCategoryLabel(shop.category)}</p>}
         {shop.description && <p className="line-clamp-2 text-sm text-secondary-500">{shop.description}</p>}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs text-secondary-500">
           {(place || km !== null) && (

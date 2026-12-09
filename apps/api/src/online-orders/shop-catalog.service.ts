@@ -13,6 +13,16 @@ import { DEFAULT_COMMISSION_RATE } from '../online-store/online-store.constants'
 const TX_OPTIONS = { timeout: 15_000, maxWait: 15_000 };
 const MAX_DIRECTORY_SHOPS = 60;
 
+type DirectoryEntry = { name: string; description: string | null; category: string | null; county: string | null; subCounty: string | null; area: string | null };
+
+/** The marketplace search: the words in the name, description or place, and the category when one is picked. */
+export function shopMatches(shop: DirectoryEntry, search?: string, category?: string): boolean {
+  if (category && shop.category !== category) return false;
+  const needle = search?.trim().toLowerCase();
+  if (!needle) return true;
+  return [shop.name, shop.description, shop.county, shop.subCounty, shop.area].some((v) => v?.toLowerCase().includes(needle));
+}
+
 export interface LiveShop {
   onlineStockBuffer: number;
   organizationId: string;
@@ -172,8 +182,7 @@ export class ShopCatalogService {
    * at MAX_DIRECTORY_SHOPS; fine at this scale, revisit with a denormalized
    * listing table if the marketplace grows past it.
    */
-  async listShops(search?: string) {
-    const needle = search?.trim().toLowerCase() ?? '';
+  async listShops(search?: string, category?: string) {
     return this.prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT set_config('app.public_catalog', 'on', true)`;
       const stores = await tx.onlineStore.findMany({
@@ -192,8 +201,9 @@ export class ShopCatalogService {
         if (!paymentsReady(store)) continue; // the gateway it chose must be fully set up
         await tx.$executeRaw`SELECT set_config('app.current_tenant', ${store.organizationId}, true)`;
         if (await hasOverdueCommission(tx)) continue;
+        const org = await tx.organization.findUnique({ where: { id: store.organizationId }, select: { isDemo: true, businessCategory: true } });
         // Sales team practice shops open from their own link for demos, but never appear where real shoppers browse.
-        if ((await tx.organization.findUnique({ where: { id: store.organizationId }, select: { isDemo: true } }))?.isDemo) continue;
+        if (org?.isDemo) continue;
         const [branch, products] = await Promise.all([
           tx.branch.findUnique({
             where: { id: store.fulfilmentBranchId! },
@@ -208,6 +218,7 @@ export class ShopCatalogService {
           slug: store.slug!,
           name: store.displayName!,
           description: store.description,
+          category: org?.businessCategory ?? null,
           county: normalizeCounty(branch?.county) ?? branch?.county ?? null,
           subCounty: branch?.subCounty ?? null,
           deliveryCounties: servedCounties(store.deliveryCounties, branch?.county),
@@ -222,10 +233,7 @@ export class ShopCatalogService {
           deliveryEnabled: store.deliveryEnabled,
         });
       }
-      if (!needle) return shops;
-      return shops.filter((s) =>
-        [s.name, s.description, s.county, s.subCounty, s.area].some((v) => v?.toLowerCase().includes(needle)),
-      );
+      return shops.filter((s) => shopMatches(s, search, category));
     }, { timeout: 30_000, maxWait: 15_000 });
   }
 

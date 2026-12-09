@@ -1,5 +1,6 @@
 import { SalesAgentStatus } from '@prisma/client';
 import { IsEmail, IsEnum, IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { SHOP_CATEGORIES } from '../../online-store/shop-categories';
 
 const INDUSTRY_TYPES = ['RETAIL', 'RESTAURANT', 'SALON', 'RENTAL', 'SCHOOL_SUPPLIER', 'UNIFORM_MAKER', 'HOTEL', 'MANUFACTURING', 'SERVICE', 'FARM'] as const;
 
@@ -15,6 +16,11 @@ export class OnboardTenantByAgentDto {
 
   @IsIn(INDUSTRY_TYPES)
   industryType!: string;
+
+  // What it sells, for the marketplace filter. Left out: the usual one for the business type, if it has one.
+  @IsIn(SHOP_CATEGORIES)
+  @IsOptional()
+  businessCategory?: string;
 
   @IsString()
   @MinLength(1)

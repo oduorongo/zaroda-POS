@@ -14,6 +14,7 @@ export * from "./components/PoweredByFooter";
 export * from "./components/Ribbons";
 export * from "./components/BackButton";
 export * from "./lib/counties";
+export * from "./lib/shop-categories";
 export * from "./components/ActivityAlerts";
 export * from "./components/SupplierDocument";
 export * from "./components/CredentialsCard";

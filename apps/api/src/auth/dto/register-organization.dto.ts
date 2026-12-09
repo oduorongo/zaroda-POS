@@ -7,6 +7,7 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
+import { SHOP_CATEGORIES } from '../../online-store/shop-categories';
 
 /**
  * `industryType` stays a plain string on Organization (see schema.prisma's
@@ -24,6 +25,11 @@ export class RegisterOrganizationDto {
 
   @IsIn(INDUSTRY_TYPES)
   industryType!: string;
+
+  // What it sells, for the marketplace filter. Left out: the usual one for the business type, if it has one.
+  @IsIn(SHOP_CATEGORIES)
+  @IsOptional()
+  businessCategory?: string;
 
   @IsString()
   @IsOptional()
