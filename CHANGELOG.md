@@ -1,5 +1,9 @@
 # Changelog
 
+## Back office deploys again (2026-12-12)
+
+- The back office build failed on Vercel from the installations change (#301) onward because of straight quote marks in page text, so #301 and #303 were not live. Fixed. No database step.
+
 ## Team: a shop sign-up link (2026-12-12)
 
 - The Team app's **Home** page (and **Shops**) now shows each member's own **ZARODA POS link**, next to their ZARODA Build and Shamba links, with **Share** and **Copy link**. It opens zarodashop.com/signup with `?agent=`, so a shop that signs up through it is credited to that member.

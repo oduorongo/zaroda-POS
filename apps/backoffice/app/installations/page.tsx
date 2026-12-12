@@ -120,7 +120,7 @@ export default function InstallationsPage() {
           <summary className="cursor-pointer font-semibold">How to start an installation job</summary>
           <ol className="mt-3 list-decimal space-y-2 pl-5 text-secondary-600">
             <li>
-              Add the work as a product once, ticked <strong>This is a service</strong>, for example "Curtain fitting" at your fitting fee, on{" "}
+              Add the work as a product once, ticked <strong>This is a service</strong>, for example &ldquo;Curtain fitting&rdquo; at your fitting fee, on{" "}
               <Link href="/products" className="font-medium text-primary-600 underline">Products</Link>. An existing product can be ticked there too.
             </li>
             <li>
