@@ -102,6 +102,11 @@ export default function SignupClient() {
     if (c?.plan.id === "school-supplier") setIndustryType(new URLSearchParams(window.location.search).get("type") === "uniforms" ? "UNIFORM_MAKER" : "SCHOOL_SUPPLIER");
   }, []);
 
+  // A ZARODA team member's link carries ?agent=; without it the owner may type the member's phone or email.
+  const [agentLink, setAgentLink] = useState("");
+  const [agentTyped, setAgentTyped] = useState("");
+  useEffect(() => setAgentLink(new URLSearchParams(window.location.search).get("agent")?.trim() ?? ""), []);
+
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -135,6 +140,7 @@ export default function SignupClient() {
         county: county.trim() || undefined,
         subCounty: subCounty.trim() || undefined,
         onlineOnly: onlineOnly || undefined,
+        salesRef: agentLink || agentTyped.trim() || undefined,
         ...(chosen && !onlineOnly && TIER[chosen.plan.id] ? { planTier: TIER[chosen.plan.id], billingChoice: chosen.billing === "annual" ? "ANNUAL" : "MONTHLY" } : {}),
       });
       setAccessToken(response.accessToken);
@@ -258,6 +264,14 @@ export default function SignupClient() {
           <Label>Password (min 8 characters)</Label>
           <Input type="password" autoComplete="new-password" value={ownerPassword} onChange={(e) => setOwnerPassword(e.target.value)} />
         </div>
+        {agentLink ? (
+          <p className="text-sm text-secondary-500">You are signing up with a ZARODA team member, who will help you get started.</p>
+        ) : (
+          <div>
+            <Label>ZARODA team member&apos;s phone or email (optional)</Label>
+            <Input value={agentTyped} onChange={(e) => setAgentTyped(e.target.value)} placeholder="If someone from ZARODA helped you" />
+          </div>
+        )}
 
         {error && <p className="text-sm text-error-600">{error}</p>}
 

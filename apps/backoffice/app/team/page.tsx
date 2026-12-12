@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Badge, PasswordInput } from "@zaroda/ui";
 import { ApiError } from "../../lib/api";
 import { TeamShell } from "../../components/team-shell";
+import { TeamProductLinks } from "../../components/team-product-links";
 import { TrainingAccounts, type TrainingAccount } from "../../components/training-accounts";
 import { teamChangePassword, teamGet, teamPost, type TeamMe, type TeamOverview } from "../../lib/team-api";
 
@@ -111,6 +112,8 @@ function HomeBody({ me, reload }: { me: TeamMe; reload: () => Promise<void> }) {
           )}
         </>
       )}
+
+      {!locked && <TeamProductLinks agentId={me.agent.id} />}
 
       {!locked && (
         <TrainingAccounts
