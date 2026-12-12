@@ -24,7 +24,7 @@ const ONLINE_SHOP_TYPES = ["RETAIL"];
 const SCHOOL_TYPES = ["SCHOOL_SUPPLIER", "UNIFORM_MAKER"];
 
 /** The category a business type almost always sells in (the API fills in the same); a retail shop picks its own. */
-const CATEGORY_FOR: Record<string, string> = { RESTAURANT: "FOOD", SALON: "BEAUTY", SCHOOL_SUPPLIER: "STATIONERY", UNIFORM_MAKER: "FASHION" };
+const CATEGORY_FOR: Record<string, string> = { RESTAURANT: "FOOD", SALON: "BEAUTY", SCHOOL_SUPPLIER: "SCHOOL", UNIFORM_MAKER: "FASHION" };
 
 /** Business types that sell on the marketplace and so choose what they sell. */
 const SELLS_ONLINE = ["RETAIL", "RESTAURANT", "SALON", "SCHOOL_SUPPLIER", "UNIFORM_MAKER", "MANUFACTURING", "SERVICE"];

@@ -8,6 +8,7 @@ export const SHOP_CATEGORIES = [
   { value: "BEAUTY", label: "Beauty & cosmetics" },
   { value: "FOOD", label: "Food, drinks & bakery" },
   { value: "AGRO", label: "Agrovet, seeds & seedlings" },
+  { value: "SCHOOL", label: "General school supplies" },
   { value: "STATIONERY", label: "Books & stationery" },
   { value: "HOME", label: "Furniture, household & cleaning" },
   { value: "MOTOR", label: "Motor spares" },

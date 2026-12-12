@@ -14,7 +14,7 @@ const STATUS: Record<NonNullable<TeamShop["subscription"]>["status"], { label: s
   SUSPENDED: { label: "Suspended", variant: "error" },
 };
 /** The category a business type almost always sells in (the API fills in the same); a retail shop picks its own. */
-const CATEGORY_FOR: Record<string, string> = { RESTAURANT: "FOOD", SALON: "BEAUTY", SCHOOL_SUPPLIER: "STATIONERY", UNIFORM_MAKER: "FASHION", FARM: "AGRO" };
+const CATEGORY_FOR: Record<string, string> = { RESTAURANT: "FOOD", SALON: "BEAUTY", SCHOOL_SUPPLIER: "SCHOOL", UNIFORM_MAKER: "FASHION", FARM: "AGRO" };
 /** Business types that sell on the marketplace and so choose what they sell. */
 const SELLS_ONLINE = new Set(["RETAIL", "RESTAURANT", "SALON", "SCHOOL_SUPPLIER", "UNIFORM_MAKER", "MANUFACTURING", "SERVICE", "FARM"]);
 const INDUSTRIES = [

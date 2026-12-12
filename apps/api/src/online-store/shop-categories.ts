@@ -8,6 +8,7 @@ export const SHOP_CATEGORIES = [
   'BEAUTY',
   'FOOD',
   'AGRO',
+  'SCHOOL',
   'STATIONERY',
   'HOME',
   'MOTOR',
@@ -20,7 +21,7 @@ export type ShopCategory = (typeof SHOP_CATEGORIES)[number];
 const BY_TYPE: Record<string, ShopCategory> = {
   RESTAURANT: 'FOOD',
   SALON: 'BEAUTY',
-  SCHOOL_SUPPLIER: 'STATIONERY',
+  SCHOOL_SUPPLIER: 'SCHOOL',
   UNIFORM_MAKER: 'FASHION',
   FARM: 'AGRO',
   CONSTRUCTION: 'HARDWARE',
