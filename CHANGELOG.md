@@ -1,5 +1,10 @@
 # Changelog
 
+## School suppliers: "General school supplies" category (2026-12-12)
+
+- New marketplace category **General school supplies**. Choosing **School supplier** at sign-up (zarodashop.com, the Team app, platform admin) now fills it in instead of Books & stationery. The owner can still change it under Online Shop.
+- No migration: the category is plain text. School suppliers already set to Books & stationery keep it.
+
 ## Back office deploys again (2026-12-12)
 
 - The back office build failed on Vercel from the installations change (#301) onward because of straight quote marks in page text, so #301 and #303 were not live. Fixed. No database step.

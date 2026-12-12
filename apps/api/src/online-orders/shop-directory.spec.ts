@@ -25,6 +25,7 @@ describe('shop categories', () => {
   it('fills in the usual category for a business type, and leaves retail to choose', () => {
     expect(defaultCategoryFor('RESTAURANT')).toBe('FOOD');
     expect(defaultCategoryFor('SALON')).toBe('BEAUTY');
+    expect(defaultCategoryFor('SCHOOL_SUPPLIER')).toBe('SCHOOL');
     expect(defaultCategoryFor('RETAIL')).toBeNull();
   });
 
