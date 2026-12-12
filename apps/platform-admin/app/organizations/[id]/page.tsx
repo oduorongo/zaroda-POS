@@ -6,6 +6,7 @@ import { apiGet, apiPatch, ApiError } from "../../../lib/api";
 import { ChangePlan } from "./change-plan";
 import { AgreedPrice } from "./agreed-price";
 import { ExtraTill } from "./extra-till";
+import { SchoolExtras } from "./school-extras";
 import { BillingChoice } from "./billing-choice";
 import { getSession, type Session } from "../../../lib/auth";
 import { Nav } from "../../../components/nav";
@@ -42,7 +43,7 @@ interface Subscription {
   isTrial: boolean;
   manuallySuspended: boolean;
   status: "TRIAL" | "ACTIVE" | "GRACE" | "SUSPENDED";
-  plan: { name: string; tier: string; priceKes: string; minPriceKes: string | null; maxDevices: number; maxExtraTills: number; billingCycle?: string; annualPriceKes?: string | null; instalmentCount?: number | null; instalmentKes?: string | null };
+  plan: { name: string; tier: string; priceKes: string; minPriceKes: string | null; maxDevices: number; maxExtraTills: number; maxExtraBranches?: number; extraTillAnnualKes?: string; extraBranchAnnualKes?: string; billingCycle?: string; annualPriceKes?: string | null; instalmentCount?: number | null; instalmentKes?: string | null };
   billingChoice: string;
   agreedPriceKes: string | null;
   extraTillPriceKes: number;
@@ -52,6 +53,7 @@ interface Subscription {
   /** One till a month (agreed price, else the plan's). */
   tillPriceKes: number;
   extraTills: number;
+  extraBranches?: number;
   payments: SubscriptionPayment[];
 }
 
@@ -431,7 +433,11 @@ export default function OrganizationDetailPage() {
                     onboardedByTeam={!!org.salesAgentId}
                     onChanged={load}
                   />
-                  <ExtraTill organizationId={org.id} plan={org.subscription.plan} extraTills={org.subscription.extraTills} tillPriceKes={org.subscription.extraTillPriceKes} onChanged={load} />
+                  {org.subscription.plan.billingCycle === "SEASONAL" ? (
+                    <SchoolExtras organizationId={org.id} plan={org.subscription.plan} extraTills={org.subscription.extraTills} extraBranches={org.subscription.extraBranches ?? 0} onChanged={load} />
+                  ) : (
+                    <ExtraTill organizationId={org.id} plan={org.subscription.plan} extraTills={org.subscription.extraTills} tillPriceKes={org.subscription.extraTillPriceKes} onChanged={load} />
+                  )}
                   <BillingChoice organizationId={org.id} plan={org.subscription.plan} choice={org.subscription.billingChoice} bill={org.subscription.bill} hasAgreedPrice={org.subscription.agreedPriceKes != null} onChanged={load} />
                   <ChangePlan organizationId={org.id} currentTier={org.subscription.plan.tier} onChanged={load} />
 

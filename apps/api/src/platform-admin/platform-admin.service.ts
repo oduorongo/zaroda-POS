@@ -476,6 +476,7 @@ export class PlatformAdminService {
   async setExtraTills(organizationId: string, extraTills: number) {
     const subscription = await this.prisma.subscription.findUnique({ where: { organizationId }, include: { plan: true } });
     if (!subscription) throw new NotFoundException('This business has no device plan');
+    if (subscription.plan.billingCycle === 'SEASONAL') return this.setSeasonalExtras(organizationId, { extraTills }).then((r) => ({ before: r.before.extraTills, after: r.subscription.extraTills, subscription: r.subscription }));
     if (extraTills > subscription.plan.maxExtraTills) {
       throw new BadRequestException(subscription.plan.maxExtraTills === 0 ? `The ${subscription.plan.name} plan has no extra tills` : `The ${subscription.plan.name} plan allows at most ${subscription.plan.maxExtraTills} extra till${subscription.plan.maxExtraTills === 1 ? '' : 's'}`);
     }
@@ -490,6 +491,20 @@ export class PlatformAdminService {
     const before = subscription.extraTills;
     const updated = await this.prisma.subscription.update({ where: { organizationId }, data: { extraTills }, include: { plan: true } });
     return { before, after: updated.extraTills, subscription: { ...updated, monthlyPriceKes: monthlyPrice(updated), tillPriceKes: tillPrice(updated), status: effectiveStatus(updated) } };
+  }
+
+  /** Extra branches (each with one till) on a school supplier's plan, added to its term instalments. */
+  async setExtraBranches(organizationId: string, extraBranches: number) {
+    const subscription = await this.prisma.subscription.findUnique({ where: { organizationId }, include: { plan: true } });
+    if (!subscription) throw new NotFoundException('This business has no device plan');
+    if (subscription.plan.billingCycle !== 'SEASONAL') throw new BadRequestException(`The ${subscription.plan.name} plan has no extra branches: move it to a plan with more branches`);
+    const r = await this.setSeasonalExtras(organizationId, { extraBranches });
+    return { before: r.before.extraBranches, after: r.subscription.extraBranches, subscription: r.subscription };
+  }
+
+  private async setSeasonalExtras(organizationId: string, change: { extraTills?: number; extraBranches?: number }) {
+    const r = await this.seasonal.setExtras(organizationId, change);
+    return { before: r.before, subscription: { ...r.subscription, status: effectiveStatus(r.subscription) } };
   }
 
   /** The trial a business is on, whichever app it uses: the till plan for shops, the Build or Shamba plan. */

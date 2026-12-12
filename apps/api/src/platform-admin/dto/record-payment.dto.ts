@@ -34,6 +34,12 @@ export class SetExtraTillsDto {
   extraTills!: number;
 }
 
+export class SetExtraBranchesDto {
+  @IsInt()
+  @Min(0)
+  extraBranches!: number;
+}
+
 export class SetBillingChoiceDto {
   @IsIn(['MONTHLY', 'ANNUAL', 'INSTALMENTS'])
   billingChoice!: 'MONTHLY' | 'ANNUAL' | 'INSTALMENTS';
