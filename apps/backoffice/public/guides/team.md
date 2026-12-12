@@ -305,7 +305,14 @@ These are your **best customers for the online shop**. They already believe in s
 6. **Get paid:** record the cheque, bank transfer or M-Pesa. The payment clears the oldest invoice first, and a receipt is made.
 7. **Statement:** each school can see what it owes. Late payers show up in **Chasing**.
 
-It also handles quotations, tenders, contracts and withholding tax. Suppliers can pay Zaroda once a term in three instalments.
+It also handles quotations, tenders, contracts and withholding tax.
+
+**Two plans, both paid by school term:**
+
+- **School Supplier:** KES 12,000 a year (2 termly instalments of KES 6,000), with up to 2 tills for counter sales.
+- **School orders only:** KES 8,500 a year (2 termly instalments of KES 4,250), for a supplier that already has another POS at the counter. It gets everything for selling to schools but **no till for counter cash sales until it upgrades** to School Supplier. On **Shops → Sign up a shop**, choose School supplier and tick **School orders only**. On zarodashop.com the owner ticks **I already have a POS and only want school orders**. To upgrade later, ZARODA moves the business to School Supplier; nothing is lost.
+
+There is no convenience fee on school orders: schools buy on credit and pay later, so Zaroda earns from the yearly plan instead.
 
 ### School supplier: the school's side, ordering online
 

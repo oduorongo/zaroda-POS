@@ -9,6 +9,7 @@ interface PlanOption {
   priceKes: string;
   maxDevices: number;
   maxBranches: number;
+  billingCycle: string;
 }
 
 /** Moves the business to another device plan. Free plans never fall due; free to paid starts a 14-day trial. */
@@ -20,9 +21,12 @@ export function ChangePlan({ organizationId, currentTier, onChanged }: { organiz
 
   useEffect(() => {
     apiGet<PlanOption[]>("/public/plans")
-      .then((all) => setPlans(all.filter((p) => p.tier !== "SEASONAL")))
+      .then((all) => {
+        const seasonal = all.some((p) => p.tier === currentTier && p.billingCycle === "SEASONAL");
+        setPlans(all.filter((p) => (p.billingCycle === "SEASONAL") === seasonal));
+      })
       .catch(() => setPlans([]));
-  }, []);
+  }, [currentTier]);
 
   async function save() {
     setBusy(true);
@@ -37,7 +41,7 @@ export function ChangePlan({ organizationId, currentTier, onChanged }: { organiz
     }
   }
 
-  if (plans.length === 0 || currentTier === "SEASONAL") return null;
+  if (plans.length < 2) return null;
   return (
     <div className="mt-4 border-t border-border pt-3">
       <p className="mb-2 text-xs uppercase tracking-wide text-secondary-500">Change plan</p>
@@ -45,7 +49,7 @@ export function ChangePlan({ organizationId, currentTier, onChanged }: { organiz
         <select className="rounded-md border border-border bg-background p-1.5" value={tier} onChange={(e) => setTier(e.target.value)}>
           {plans.map((p) => (
             <option key={p.tier} value={p.tier}>
-              {p.name} - KES {Number(p.priceKes).toLocaleString()} ({p.maxDevices} till{p.maxDevices === 1 ? "" : "s"}, {p.maxBranches} branch{p.maxBranches === 1 ? "" : "es"})
+              {p.name} - KES {Number(p.priceKes).toLocaleString()}{p.billingCycle === "SEASONAL" ? "/year" : ""} ({p.maxDevices} till{p.maxDevices === 1 ? "" : "s"}, {p.maxBranches} branch{p.maxBranches === 1 ? "" : "es"})
             </option>
           ))}
         </select>
@@ -59,7 +63,8 @@ export function ChangePlan({ organizationId, currentTier, onChanged }: { organiz
       </div>
       <p className="mt-1 text-xs text-secondary-500">
         Onto a free plan: nothing falls due. From a free plan to a paid one: a 14-day trial first. Between paid plans: the next payment is at the new plan&apos;s full price (set an agreed price again if needed).
-        Tills and branches already set up keep working; only adding more is limited.
+        Tills and branches already set up keep working; only adding more is limited. School-term plans (School Supplier, School orders only) change only
+        to each other: unpaid term instalments take the new plan&apos;s price, and School orders only refuses till sales.
       </p>
       {error && <p className="mt-1 text-xs text-error-600">{error}</p>}
     </div>

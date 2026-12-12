@@ -163,7 +163,7 @@ export default function NewTenantPage() {
                   <select value={industryType} onChange={(e) => {
                     setIndustryType(e.target.value);
                     // School suppliers start on the seasonal (per term) plan; the admin can still pick another.
-                    const seasonal = plans.find((p) => p.billingCycle === "SEASONAL" && p.active !== false);
+                    const seasonal = plans.find((p) => p.tier === "SEASONAL" && p.active !== false);
                     if ((e.target.value === "SCHOOL_SUPPLIER" || e.target.value === "UNIFORM_MAKER") && seasonal) setPlanTier(seasonal.tier);
                     else if (seasonal && planTier === seasonal.tier && plans[0]) setPlanTier(plans.find((p) => p.billingCycle !== "SEASONAL")?.tier ?? plans[0].tier);
                   }} className="w-full rounded-md border border-border bg-background p-2.5 text-sm">

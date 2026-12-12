@@ -78,13 +78,19 @@ export default function SignupClient() {
   const rental = industryType === "RENTAL";
   // A shop on another POS: the free Online Shop only plan, no trial.
   const [onlineOnlyChosen, setOnlineOnly] = useState(false);
-  const onlineOnly = onlineOnlyChosen && !rental;
+  const school = SCHOOL_TYPES.includes(industryType);
+  const onlineOnly = onlineOnlyChosen && !rental && !school;
+  // A school supplier that keeps its other POS for the counter: School orders only, no till.
+  const [schoolOrdersChosen, setSchoolOrders] = useState(false);
+  const schoolOrders = schoolOrdersChosen && school;
+  const shownPlan = school ? PRICING_PLANS.find((p) => p.id === (schoolOrders ? "school-orders" : "school-supplier")) ?? null : chosen?.plan ?? null;
+  const shownBilling = school ? "annual" : chosen?.billing ?? "annual";
   const typeChoices = INDUSTRY_TYPES.filter((t) =>
     onlineOnly
       ? ONLINE_SHOP_TYPES.includes(t.value)
       : !chosen
         ? true
-        : chosen.plan.id === "school-supplier"
+        : chosen.plan.id === "school-supplier" || chosen.plan.id === "school-orders"
           ? SCHOOL_TYPES.includes(t.value)
           : !SCHOOL_TYPES.includes(t.value),
   );
@@ -99,7 +105,8 @@ export default function SignupClient() {
     const c = chosenPlan(window.location.search);
     setChosen(c);
     // The School Supplier plan is for suppliers to schools.
-    if (c?.plan.id === "school-supplier") setIndustryType(new URLSearchParams(window.location.search).get("type") === "uniforms" ? "UNIFORM_MAKER" : "SCHOOL_SUPPLIER");
+    if (c?.plan.id === "school-orders") setSchoolOrders(true);
+    if (c?.plan.id === "school-supplier" || c?.plan.id === "school-orders") setIndustryType(new URLSearchParams(window.location.search).get("type") === "uniforms" ? "UNIFORM_MAKER" : "SCHOOL_SUPPLIER");
   }, []);
 
   // A ZARODA team member's link carries ?agent=; without it the owner may type the member's phone or email.
@@ -141,7 +148,8 @@ export default function SignupClient() {
         subCounty: subCounty.trim() || undefined,
         onlineOnly: onlineOnly || undefined,
         salesRef: agentLink || agentTyped.trim() || undefined,
-        ...(chosen && !onlineOnly && TIER[chosen.plan.id] ? { planTier: TIER[chosen.plan.id], billingChoice: chosen.billing === "annual" ? "ANNUAL" : "MONTHLY" } : {}),
+        ...(schoolOrders ? { planTier: "SCHOOL_ORDERS" } : {}),
+        ...(chosen && !onlineOnly && !school && TIER[chosen.plan.id] ? { planTier: TIER[chosen.plan.id], billingChoice: chosen.billing === "annual" ? "ANNUAL" : "MONTHLY" } : {}),
       });
       setAccessToken(response.accessToken);
       setDone(true);
@@ -187,14 +195,16 @@ export default function SignupClient() {
             : "14 days, no card required. Set up your first branch and register now."}
       </p>
 
-      {chosen && !rental && !onlineOnly && (
+      {shownPlan && (chosen || school) && !rental && !onlineOnly && (
         <div className="mt-4 rounded-lg border border-primary-600/40 bg-primary-600/5 p-3 text-sm text-foreground">
           <p>
-            <b>{chosen.plan.name}</b>, billed {chosen.billing === "annual" ? "yearly" : "monthly"}:{" "}
-            KES {(chosen.billing === "annual" ? chosen.plan.annual : chosen.plan.monthly!).toLocaleString("en-KE")}
-            {chosen.billing === "annual" ? "/year" : "/mo"}
+            <b>{shownPlan.name}</b>, billed {shownBilling === "annual" ? "yearly" : "monthly"}:{" "}
+            KES {(shownBilling === "annual" ? shownPlan.annual : shownPlan.monthly!).toLocaleString("en-KE")}
+            {shownBilling === "annual" ? "/year" : "/mo"}
           </p>
-          <p className="mt-0.5 text-xs text-secondary-500">Free for the first 14 days. You pay only when the trial ends.</p>
+          <p className="mt-0.5 text-xs text-secondary-500">
+            {school ? `${shownPlan.instalments.replace(/^or /, "Or ")}, from this term.` : "Free for the first 14 days. You pay only when the trial ends."}
+          </p>
         </div>
       )}
 
@@ -229,7 +239,19 @@ export default function SignupClient() {
             </p>
           </div>
         )}
-        {!rental && (
+        {school && (
+          <label className="flex items-start gap-2 rounded-md border border-border bg-surface p-3 text-sm text-foreground">
+            <input type="checkbox" className="mt-1" checked={schoolOrdersChosen} onChange={(e) => setSchoolOrders(e.target.checked)} />
+            <span>
+              <b>I already have a POS and only want school orders</b>
+              <span className="block text-secondary-500">
+                School orders only plan: KES 8,500 a year. Schools order from you on Zaroda, and you keep quotes, invoices and payments here. No till for
+                counter cash sales until you upgrade to the School Supplier plan.
+              </span>
+            </span>
+          </label>
+        )}
+        {!rental && !school && (
           <label className="flex items-start gap-2 rounded-md border border-border bg-surface p-3 text-sm text-foreground">
             <input type="checkbox" className="mt-1" checked={onlineOnlyChosen} onChange={(e) => setOnlineOnly(e.target.checked)} />
             <span>

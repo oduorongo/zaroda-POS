@@ -2,6 +2,7 @@ import * as bcrypt from 'bcryptjs';
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   HttpException,
   HttpStatus,
   Injectable,
@@ -20,6 +21,11 @@ import {
   TenantTx,
 } from '../common/prisma/tenant-scoped-prisma.service';
 import { getTenantStore } from '../common/tenant/tenant-context';
+import { SYSTEM_TERMINALS } from '../common/plans/plan-limits';
+import { SCHOOL_ORDERS_TIER } from '../platform-admin/subscriptions.util';
+
+const schoolOrdersOnly = async (tx: TenantTx, organizationId: string) =>
+  (await tx.subscription.findUnique({ where: { organizationId }, select: { plan: { select: { tier: true } } } }))?.plan.tier === SCHOOL_ORDERS_TIER;
 import { AuditLogService } from '../common/audit/audit-log.service';
 import { assertQuantityMatchesMode } from '../common/inventory/quantity-mode.util';
 import { InventoryTransactionsService } from '../inventory/inventory-transactions.service';
@@ -177,6 +183,13 @@ export class SalesService {
       ]);
       if (!branch) throw new NotFoundException('Branch not found');
       if (!terminal) throw new NotFoundException('Terminal not found');
+      if (!SYSTEM_TERMINALS.includes(terminal.deviceLabel) && (await schoolOrdersOnly(tx, branch.organizationId))) {
+        throw new ForbiddenException({
+          statusCode: 403,
+          code: 'PLAN_UPGRADE',
+          message: 'The School orders only plan has no till for counter sales. Ask ZARODA to move you to the School Supplier plan to sell at the counter with ZARODA.',
+        });
+      }
       if (!cashierSession)
         throw new NotFoundException('Cashier session not found');
       if (cashierSession.pinEndedAt) {

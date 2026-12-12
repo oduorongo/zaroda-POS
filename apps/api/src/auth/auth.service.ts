@@ -16,7 +16,7 @@ import { PinLoginDto } from './dto/pin-login.dto';
 import { RegisterOrganizationDto } from './dto/register-organization.dto';
 import { JwtPayload } from './jwt.strategy';
 import { PinLockoutService } from './pin-lockout.service';
-import { FREE_PLAN_UNTIL, needsDeviceSubscription, ONLINE_ONLY_TIER, ONLINE_ONLY_TYPES, choiceProblem } from '../platform-admin/subscriptions.util';
+import { FREE_PLAN_UNTIL, needsDeviceSubscription, ONLINE_ONLY_TIER, ONLINE_ONLY_TYPES, SCHOOL_ORDERS_TIER, SCHOOL_PLAN_TYPES, choiceProblem } from '../platform-admin/subscriptions.util';
 import { SeasonalBillingService } from '../seasonal-billing/seasonal-billing.service';
 import { signupAgent } from '../sales-teams/self-signups';
 import { defaultCategoryFor } from '../online-store/shop-categories';
@@ -205,6 +205,10 @@ export class AuthService {
     if (dto.onlineOnly === true && !ONLINE_ONLY_TYPES.includes(dto.industryType)) {
       throw new BadRequestException('The free online shop is for retail shops. Choose General retail, or untick the online-shop-only option to start a free trial.');
     }
+    const schoolOrdersOnly = dto.planTier === SCHOOL_ORDERS_TIER;
+    if (schoolOrdersOnly && !SCHOOL_PLAN_TYPES.includes(dto.industryType)) {
+      throw new BadRequestException('The School orders only plan is for school suppliers and uniform makers.');
+    }
     const organizationId = randomUUID();
     // Credited to the team member whose link or phone/email came with the sign-up, else the self sign-up member (platform admin can move it later).
     const signer = await signupAgent(this.prisma, dto.salesRef);
@@ -252,8 +256,8 @@ export class AuthService {
           });
 
           const onlineOnly = dto.onlineOnly === true && needsDeviceSubscription(dto.industryType);
-          // An online-only shop sells in-store on its other POS, so it gets no till.
-          const terminal = onlineOnly
+          // An online-only shop or a school-orders-only supplier sells at the counter on its other POS, so it gets no till.
+          const terminal = onlineOnly || schoolOrdersOnly
             ? null
             : await tx.terminal.create({
                 data: {
@@ -271,7 +275,9 @@ export class AuthService {
           // A rental landlord is the exception: their plan is the rental plan (free Bure to start), billed from the
           // rentals screens, so they get no device subscription or trial.
           // A school supplier starts on the seasonal (school-term) plan instead, billed from this term on.
-          const seasonalPlan = needsDeviceSubscription(dto.industryType) && !onlineOnly ? await this.seasonal.defaultPlanFor(tx, dto.industryType) : null;
+          const seasonalPlan = needsDeviceSubscription(dto.industryType) && !onlineOnly ? await (schoolOrdersOnly
+            ? tx.plan.findFirstOrThrow({ where: { tier: SCHOOL_ORDERS_TIER, active: true } })
+            : this.seasonal.defaultPlanFor(tx, dto.industryType)) : null;
           if (onlineOnly) {
             const freePlan = await tx.plan.findUniqueOrThrow({ where: { tier: ONLINE_ONLY_TIER } });
             await tx.subscription.create({ data: { organizationId, planId: freePlan.id, currentPeriodEnd: FREE_PLAN_UNTIL, isTrial: false } });

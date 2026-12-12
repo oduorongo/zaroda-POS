@@ -4,7 +4,7 @@ import { generateTempPassword } from '../common/crypto/temp-password';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { OnboardTenantDto } from '../platform-admin/dto/onboard-tenant.dto';
 import { PlatformAdminService } from '../platform-admin/platform-admin.service';
-import { effectiveStatus, isFreePlan, monthlyPrice, needsDeviceSubscription, ONLINE_ONLY_TIER, ONLINE_ONLY_TYPES } from '../platform-admin/subscriptions.util';
+import { effectiveStatus, isFreePlan, monthlyPrice, needsDeviceSubscription, ONLINE_ONLY_TIER, ONLINE_ONLY_TYPES, SCHOOL_ORDERS_TIER } from '../platform-admin/subscriptions.util';
 import { CreateShopRiderDto } from '../riders/dto/rider.dto';
 import { RidersService } from '../riders/riders.service';
 import { AddMemberDto, OnboardTenantByAgentDto } from './dto/sales-portal.dto';
@@ -109,7 +109,9 @@ export class SalesPortalService {
     if (onlineOnly && !ONLINE_ONLY_TYPES.includes(dto.industryType)) {
       throw new BadRequestException('The free online shop only plan is for retail shops that keep their other POS.');
     }
-    const planTier = school ? 'SEASONAL' : dto.planTier ?? 'BASIC';
+    const schoolOrdersOnly = dto.planTier === SCHOOL_ORDERS_TIER;
+    if (schoolOrdersOnly && !school) throw new BadRequestException('The School orders only plan is for school suppliers and uniform makers.');
+    const planTier = school ? (schoolOrdersOnly ? SCHOOL_ORDERS_TIER : 'SEASONAL') : dto.planTier ?? 'BASIC';
     if (needsDeviceSubscription(dto.industryType) && !school && !onlineOnly && dto.monthlyPriceKes == null) {
       const plan = await this.prisma.plan.findUnique({ where: { tier: planTier }, select: { priceKes: true, minPriceKes: true } });
       if (plan?.minPriceKes != null && Number(plan.minPriceKes) < Number(plan.priceKes)) throw new BadRequestException('Choose the monthly price agreed with the business');
@@ -121,7 +123,7 @@ export class SalesPortalService {
         ...dto,
         ownerPassword,
         planTier,
-        terminalCount: 1 + (school ? 0 : dto.extraTills ?? 0),
+        terminalCount: schoolOrdersOnly ? 0 : 1 + (school ? 0 : dto.extraTills ?? 0),
         ...(school || onlineOnly ? { extraTills: 0, monthlyPriceKes: undefined, billingChoice: undefined } : {}),
       } as OnboardTenantDto,
       { attribution: { salesTeamId: agent.teamId, salesAgentId: agent.agentId }, trial: true },

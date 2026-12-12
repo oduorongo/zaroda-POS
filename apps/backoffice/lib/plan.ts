@@ -19,6 +19,8 @@ const PAID_SCREENS: [string, string][] = [
 ];
 
 export const ONLINE_ONLY = "ONLINE_ONLY";
+/** School orders only: no till for counter sales until the business moves to the School Supplier plan. */
+export const SCHOOL_ORDERS = "SCHOOL_ORDERS";
 
 /** The feature a back-office path belongs to, when the free plan does not include it. */
 export const paidFeature = (path: string) => PAID_SCREENS.find(([p]) => path === p || path.startsWith(`${p}/`))?.[1] ?? null;

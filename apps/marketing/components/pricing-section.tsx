@@ -43,6 +43,15 @@ export const PRICING_PLANS = [
     instalments: "or 2 termly instalments of KES 6,000",
     features: ["Up to 2 devices", "1 branch", "M-Pesa STK push", "Offline-capable terminal"],
   },
+  {
+    id: "school-orders",
+    name: "School orders only",
+    blurb: "For school suppliers who keep their own POS at the counter: school orders, invoices and payments on Zaroda.",
+    monthly: null,
+    annual: 8500,
+    instalments: "or 2 termly instalments of KES 4,250",
+    features: ["School portal and orders", "Quotes, invoices and statements", "1 branch", "No till: upgrade for counter sales"],
+  },
 ] as const;
 
 const kes = (n: number) => "KES " + n.toLocaleString("en-KE");
@@ -79,7 +88,7 @@ export default function PricingSection() {
         </p>
       </div>
 
-      <div className="mx-auto grid max-w-[1200px] gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto grid max-w-[1200px] gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {PRICING_PLANS.map((p) => {
           const annualOnly = p.monthly === null;
           const showAnnual = billing === "annual" || annualOnly;

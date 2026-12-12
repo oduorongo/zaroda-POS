@@ -35,6 +35,9 @@ export function needsDeviceSubscription(industryType: string): boolean {
 
 /** The free "Online Shop only" plan: for a shop that sells in-store on another POS. No tills; ZARODA earns the 3% shopper fee. */
 export const ONLINE_ONLY_TIER = 'ONLINE_ONLY';
+/** School orders only: a school supplier that keeps its other POS for the counter. Seasonal billing, no tills. */
+export const SCHOOL_ORDERS_TIER = 'SCHOOL_ORDERS';
+export const SCHOOL_PLAN_TYPES: readonly string[] = ['SCHOOL_SUPPLIER', 'UNIFORM_MAKER'];
 /** Business types the free Online Shop only plan is for (the online shop add-on is a retail shop's). */
 export const ONLINE_ONLY_TYPES: readonly string[] = ['RETAIL'];
 /** A free plan never falls due, so its paid-up date is set far ahead and it is never a trial. */

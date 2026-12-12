@@ -1,5 +1,13 @@
 # Changelog
 
+## School orders only plan (2026-12-12)
+
+- New plan **School orders only**: KES 8,500 a year in 2 termly instalments of KES 4,250, for a school supplier or uniform maker that keeps its other POS at the counter. Everything for selling to schools, but **no till**: sign-up makes no till, a till cannot be added, the back office hides **Open the till**, and the server refuses till sales on this plan, with a message to move to the School Supplier plan.
+- Sign up on it from zarodashop.com (pricing card, or tick **I already have a POS and only want school orders**), from the Team app (**School orders only** box) or from platform admin.
+- Platform admin can now move a business between School Supplier and School orders only (**Change plan**). Unpaid term instalments take the new plan's price.
+- The school supplier, POS and Team guides explain both school plans. The school guide now says 2 termly instalments, not 3.
+- **Database step:** run migration `20270214100000_school_orders_plan` (adds the plan row) before merging.
+
 ## School suppliers: "General school supplies" category (2026-12-12)
 
 - New marketplace category **General school supplies**. Choosing **School supplier** at sign-up (zarodashop.com, the Team app, platform admin) now fills it in instead of Books & stationery. The owner can still change it under Online Shop.
