@@ -19,7 +19,9 @@ export async function assertPlanAllows(tx: TenantTx, organizationId: string, wha
     if (used >= limit) {
       const canAddOne = sub.extraTills < plan.maxExtraTills;
       throw new ForbiddenException(
-        limit === 0
+        limit === 0 && plan.tier === 'SCHOOL_ORDERS'
+          ? 'The School orders only plan has no till for counter sales. Ask ZARODA to move you to the School Supplier plan to sell at the counter with ZARODA.'
+          : limit === 0
           ? `The ${plan.name} plan has no tills. Ask ZARODA to move you to a paid plan to sell in-store with ZARODA.`
           : `Your ${plan.name} plan allows ${limit} till${limit === 1 ? '' : 's'}. ` +
             (canAddOne

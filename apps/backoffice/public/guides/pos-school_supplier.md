@@ -72,7 +72,18 @@ These are not sales or purchases: no stock moves, nothing goes to KRA eTIMS, and
 - Printed documents (delivery notes, invoices, receipts, statements, credit notes, quotes) carry your letterhead and the **amount in words**.
 
 ### Your plan
-School suppliers can pay by **school term** instead of monthly: three instalments a year, due at the start of each term. If an instalment is late past the grace days, the back office becomes **read-only** (you can look but not change anything) until it is paid; paying lifts it at once.
+School suppliers pay by **school term**, not monthly. There are two plans:
+
+| Plan | A year | What you get |
+|---|---|---|
+| **School Supplier** | KES 12,000, or 2 termly instalments of KES 6,000 | Everything here, plus up to 2 tills for counter sales |
+| **School orders only** | KES 8,500, or 2 termly instalments of KES 4,250 | Everything for selling to schools (school portal, orders, quotes, delivery notes, invoices, payments, statements, tenders), but **no till** |
+
+**School orders only** is for a supplier that already has another POS at the counter. Keep selling over the counter on your own POS, and use Zaroda only for your schools. You get **no till for counter cash sales until you upgrade**: **Open the till** is not in your menu, and a till cannot be set up or record a sale. To sell at the counter with Zaroda, ask ZARODA or your ZARODA team member to move you to the **School Supplier** plan. Everything you have entered stays, and your unpaid term instalments change to the School Supplier price.
+
+On School orders only, load your items with **Import** (a CSV from your other POS), then set prices on the **School price list**. Stock in Zaroda only goes down when you deliver to schools, so re-import or adjust stock before each term if you want it to match. If your other POS already sends sales to KRA, turn on eTIMS for school invoices in only one of the two systems so a sale is not reported twice.
+
+Instalments are due at the start of the term. If one is late past the grace days, the back office becomes **read-only** (you can look but not change anything) until it is paid; paying lifts it at once.
 
 ### Common questions for school suppliers
 **A school cannot sign in.** Check the phone number on Schools and give a new PIN. Schools sign in on your ordering link, not on zarodashop.com.

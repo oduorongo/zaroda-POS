@@ -6,7 +6,7 @@ import { TenantScopedPrismaService } from '../common/prisma/tenant-scoped-prisma
 import { getTenantStore } from '../common/tenant/tenant-context';
 import { AfricasTalkingSmsProvider } from '../notifications/africas-talking-sms.provider';
 import { normalizeKenyanPhone } from '../online-orders/online-orders.util';
-import { effectiveStatus, isFreePlan, monthlyPrice } from '../platform-admin/subscriptions.util';
+import { effectiveStatus, isFreePlan, monthlyPrice, SCHOOL_ORDERS_TIER } from '../platform-admin/subscriptions.util';
 import { nairobiDayOf } from '../reports/profit.util';
 import { paidUntil, payInFull, reminderFor, reminderText, SeasonalRules, signupSchedule, TermRule, yearSchedule } from './seasonal.util';
 
@@ -56,7 +56,7 @@ export class SeasonalBillingService {
   /** The plan a school supplier starts on when nobody chose one: the oldest active seasonal plan, if there is one. */
   defaultPlanFor(tx: Tx, industryType: string) {
     if (industryType !== 'SCHOOL_SUPPLIER' && industryType !== 'UNIFORM_MAKER') return Promise.resolve(null);
-    return tx.plan.findFirst({ where: { billingCycle: 'SEASONAL', active: true }, orderBy: { createdAt: 'asc' } });
+    return tx.plan.findFirst({ where: { billingCycle: 'SEASONAL', active: true, tier: { not: SCHOOL_ORDERS_TIER } }, orderBy: { createdAt: 'asc' } });
   }
 
   /** Starts a seasonal subscription inside the signup transaction (tenant already set): the rest of this school year's instalments. */
@@ -77,6 +77,22 @@ export class SeasonalBillingService {
     ]);
     const until = paidUntil(open.map((o) => ({ dueDate: dayKey(o.dueDate), graceDays: o.graceDays })), on, terms.map((t) => ({ ...t, shareRate: num(t.shareRate) })));
     return tx.subscription.update({ where: { id: subscriptionId }, data: { currentPeriodEnd: until.periodEnd, graceDays: until.graceDays }, include: { plan: true } });
+  }
+
+  /** Moves a business between seasonal plans (School Supplier and School orders only): its unpaid term instalments take the new plan's price. */
+  async changePlan(organizationId: string, plan: { id: string; annualPriceKes: Prisma.Decimal | null; priceKes: Prisma.Decimal }) {
+    return this.asTenant(organizationId, async (tx) => {
+      const sub = await tx.subscription.findUniqueOrThrow({ where: { organizationId } });
+      const { terms } = await this.rules(tx);
+      const annual = num(plan.annualPriceKes ?? plan.priceKes);
+      const open = await tx.subscriptionInstalment.findMany({ where: { subscriptionId: sub.id, status: 'DUE', term: { gt: 0 } }, select: { id: true, term: true } });
+      for (const i of open) {
+        const t = terms.find((r) => r.term === i.term);
+        if (t) await tx.subscriptionInstalment.update({ where: { id: i.id }, data: { amount: Math.round(annual * t.shareRate) } });
+      }
+      await tx.subscription.update({ where: { id: sub.id }, data: { planId: plan.id } });
+      return this.sync(tx, sub.id);
+    });
   }
 
   /** Whether a business is locked to read-only (a seasonal plan past its grace days). Cheap: one row. */

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { apiGet } from "../lib/api";
 import { clearSession, homePath, setSession, type Session } from "../lib/auth";
 import { menuFor } from "../lib/menu";
-import { ONLINE_ONLY, paidFeature, usePlanTier } from "../lib/plan";
+import { ONLINE_ONLY, SCHOOL_ORDERS, paidFeature, usePlanTier } from "../lib/plan";
 import { useIdleLogout } from "../hooks/use-idle-logout";
 import { SideNav } from "./side-nav";
 import { ConHeader, useConMeFetch } from "./construction/con-shell";
@@ -40,7 +40,7 @@ export function Nav({ session }: { session: Session }) {
       title={session.industryType === "RENTAL" ? "ZARODA RENTALS" : session.industryType === "FARM" ? "ZARODA SHAMBA" : "ZARODA POS"}
       subtitle={orgName}
       homeHref={homePath(session.role, session.industryType)}
-      items={menuFor(session).map((i) => ({ ...i, locked: tier === ONLINE_ONLY && !!paidFeature(i.href) }))}
+      items={menuFor(session).filter((i) => !(tier === SCHOOL_ORDERS && i.label === "Open the till")).map((i) => ({ ...i, locked: tier === ONLINE_ONLY && !!paidFeature(i.href) }))}
       user={`${session.email} · ${ROLE_NAMES[session.role] ?? session.role}`}
       onSignOut={() => {
         clearSession();

@@ -60,6 +60,7 @@ function ShopsBody({ me }: { me: TeamMe }) {
   const [price, setPrice] = useState("");
   const [extraTills, setExtraTills] = useState(0);
   const [keepsPos, setKeepsPos] = useState(false);
+  const [schoolOrdersOnly, setSchoolOrdersOnly] = useState(false);
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [created, setCreated] = useState<{ name: string; email: string; password: string | null } | null>(null);
@@ -82,7 +83,8 @@ function ShopsBody({ me }: { me: TeamMe }) {
   const picksPlan = !NO_DEVICE_PLAN.has(industryType) && !school && !onlineOnly;
   const shopPlans = plans.filter((p) => ["BASIC", "STANDARD", "BUSINESS"].includes(p.tier));
   const plan = shopPlans.find((p) => p.tier === planTier);
-  const seasonal = plans.find((p) => p.billingCycle === "SEASONAL");
+  const seasonal = plans.find((p) => p.tier === (school && schoolOrdersOnly ? "SCHOOL_ORDERS" : "SEASONAL"));
+  const hasSchoolOrders = plans.some((p) => p.tier === "SCHOOL_ORDERS");
   const ranged = picksPlan && !!plan && plan.minPriceKes != null && Number(plan.minPriceKes) < Number(plan.priceKes);
   const priceNum = Number(price);
   const priceOk = !ranged || billing !== "MONTHLY" || (price !== "" && Number.isInteger(priceNum) && priceNum >= Number(plan!.minPriceKes) && priceNum <= Number(plan!.priceKes));
@@ -113,6 +115,7 @@ function ShopsBody({ me }: { me: TeamMe }) {
         ...(subCounty.trim() ? { subCounty: subCounty.trim() } : {}),
         ...(picksPlan ? { planTier, billingChoice: billing } : {}),
         ...(onlineOnly ? { planTier: "ONLINE_ONLY" } : {}),
+        ...(school && schoolOrdersOnly ? { planTier: "SCHOOL_ORDERS" } : {}),
         ...(ranged && billing === "MONTHLY" ? { monthlyPriceKes: priceNum } : {}),
         ...(picksPlan && extraTills > 0 ? { extraTills } : {}),
       });
@@ -235,6 +238,15 @@ function ShopsBody({ me }: { me: TeamMe }) {
                 <span>
                   <strong>Online shop only (free).</strong> The shop keeps selling in-store on its other POS and sells online with Zaroda: no tills, no monthly fee.
                   Shoppers pay a 3% convenience fee on top.
+                </span>
+              </label>
+            )}
+            {school && hasSchoolOrders && (
+              <label className="flex items-start gap-2 text-sm sm:col-span-2">
+                <input type="checkbox" className="mt-1" checked={schoolOrdersOnly} onChange={(e) => setSchoolOrdersOnly(e.target.checked)} />
+                <span>
+                  <strong>School orders only.</strong> The supplier keeps its other POS for counter sales and uses Zaroda only for school orders, invoices and
+                  payments. No till for counter cash sales until it moves to the School Supplier plan.
                 </span>
               </label>
             )}

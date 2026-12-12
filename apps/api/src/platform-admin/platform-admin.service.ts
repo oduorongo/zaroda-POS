@@ -10,7 +10,7 @@ import { OnboardTenantDto } from './dto/onboard-tenant.dto';
 import { RecordPaymentDto } from './dto/record-payment.dto';
 import { SetOnlineStoreAddonDto, UpdateOrganizationDto } from './dto/update-organization.dto';
 import { DEFAULT_COMMISSION_RATE } from '../online-store/online-store.constants';
-import { effectiveStatus, FREE_PLAN_UNTIL, isFreePlan, needsDeviceSubscription, ONLINE_ONLY_TIER, monthlyPrice, priceProblem, tillPrice, billFor, periodAfterBill, monthlyEquivalent, extraTillPrice, choiceProblem, type BillingChoice } from './subscriptions.util';
+import { effectiveStatus, FREE_PLAN_UNTIL, isFreePlan, needsDeviceSubscription, ONLINE_ONLY_TIER, SCHOOL_ORDERS_TIER, SCHOOL_PLAN_TYPES, monthlyPrice, priceProblem, tillPrice, billFor, periodAfterBill, monthlyEquivalent, extraTillPrice, choiceProblem, type BillingChoice } from './subscriptions.util';
 import { endOfKenyaDay, trialAppFor, trialEndProblem } from './trial.util';
 import { defaultCategoryFor } from '../online-store/shop-categories';
 
@@ -235,6 +235,9 @@ export class PlatformAdminService {
   ) {
     const plan = await this.prisma.plan.findUnique({ where: { tier: dto.planTier } });
     if (!plan || !plan.active) throw new NotFoundException(`No plan on sale with tier ${dto.planTier}`);
+    if (plan.tier === SCHOOL_ORDERS_TIER && !SCHOOL_PLAN_TYPES.includes(dto.industryType)) {
+      throw new BadRequestException('The School orders only plan is for school suppliers and uniform makers.');
+    }
     const choiceIssue = dto.billingChoice ? choiceProblem(plan, dto.billingChoice) : null;
     if (choiceIssue && plan.billingCycle !== 'SEASONAL') throw new BadRequestException(choiceIssue);
     // Yearly by default, where the plan has a yearly price.
@@ -245,7 +248,7 @@ export class PlatformAdminService {
     if (extraTills > plan.maxExtraTills) {
       throw new BadRequestException(plan.maxExtraTills === 0 ? `The ${plan.name} plan has no extra tills` : `The ${plan.name} plan allows at most ${plan.maxExtraTills} extra till${plan.maxExtraTills === 1 ? '' : 's'}`);
     }
-    if (plan.tier !== ONLINE_ONLY_TIER && (dto.terminalCount ?? 1) > plan.maxDevices + extraTills) {
+    if (plan.maxDevices > 0 && (dto.terminalCount ?? 1) > plan.maxDevices + extraTills) {
       throw new BadRequestException(`The ${plan.name} plan with ${extraTills} extra till${extraTills === 1 ? '' : 's'} allows ${plan.maxDevices + extraTills} till${plan.maxDevices + extraTills === 1 ? '' : 's'}`);
     }
 
@@ -282,7 +285,7 @@ export class PlatformAdminService {
         });
 
         const free = needsDeviceSubscription(dto.industryType) && isFreePlan(plan);
-        const terminalCount = plan.tier === ONLINE_ONLY_TIER ? 0 : dto.terminalCount ?? 1;
+        const terminalCount = plan.maxDevices === 0 ? 0 : dto.terminalCount ?? 1;
         for (let i = 1; i <= terminalCount; i++) {
           await tx.terminal.create({
             data: { branchId: branch.id, deviceLabel: `Register ${i}` },
@@ -546,10 +549,14 @@ export class PlatformAdminService {
     ]);
     if (!subscription) throw new NotFoundException('This business has no device plan');
     if (!plan || !plan.active) throw new NotFoundException('No active plan with that tier');
-    if (plan.billingCycle === 'SEASONAL' || subscription.plan.billingCycle === 'SEASONAL') {
-      throw new BadRequestException('Seasonal (school-term) plans are changed from Seasonal billing');
-    }
     if (plan.id === subscription.planId) throw new BadRequestException(`This business is already on the ${plan.name} plan`);
+    if (plan.billingCycle === 'SEASONAL' && subscription.plan.billingCycle === 'SEASONAL') {
+      const updated = await this.seasonal.changePlan(organizationId, plan);
+      return { from: subscription.plan.tier, to: plan.tier, subscription: { ...updated, status: effectiveStatus(updated) } };
+    }
+    if (plan.billingCycle === 'SEASONAL' || subscription.plan.billingCycle === 'SEASONAL') {
+      throw new BadRequestException('A school-term plan can only be changed to another school-term plan (School Supplier or School orders only)');
+    }
     const toFree = isFreePlan(plan);
     const fromFree = isFreePlan(subscription.plan);
     const data = toFree

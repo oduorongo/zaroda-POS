@@ -77,9 +77,9 @@ export class RegisterOrganizationDto {
   onlineOnly?: boolean;
 
   /** The plan picked on the pricing page; the trial starts on it (default Basic). School suppliers always start on the seasonal plan. */
-  @IsIn(['BASIC', 'STANDARD', 'BUSINESS'])
+  @IsIn(['BASIC', 'STANDARD', 'BUSINESS', 'SCHOOL_ORDERS'])
   @IsOptional()
-  planTier?: 'BASIC' | 'STANDARD' | 'BUSINESS';
+  planTier?: 'BASIC' | 'STANDARD' | 'BUSINESS' | 'SCHOOL_ORDERS';
 
   /** How they mean to pay once the trial ends. */
   @IsIn(['MONTHLY', 'ANNUAL', 'INSTALMENTS'])

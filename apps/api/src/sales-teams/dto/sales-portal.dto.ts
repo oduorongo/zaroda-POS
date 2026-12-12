@@ -65,8 +65,8 @@ export class OnboardTenantByAgentDto {
 
   /** Basic, Standard or Business (school suppliers always go on the School Supplier plan), or ONLINE_ONLY: the free online shop for a retail shop that keeps its other POS. */
   @IsOptional()
-  @IsIn(['BASIC', 'STANDARD', 'BUSINESS', 'ONLINE_ONLY'])
-  planTier?: 'BASIC' | 'STANDARD' | 'BUSINESS' | 'ONLINE_ONLY';
+  @IsIn(['BASIC', 'STANDARD', 'BUSINESS', 'ONLINE_ONLY', 'SCHOOL_ORDERS'])
+  planTier?: 'BASIC' | 'STANDARD' | 'BUSINESS' | 'ONLINE_ONLY' | 'SCHOOL_ORDERS';
 
   /** How the shop will pay after the trial: monthly, the year at once, or the year in instalments. */
   @IsOptional()
