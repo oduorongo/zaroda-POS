@@ -23,6 +23,7 @@ interface Mine {
   cycle: "MONTHLY" | "SEASONAL";
   free: boolean;
   plan: { name: string; annualPriceKes: number; monthlyPriceKes: number };
+  extras?: { tills: number; branches: number };
   status: "TRIAL" | "ACTIVE" | "GRACE" | "SUSPENDED" | "READ_ONLY";
   instalments: Instalment[];
   payInFull: { schoolYear: number; full: number; discount: number; amount: number; discountRate: number } | null;
@@ -137,7 +138,9 @@ export default function SubscriptionPage() {
             <div className="rounded-lg border border-border bg-surface p-4 text-sm">
               <p className="font-semibold">{data.plan.name}</p>
               <p className="text-secondary-500">
-                {kes(data.plan.annualPriceKes)} a year, paid in termly instalments (the biggest share in Term 1). {data.payHow}
+                {kes(data.plan.annualPriceKes)} a year, paid in termly instalments (the biggest share in Term 1){data.extras && data.extras.tills + data.extras.branches > 0
+                  ? `, including ${[data.extras.tills && `${data.extras.tills} extra till${data.extras.tills === 1 ? "" : "s"}`, data.extras.branches && `${data.extras.branches} extra branch${data.extras.branches === 1 ? "" : "es"}`].filter(Boolean).join(" and ")}`
+                  : ""}. {data.payHow}
               </p>
             </div>
             {data.payInFull && fullYearStart && (

@@ -79,6 +79,20 @@ School suppliers pay by **school term**, not monthly. There are two plans:
 | **School Supplier** | KES 12,000, or 2 termly instalments of KES 6,000 | Everything here, plus up to 2 tills for counter sales |
 | **School orders only** | KES 8,500, or 2 termly instalments of KES 4,250 | Everything for selling to schools (school portal, orders, quotes, delivery notes, invoices, payments, statements, tenders), but **no till** |
 
+**More tills or another branch (School Supplier plan):**
+
+| Extra | A year | What it adds |
+|---|---|---|
+| **Extra till** | KES 5,000 | One more till, in any branch |
+| **Extra branch** | KES 10,000 | One more branch, with one till of its own |
+
+Ask ZARODA or your ZARODA team member to add them. They go into your term instalments: the next unpaid instalment goes up by that term's share of the yearly price, and next year's instalments include them in full. Terms you have already paid do not change. When the extra is added, set it up yourself:
+
+1. **Extra branch:** open **Branches**, type the name under **New branch**, choose the county and tap **Create**. Then tap **+ Terminal** on the new branch, name the till and tap **Save**. Receive or move stock into the branch before selling there, and under **Staff** put people in the branch.
+2. **Extra till:** open **Branches**, tap **+ Terminal** on the branch that needs it, name it and tap **Save**. Then open the till on the new device and set it up.
+
+The School orders only plan has no tills, so it has no extra tills or branches. Move to School Supplier first.
+
 **School orders only** is for a supplier that already has another POS at the counter. Keep selling over the counter on your own POS, and use Zaroda only for your schools. You get **no till for counter cash sales until you upgrade**: **Open the till** is not in your menu, and a till cannot be set up or record a sale. To sell at the counter with Zaroda, ask ZARODA or your ZARODA team member to move you to the **School Supplier** plan. Everything you have entered stays, and your unpaid term instalments change to the School Supplier price.
 
 On School orders only, load your items with **Import** (a CSV from your other POS), then set prices on the **School price list**. Stock in Zaroda only goes down when you deliver to schools, so re-import or adjust stock before each term if you want it to match. If your other POS already sends sales to KRA, turn on eTIMS for school invoices in only one of the two systems so a sale is not reported twice.

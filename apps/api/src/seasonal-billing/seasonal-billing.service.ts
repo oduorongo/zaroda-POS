@@ -7,6 +7,7 @@ import { getTenantStore } from '../common/tenant/tenant-context';
 import { AfricasTalkingSmsProvider } from '../notifications/africas-talking-sms.provider';
 import { normalizeKenyanPhone } from '../online-orders/online-orders.util';
 import { effectiveStatus, isFreePlan, monthlyPrice, SCHOOL_ORDERS_TIER } from '../platform-admin/subscriptions.util';
+import { SYSTEM_TERMINALS } from '../common/plans/plan-limits';
 import { nairobiDayOf } from '../reports/profit.util';
 import { paidUntil, payInFull, reminderFor, reminderText, SeasonalRules, signupSchedule, TermRule, yearSchedule } from './seasonal.util';
 
@@ -16,6 +17,10 @@ const num = (d: Prisma.Decimal | number | null | undefined) => Number(d ?? 0);
 const dayKey = (d: Date) => d.toISOString().slice(0, 10);
 const dateOf = (d: string) => new Date(`${d}T00:00:00.000Z`);
 export const today = () => nairobiDayOf(new Date());
+/** A seasonal subscription's yearly price: the plan's, plus its extra tills and branches. */
+export const annualFor = (sub: { extraTills: number; extraBranches: number; plan: { annualPriceKes: Prisma.Decimal | null; priceKes: Prisma.Decimal; extraTillAnnualKes: Prisma.Decimal; extraBranchAnnualKes: Prisma.Decimal } }) =>
+  num(sub.plan.annualPriceKes ?? sub.plan.priceKes) + sub.extraTills * num(sub.plan.extraTillAnnualKes) + sub.extraBranches * num(sub.plan.extraBranchAnnualKes);
+
 export const isSeasonal = (plan: { billingCycle: string } | null | undefined) => plan?.billingCycle === 'SEASONAL';
 
 /**
@@ -80,19 +85,47 @@ export class SeasonalBillingService {
   }
 
   /** Moves a business between seasonal plans (School Supplier and School orders only): its unpaid term instalments take the new plan's price. */
-  async changePlan(organizationId: string, plan: { id: string; annualPriceKes: Prisma.Decimal | null; priceKes: Prisma.Decimal }) {
+  async changePlan(organizationId: string, plan: { id: string; maxExtraTills: number; maxExtraBranches: number }) {
     return this.asTenant(organizationId, async (tx) => {
       const sub = await tx.subscription.findUniqueOrThrow({ where: { organizationId } });
-      const { terms } = await this.rules(tx);
-      const annual = num(plan.annualPriceKes ?? plan.priceKes);
-      const open = await tx.subscriptionInstalment.findMany({ where: { subscriptionId: sub.id, status: 'DUE', term: { gt: 0 } }, select: { id: true, term: true } });
-      for (const i of open) {
-        const t = terms.find((r) => r.term === i.term);
-        if (t) await tx.subscriptionInstalment.update({ where: { id: i.id }, data: { amount: Math.round(annual * t.shareRate) } });
-      }
-      await tx.subscription.update({ where: { id: sub.id }, data: { planId: plan.id } });
-      return this.sync(tx, sub.id);
+      await tx.subscription.update({
+        where: { id: sub.id },
+        data: { planId: plan.id, extraTills: Math.min(sub.extraTills, plan.maxExtraTills), extraBranches: Math.min(sub.extraBranches, plan.maxExtraBranches) },
+      });
+      return this.reprice(tx, sub.id);
     });
+  }
+
+  /** Extra tills and branches on a seasonal plan; the unpaid term instalments are repriced to include them. */
+  async setExtras(organizationId: string, change: { extraTills?: number; extraBranches?: number }) {
+    return this.asTenant(organizationId, async (tx) => {
+      const sub = await tx.subscription.findUniqueOrThrow({ where: { organizationId }, include: { plan: true } });
+      const extraTills = change.extraTills ?? sub.extraTills;
+      const extraBranches = change.extraBranches ?? sub.extraBranches;
+      if (extraTills > sub.plan.maxExtraTills) throw new BadRequestException(sub.plan.maxExtraTills === 0 ? `The ${sub.plan.name} plan has no extra tills` : `The ${sub.plan.name} plan allows at most ${sub.plan.maxExtraTills} extra tills`);
+      if (extraBranches > sub.plan.maxExtraBranches) throw new BadRequestException(sub.plan.maxExtraBranches === 0 ? `The ${sub.plan.name} plan has no extra branches` : `The ${sub.plan.name} plan allows at most ${sub.plan.maxExtraBranches} extra branches`);
+      const [branches, tills] = await Promise.all([
+        tx.branch.count({ where: { organizationId } }),
+        tx.terminal.count({ where: { branch: { organizationId }, deviceLabel: { notIn: SYSTEM_TERMINALS } } }),
+      ]);
+      if (branches > sub.plan.maxBranches + extraBranches) throw new BadRequestException(`This business has ${branches} branches set up. Ask the owner to stop using one first.`);
+      if (tills > sub.plan.maxDevices + extraTills + extraBranches) throw new BadRequestException(`This business has ${tills} tills set up. Ask the owner to remove a till first.`);
+      await tx.subscription.update({ where: { id: sub.id }, data: { extraTills, extraBranches } });
+      return { before: { extraTills: sub.extraTills, extraBranches: sub.extraBranches }, subscription: await this.reprice(tx, sub.id) };
+    });
+  }
+
+  /** Unpaid term instalments at the plan's price plus its extras, then "paid until" kept in step. */
+  private async reprice(tx: Tx, subscriptionId: string) {
+    const sub = await tx.subscription.findUniqueOrThrow({ where: { id: subscriptionId }, include: { plan: true } });
+    const { terms } = await this.rules(tx);
+    const annual = annualFor(sub);
+    const open = await tx.subscriptionInstalment.findMany({ where: { subscriptionId, status: 'DUE', term: { gt: 0 } }, select: { id: true, term: true } });
+    for (const i of open) {
+      const t = terms.find((r) => r.term === i.term);
+      if (t) await tx.subscriptionInstalment.update({ where: { id: i.id }, data: { amount: Math.round(annual * t.shareRate) } });
+    }
+    return this.sync(tx, subscriptionId);
   }
 
   /** Whether a business is locked to read-only (a seasonal plan past its grace days). Cheap: one row. */
@@ -134,7 +167,8 @@ export class SeasonalBillingService {
       return {
         cycle: sub.plan.billingCycle,
         free: isFreePlan(sub.plan),
-        plan: { name: sub.plan.name, annualPriceKes: num(sub.plan.annualPriceKes ?? sub.plan.priceKes), monthlyPriceKes: monthlyPrice(sub) },
+        plan: { name: sub.plan.name, annualPriceKes: annualFor(sub), monthlyPriceKes: monthlyPrice(sub) },
+        extras: { tills: sub.extraTills, branches: sub.extraBranches },
         status: effectiveStatus(sub),
         instalments,
         payInFull: full.available ? { schoolYear: offerYear, ...full, discountRate: rules.payInFullDiscountRate } : null,
@@ -270,7 +304,7 @@ export class SeasonalBillingService {
       try {
         await this.asTenant(sub.organizationId, async (tx) => {
           if (on.slice(5, 7) === '12') {
-            const next = yearSchedule(Number(on.slice(0, 4)) + 1, num(sub.plan.annualPriceKes ?? sub.plan.priceKes), rules.terms);
+            const next = yearSchedule(Number(on.slice(0, 4)) + 1, annualFor(sub), rules.terms);
             const made = await tx.subscriptionInstalment.createMany({
               data: next.map((p) => ({ ...p, organizationId: sub.organizationId, subscriptionId: sub.id, dueDate: dateOf(p.dueDate) })),
               skipDuplicates: true,

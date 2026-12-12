@@ -1,5 +1,12 @@
 # Changelog
 
+## School suppliers: extra tills and branches (2026-12-12)
+
+- The School Supplier plan can now have **extra tills (KES 5,000 a year each, up to 10)** and **extra branches (KES 10,000 a year each, up to 5, each with one till)**. Platform admin adds or removes them on the business page (**Extra tills and branches**). The unpaid term instalments are repriced at once, and next year's schedule includes them.
+- Adding a branch or till beyond the plan now says which extra to ask for and its price. Removing an extra is refused while that branch or till is still in use.
+- The back office Subscription page shows the extras in the yearly price. School supplier, POS and Team guides explain the prices and how to set up a new branch and till.
+- **Database step:** run migration `20270215100000_school_extra_tills_branches` before merging.
+
 ## School orders only plan (2026-12-12)
 
 - New plan **School orders only**: KES 8,500 a year in 2 termly instalments of KES 4,250, for a school supplier or uniform maker that keeps its other POS at the counter. Everything for selling to schools, but **no till**: sign-up makes no till, a till cannot be added, the back office hides **Open the till**, and the server refuses till sales on this plan, with a message to move to the School Supplier plan.

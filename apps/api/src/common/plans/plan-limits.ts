@@ -24,7 +24,9 @@ export async function assertPlanAllows(tx: TenantTx, organizationId: string, wha
           : limit === 0
           ? `The ${plan.name} plan has no tills. Ask ZARODA to move you to a paid plan to sell in-store with ZARODA.`
           : `Your ${plan.name} plan allows ${limit} till${limit === 1 ? '' : 's'}. ` +
-            (canAddOne
+            (canAddOne && plan.billingCycle === 'SEASONAL'
+              ? `Ask ZARODA to add an extra till (KES ${Number(plan.extraTillAnnualKes).toLocaleString('en-KE')} a year).`
+              : canAddOne
               ? `Ask ZARODA to add an extra till (KES ${extraTillPrice(sub).toLocaleString('en-KE')} more a month) or move you to a bigger plan.`
               : 'Ask ZARODA to move you to a bigger plan to add more.'),
       );
@@ -32,7 +34,13 @@ export async function assertPlanAllows(tx: TenantTx, organizationId: string, wha
     return;
   }
   const used = await tx.branch.count({ where: { organizationId } });
-  if (used >= plan.maxBranches) {
-    throw new ForbiddenException(`Your ${plan.name} plan allows ${plan.maxBranches} branch${plan.maxBranches === 1 ? '' : 'es'}. Ask ZARODA to move you to a bigger plan to add more.`);
+  const branches = plan.maxBranches + (sub.extraBranches ?? 0);
+  if (used >= branches) {
+    throw new ForbiddenException(
+      `Your ${plan.name} plan allows ${branches} branch${branches === 1 ? '' : 'es'}. ` +
+        (sub.extraBranches < plan.maxExtraBranches
+          ? `Ask ZARODA to add an extra branch (KES ${Number(plan.extraBranchAnnualKes).toLocaleString('en-KE')} a year, with its own till).`
+          : 'Ask ZARODA to move you to a bigger plan to add more.'),
+    );
   }
 }

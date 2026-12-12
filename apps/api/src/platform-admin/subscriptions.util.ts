@@ -112,8 +112,8 @@ export function monthlyEquivalent(sub: PricedSub): number {
 }
 
 /** How many tills the business may have: its plan's, plus the extra tills it pays for. */
-export function tillLimit(sub: { extraTills?: number | null; plan: { maxDevices: number } }): number {
-  return sub.plan.maxDevices + (sub.extraTills ?? 0);
+export function tillLimit(sub: { extraTills?: number | null; extraBranches?: number | null; plan: { maxDevices: number } }): number {
+  return sub.plan.maxDevices + (sub.extraTills ?? 0) + (sub.extraBranches ?? 0);
 }
 
 /** Why a price can't be agreed on this plan, or null. A plan without minPriceKes has one fixed price. */
