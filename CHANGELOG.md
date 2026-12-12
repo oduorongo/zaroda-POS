@@ -1,5 +1,11 @@
 # Changelog
 
+## Team: a shop sign-up link (2026-12-12)
+
+- The Team app's **Home** page (and **Shops**) now shows each member's own **ZARODA POS link**, next to their ZARODA Build and Shamba links, with **Share** and **Copy link**. It opens zarodashop.com/signup with `?agent=`, so a shop that signs up through it is credited to that member.
+- The shop sign-up page at zarodashop.com now reads that link and sends it with the sign-up. Without a link the owner can type the member's phone or email, as on the Build and Shamba sign-up pages.
+- Team guide updated. No database step.
+
 ## Till: a clear cart on phones and laptops (2026-12-09)
 
 - **Phones:** the till shows one side at a time. The products come first, full width, with a gold **Cart · N items · KES total** bar at the bottom. The cart comes with **Add items** to go back, and it returns to the products after each sale. The header buttons scroll sideways instead of squeezing the screen.

@@ -524,6 +524,7 @@ There is a free plan for small farms.
 | Business | Where you sign it up |
 |---|---|
 | Retail shop, restaurant, hotel, salon, school supplier, uniform maker, production, service business, rentals | Team app → **Shops → Sign up a shop**, on the owner's device |
+| The same businesses, by link | Your own **ZARODA POS link** (Team app → **Home** or **Shops**): open it on the owner's phone or send it to them. The shop starts the standard 14-day free trial at the full price. |
 | Online shop, for a shop using Zaroda at the till | Sign up the shop first; then the owner switches on the online shop under **Online Shop** (free) |
 | **Online shop only** (a retail shop that keeps its other POS) | Team app → **Shops → Sign up a shop**, choose **General retail** and tick **Online shop only (free)**. The online shop is on at once. |
 | School | Send your own link from Team app → **Schools** |
@@ -532,6 +533,8 @@ There is a free plan for small farms.
 | Farm (Shamba) | Your own **ZARODA Shamba link** (Team app → **Shops**): open it on the owner's phone or send it to them |
 
 **What they sell.** When you sign up a shop, choose **what they sell** (groceries, fashion, hardware, phones and so on). Shoppers filter the Zaroda marketplace by it, so a shop with the right category is found by the right buyers. Restaurants, salons, school suppliers and uniform makers get theirs filled in; a retail shop must choose (a general shop or minimart chooses **Supermarket, minimart & general shop**). A production business chooses by what it makes: bread or juice under **Food, drinks & bakery**, soap under **Furniture, household & cleaning**, seedlings under **Agrovet, seeds & seedlings**. The owner can change it later under **Online Shop**.
+
+**Your ZARODA POS link** opens the shop sign-up page at zarodashop.com with your name in it, so a shop that signs up through it is **credited to you automatically**. Use it when you cannot be there in person. To agree a lower monthly price with the owner, use **Shops → Sign up a shop** on their device instead: the link always starts at the full price.
 
 **Contractors and farms sign up on their own websites**, not in the Team app. Your own links on the **Shops** page carry your name, so a business that signs up through one is **credited to you automatically** and appears in your Shops list marked ZARODA Build or ZARODA Shamba. If the owner signs up without your link, they can type **your phone number or email** in the box "ZARODA team member's phone or email" on the sign-up form, and it is credited to you the same way.
 
