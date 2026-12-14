@@ -7,7 +7,7 @@
 // (idempotent, ledger-based) rather than a browser HTTP cache that has no
 // idea a sale must never be silently duplicated or served stale.
 
-const CACHE_NAME = "zaroda-pos-shell-v1";
+const CACHE_NAME = "zaroda-pos-shell-v2";
 const APP_SHELL = ["/", "/setup", "/login", "/pos", "/manifest.json"];
 
 self.addEventListener("install", (event) => {
@@ -37,18 +37,22 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Build files (/_next/static) never change once deployed, so the saved copy is fine. Pages and their data are fetched
+  // fresh whenever the till is online, so a new version shows at once; the saved copy is only for when it is offline.
+  const immutable = url.pathname.startsWith("/_next/static/") || /\.(png|svg|ico|woff2?)$/.test(url.pathname);
+  const save = (response) => {
+    if (response.ok) {
+      const clone = response.clone();
+      caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+    }
+    return response;
+  };
+
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const network = fetch(event.request)
-        .then((response) => {
-          if (response.ok) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          }
-          return response;
-        })
-        .catch(() => cached);
-      return cached ?? network;
-    }),
+    immutable
+      ? caches.match(event.request).then((cached) => cached ?? fetch(event.request).then(save))
+      : fetch(event.request)
+          .then(save)
+          .catch(() => caches.match(event.request).then((cached) => cached ?? caches.match(url.pathname)).then((cached) => cached ?? Response.error())),
   );
 });

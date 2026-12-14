@@ -6,7 +6,8 @@ import { useEffect } from "react";
 export function ServiceWorkerRegistration() {
   useEffect(() => {
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch((error) => {
+      // Always check the server for a new service worker, so a fix to it reaches every till on its next start.
+      navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).then((reg) => reg.update()).catch((error) => {
         console.error("Service worker registration failed:", error);
       });
     }
