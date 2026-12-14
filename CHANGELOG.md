@@ -1,5 +1,10 @@
 # Changelog
 
+## Till: new versions show at once (2026-12-14)
+
+- The till's offline cache served its saved copy of each screen first, so phones that kept the till open kept showing an old version after a deploy (the new till layout did not appear). Screens now load fresh whenever the till is online; the saved copy is used only offline. Build files are still cached, so the till still opens with no internet.
+- The till checks for a new version of its offline worker every time it starts. No database step.
+
 ## School suppliers: extra tills and branches (2026-12-12)
 
 - The School Supplier plan can now have **extra tills (KES 5,000 a year each, up to 10)** and **extra branches (KES 10,000 a year each, up to 5, each with one till)**. Platform admin adds or removes them on the business page (**Extra tills and branches**). The unpaid term instalments are repriced at once, and next year's schedule includes them.
