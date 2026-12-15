@@ -307,10 +307,10 @@ These are your **best customers for the online shop**. They already believe in s
 
 It also handles quotations, tenders, contracts and withholding tax.
 
-**Two plans, both paid by school term:**
+**Two plans, both paid by school term.** Prices are not published: ask your team leader or ZARODA for them, and give them to the owner yourself.
 
-- **School Supplier:** KES 12,000 a year (2 termly instalments of KES 6,000), with up to 2 tills for counter sales and 1 branch. Extras: **KES 5,000 a year per extra till** and **KES 10,000 a year per extra branch** (with its own till), added by ZARODA and paid in the term instalments.
-- **School orders only:** KES 8,500 a year (2 termly instalments of KES 4,250), for a supplier that already has another POS at the counter. It gets everything for selling to schools but **no till for counter cash sales until it upgrades** to School Supplier. On **Shops → Sign up a shop**, choose School supplier and tick **School orders only**. On zarodashop.com the owner ticks **I already have a POS and only want school orders**. To upgrade later, ZARODA moves the business to School Supplier; nothing is lost.
+- **School Supplier:** a yearly fee in 2 termly instalments, with up to 2 tills for counter sales and 1 branch. Extras: an **extra till** or an **extra branch** (with its own till), each for a yearly fee, added by ZARODA and paid in the term instalments.
+- **School orders only:** a lower yearly fee in 2 termly instalments, for a supplier that already has another POS at the counter. It gets everything for selling to schools but **no till for counter cash sales until it upgrades** to School Supplier. On **Shops → Sign up a shop**, choose School supplier and tick **School orders only**. On zarodashop.com the owner ticks **I already have a POS and only want school orders**. To upgrade later, ZARODA moves the business to School Supplier; nothing is lost.
 
 There is no convenience fee on school orders: schools buy on credit and pay later, so Zaroda earns from the yearly plan instead.
 

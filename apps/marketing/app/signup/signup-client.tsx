@@ -84,7 +84,6 @@ export default function SignupClient() {
   const [schoolOrdersChosen, setSchoolOrders] = useState(false);
   const schoolOrders = schoolOrdersChosen && school;
   const shownPlan = school ? PRICING_PLANS.find((p) => p.id === (schoolOrders ? "school-orders" : "school-supplier")) ?? null : chosen?.plan ?? null;
-  const shownBilling = school ? "annual" : chosen?.billing ?? "annual";
   const typeChoices = INDUSTRY_TYPES.filter((t) =>
     onlineOnly
       ? ONLINE_SHOP_TYPES.includes(t.value)
@@ -198,13 +197,9 @@ export default function SignupClient() {
       {shownPlan && (chosen || school) && !rental && !onlineOnly && (
         <div className="mt-4 rounded-lg border border-primary-600/40 bg-primary-600/5 p-3 text-sm text-foreground">
           <p>
-            <b>{shownPlan.name}</b>, billed {shownBilling === "annual" ? "yearly" : "monthly"}:{" "}
-            KES {(shownBilling === "annual" ? shownPlan.annual : shownPlan.monthly!).toLocaleString("en-KE")}
-            {shownBilling === "annual" ? "/year" : "/mo"}
+            <b>{shownPlan.name}</b> plan. Zaroda sends you the price before your trial ends.
           </p>
-          <p className="mt-0.5 text-xs text-secondary-500">
-            {school ? `${shownPlan.instalments.replace(/^or /, "Or ")}, from this term.` : "Free for the first 14 days. You pay only when the trial ends."}
-          </p>
+          <p className="mt-0.5 text-xs text-secondary-500">Free for the first 14 days. You pay only when the trial ends.</p>
         </div>
       )}
 
@@ -245,7 +240,7 @@ export default function SignupClient() {
             <span>
               <b>I already have a POS and only want school orders</b>
               <span className="block text-secondary-500">
-                School orders only plan: KES 8,500 a year. Schools order from you on Zaroda, and you keep quotes, invoices and payments here. No till for
+                School orders only plan. Schools order from you on Zaroda, and you keep quotes, invoices and payments here. No till for
                 counter cash sales until you upgrade to the School Supplier plan.
               </span>
             </span>
