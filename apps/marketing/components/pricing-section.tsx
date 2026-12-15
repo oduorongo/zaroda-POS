@@ -1,18 +1,15 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-
-type Billing = "annual" | "monthly";
 
 export const PRICING_PLANS = [
   {
     id: "basic",
     name: "Basic",
     blurb: "One till, one shop. Perfect for a single minimart or agrovet counter.",
-    monthly: 1000,
-    annual: 10000,
-    instalments: "or 3 instalments of KES 3,500",
+    monthly: null,
+    annual: null,
+    instalments: null,
     features: ["1 device", "1 branch", "M-Pesa STK push", "Offline-capable terminal"],
   },
   {
@@ -20,18 +17,18 @@ export const PRICING_PLANS = [
     name: "Standard",
     popular: true,
     blurb: "A few registers, one branch — supermarkets and busier shops.",
-    monthly: 3500,
-    annual: 35000,
-    instalments: "or 3 instalments of KES 12,000",
+    monthly: null,
+    annual: null,
+    instalments: null,
     features: ["Up to 3 devices", "1 branch", "M-Pesa STK push", "Offline-capable terminal"],
   },
   {
     id: "business",
     name: "Business",
     blurb: "Growing businesses running more than one outlet.",
-    monthly: 7500,
-    annual: 75000,
-    instalments: "or 4 instalments of KES 19,500",
+    monthly: null,
+    annual: null,
+    instalments: null,
     features: ["Up to 10 devices", "Up to 3 branches", "M-Pesa STK push", "Offline-capable terminal"],
   },
   {
@@ -55,43 +52,20 @@ export const PRICING_PLANS = [
 ] as const;
 
 const kes = (n: number) => "KES " + n.toLocaleString("en-KE");
+const WHATSAPP = `https://wa.me/254781230805?text=${encodeURIComponent("Hello Zaroda, please send me the price of the Zaroda Shop plan for my shop.")}`;
 
 const NAVY = "#0f1f45";
-const GOLD = "#d4af37";
 const ORANGE = "#f5820a";
 
-/** The plans with an Annual / Monthly toggle, in fixed brand colours so it looks the same in light and dark mode. "Start free trial" opens sign-up with the plan and billing chosen. */
+/**
+ * The plans, in fixed brand colours so they look the same in light and dark mode. Retail plans (Basic, Standard, Business)
+ * show no price in public: "Ask for the price" opens WhatsApp. School plans keep their yearly price.
+ */
 export default function PricingSection() {
-  const [billing, setBilling] = useState<Billing>("annual");
-
-  const toggleBtn = (b: Billing, label: string) => (
-    <button
-      type="button"
-      onClick={() => setBilling(b)}
-      aria-pressed={billing === b}
-      className="rounded-full px-5 py-2 text-sm font-semibold transition-colors"
-      style={billing === b ? { background: NAVY, color: "#fff" } : { color: NAVY }}
-    >
-      {label}
-    </button>
-  );
-
   return (
     <section className="rounded-2xl px-4 py-10 sm:px-6" style={{ background: "#f3f4f8", color: NAVY }}>
-      <div className="mb-8 text-center">
-        <div className="inline-flex rounded-full border border-slate-300 bg-white p-1">
-          {toggleBtn("annual", "Annual")}
-          {toggleBtn("monthly", "Monthly")}
-        </div>
-        <p className="mt-2.5 text-sm text-slate-500">
-          Pay yearly and get <b style={{ color: NAVY }}>2 months free</b> + free setup and onboarding.
-        </p>
-      </div>
-
       <div className="mx-auto grid max-w-[1200px] gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {PRICING_PLANS.map((p) => {
-          const annualOnly = p.monthly === null;
-          const showAnnual = billing === "annual" || annualOnly;
           const popular = "popular" in p && p.popular;
           return (
             <div
@@ -101,31 +75,25 @@ export default function PricingSection() {
             >
               <div className="flex min-h-[24px] flex-wrap gap-1.5">
                 {popular && <span className="whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-0.5 text-xs" style={{ color: NAVY }}>Most popular</span>}
-                {showAnnual && !annualOnly && (
-                  <span className="whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold" style={{ background: GOLD, color: NAVY }}>Save 2 months</span>
-                )}
               </div>
               <h3 className="mt-2 text-lg font-medium">{p.name}</h3>
 
-              <div className="mt-3 whitespace-nowrap text-[28px] font-extrabold leading-tight">
-                {kes(showAnnual ? p.annual : p.monthly!)}
-                <span className="text-sm font-normal" style={{ color: ORANGE }}>{showAnnual ? "/year" : "/mo"}</span>
-              </div>
-              <p className="mt-1 text-xs leading-5 text-slate-500">
-                {showAnnual ? (
-                  annualOnly ? (
-                    p.instalments
-                  ) : (
-                    <>
-                      {p.instalments} · or <span style={{ color: ORANGE }}>{kes(p.monthly!)}/mo billed monthly</span>
-                    </>
-                  )
-                ) : (
-                  <>
-                    Pay <span style={{ color: ORANGE }}>{kes(p.annual)}/year</span> and save {kes(p.monthly! * 12 - p.annual)}
-                  </>
-                )}
-              </p>
+              {p.annual === null ? (
+                <>
+                  <div className="mt-3 text-[22px] font-extrabold leading-tight">Price on request</div>
+                  <a href={WHATSAPP} target="_blank" rel="noreferrer" className="mt-1 text-xs font-semibold leading-5" style={{ color: ORANGE }}>
+                    Ask for the price on WhatsApp →
+                  </a>
+                </>
+              ) : (
+                <>
+                  <div className="mt-3 whitespace-nowrap text-[28px] font-extrabold leading-tight">
+                    {kes(p.annual)}
+                    <span className="text-sm font-normal" style={{ color: ORANGE }}>/year</span>
+                  </div>
+                  <p className="mt-1 text-xs leading-5 text-slate-500">{p.instalments}</p>
+                </>
+              )}
 
               <p className="my-3 text-sm leading-6 text-slate-500">{p.blurb}</p>
               <ul className="mb-5 space-y-1 text-sm leading-7">
@@ -137,7 +105,7 @@ export default function PricingSection() {
               </ul>
 
               <Link
-                href={`/signup?plan=${p.id}&billing=${showAnnual ? "annual" : "monthly"}`}
+                href={`/signup?plan=${p.id}`}
                 className="mt-auto rounded-lg p-3 text-center text-sm font-semibold text-white hover:opacity-90"
                 style={{ background: NAVY }}
               >
@@ -147,10 +115,6 @@ export default function PricingSection() {
           );
         })}
       </div>
-
-      <p className="mt-6 text-center text-sm text-slate-500">
-        Need another till? Add one to any plan for {kes(500)}/mo or {kes(5000)}/year.
-      </p>
     </section>
   );
 }

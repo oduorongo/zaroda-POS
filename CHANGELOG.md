@@ -1,5 +1,11 @@
 # Changelog
 
+## Retail plan prices taken off the public website (2026-12-15)
+
+- zarodashop.com/pricing (now "Plans"): Basic, Standard and Business show "Price on request" with "Ask for the price on WhatsApp" instead of their price. Their figures are removed from the site's code too, so they are not in the page source. The Annual / Monthly switch and the extra-till price line are gone. School Supplier and School orders only keep their yearly prices; the free Online Shop only plan is unchanged.
+- Sign-up with a retail plan says "Zaroda sends you the price before your trial ends" instead of a price. Retail sign-ups from the plans page start on yearly billing (no ?billing in the link); ?billing=monthly still works.
+- No DB step, no API change: billing amounts on the server are unchanged.
+
 ## School suppliers: extra tills and branches (2026-12-12)
 
 - The School Supplier plan can now have **extra tills (KES 5,000 a year each, up to 10)** and **extra branches (KES 10,000 a year each, up to 5, each with one till)**. Platform admin adds or removes them on the business page (**Extra tills and branches**). The unpaid term instalments are repriced at once, and next year's schedule includes them.
