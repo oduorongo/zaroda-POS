@@ -72,19 +72,19 @@ These are not sales or purchases: no stock moves, nothing goes to KRA eTIMS, and
 - Printed documents (delivery notes, invoices, receipts, statements, credit notes, quotes) carry your letterhead and the **amount in words**.
 
 ### Your plan
-School suppliers pay by **school term**, not monthly. There are two plans:
+School suppliers pay a yearly fee by **school term** (2 termly instalments, or all at once), not monthly. There are two plans; ask ZARODA or your ZARODA team member for the price.
 
-| Plan | A year | What you get |
-|---|---|---|
-| **School Supplier** | KES 12,000, or 2 termly instalments of KES 6,000 | Everything here, plus up to 2 tills for counter sales |
-| **School orders only** | KES 8,500, or 2 termly instalments of KES 4,250 | Everything for selling to schools (school portal, orders, quotes, delivery notes, invoices, payments, statements, tenders), but **no till** |
+| Plan | What you get |
+|---|---|
+| **School Supplier** | Everything here, plus up to 2 tills for counter sales |
+| **School orders only** | Everything for selling to schools (school portal, orders, quotes, delivery notes, invoices, payments, statements, tenders), but **no till** |
 
 **More tills or another branch (School Supplier plan):**
 
-| Extra | A year | What it adds |
-|---|---|---|
-| **Extra till** | KES 5,000 | One more till, in any branch |
-| **Extra branch** | KES 10,000 | One more branch, with one till of its own |
+| Extra | What it adds |
+|---|---|
+| **Extra till** | One more till, in any branch |
+| **Extra branch** | One more branch, with one till of its own |
 
 Ask ZARODA or your ZARODA team member to add them. They go into your term instalments: the next unpaid instalment goes up by that term's share of the yearly price, and next year's instalments include them in full. Terms you have already paid do not change. When the extra is added, set it up yourself:
 
