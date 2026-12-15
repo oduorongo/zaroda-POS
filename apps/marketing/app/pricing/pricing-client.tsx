@@ -9,7 +9,7 @@ export default function PricingClient() {
     <main className="mx-auto max-w-6xl px-6 py-16">
       <div className="text-center">
         <h1 className="text-3xl font-bold text-foreground">Plans</h1>
-        <p className="mt-2 text-secondary-500">Every plan starts with a free 14-day trial. Ask us for the price of a shop plan; add the online shop whenever you are ready.</p>
+        <p className="mt-2 text-secondary-500">Every plan starts with a free 14-day trial. Ask us for the price of any plan; add the online shop whenever you are ready.</p>
       </div>
 
       <div className="mt-12">

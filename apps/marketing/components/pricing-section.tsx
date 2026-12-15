@@ -36,8 +36,8 @@ export const PRICING_PLANS = [
     name: "School Supplier",
     blurb: "For suppliers to schools: one yearly fee, paid half in Term 1 and the rest by Term 2, or all at once.",
     monthly: null,
-    annual: 12000,
-    instalments: "or 2 termly instalments of KES 6,000",
+    annual: null,
+    instalments: null,
     features: ["Up to 2 devices", "1 branch", "M-Pesa STK push", "Offline-capable terminal"],
   },
   {
@@ -45,21 +45,20 @@ export const PRICING_PLANS = [
     name: "School orders only",
     blurb: "For school suppliers who keep their own POS at the counter: school orders, invoices and payments on Zaroda.",
     monthly: null,
-    annual: 8500,
-    instalments: "or 2 termly instalments of KES 4,250",
+    annual: null,
+    instalments: null,
     features: ["School portal and orders", "Quotes, invoices and statements", "1 branch", "No till: upgrade for counter sales"],
   },
 ] as const;
 
-const kes = (n: number) => "KES " + n.toLocaleString("en-KE");
-const WHATSAPP = `https://wa.me/254781230805?text=${encodeURIComponent("Hello Zaroda, please send me the price of the Zaroda Shop plan for my shop.")}`;
+const WHATSAPP = `https://wa.me/254781230805?text=${encodeURIComponent("Hello Zaroda, please send me the price of the Zaroda Shop plan for my business.")}`;
 
 const NAVY = "#0f1f45";
 const ORANGE = "#f5820a";
 
 /**
- * The plans, in fixed brand colours so they look the same in light and dark mode. Retail plans (Basic, Standard, Business)
- * show no price in public: "Ask for the price" opens WhatsApp. School plans keep their yearly price.
+ * The plans, in fixed brand colours so they look the same in light and dark mode. No plan shows its price in public:
+ * "Ask for the price" opens WhatsApp.
  */
 export default function PricingSection() {
   return (
@@ -78,22 +77,10 @@ export default function PricingSection() {
               </div>
               <h3 className="mt-2 text-lg font-medium">{p.name}</h3>
 
-              {p.annual === null ? (
-                <>
-                  <div className="mt-3 text-[22px] font-extrabold leading-tight">Price on request</div>
-                  <a href={WHATSAPP} target="_blank" rel="noreferrer" className="mt-1 text-xs font-semibold leading-5" style={{ color: ORANGE }}>
-                    Ask for the price on WhatsApp →
-                  </a>
-                </>
-              ) : (
-                <>
-                  <div className="mt-3 whitespace-nowrap text-[28px] font-extrabold leading-tight">
-                    {kes(p.annual)}
-                    <span className="text-sm font-normal" style={{ color: ORANGE }}>/year</span>
-                  </div>
-                  <p className="mt-1 text-xs leading-5 text-slate-500">{p.instalments}</p>
-                </>
-              )}
+              <div className="mt-3 text-[22px] font-extrabold leading-tight">Price on request</div>
+              <a href={WHATSAPP} target="_blank" rel="noreferrer" className="mt-1 text-xs font-semibold leading-5" style={{ color: ORANGE }}>
+                Ask for the price on WhatsApp →
+              </a>
 
               <p className="my-3 text-sm leading-6 text-slate-500">{p.blurb}</p>
               <ul className="mb-5 space-y-1 text-sm leading-7">
